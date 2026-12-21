@@ -1,0 +1,1111 @@
+= Feedback to minerva from the ethos (plethos) caller
+:toc: macro
+:toclevels: 3
+
+Outgoing design feedback from `ethos` (the workspace minerva's docs call _plethos_),
+the principal downstream consumer of `minerva`. Two threads: a release-coordination
+note on the published-vs-unreleased gap, and the substantive one, ethos answering minerva's
+PRD 0009 (`metis` generic `Ideal`, the `Gate` seam) as the concrete _Aristotelian
+deliberation layer_ that PRD names as the caller pulling the participation watermark.
+
+Conventions follow minerva's own (AsciiDoc, laconic, senior reader, no em dashes,
+code cited as `path:line`). Dated 2026-06-19; grounded in the ethos source at that
+commit and the minerva working tree read alongside it.
+
+toc::[]
+
+[NOTE]
+====
+*Status update (2026-06-20).* The release blocker in Thread 1 is resolved: ethos
+repinned `minerva` to the local path tree, and the M1 clock migration + M2 seal
+`to_bytes` single-sourcing have landed (ethos `todos.adoc`, Completed; commits
+`ceae38f`, `9b8ced3`). Thread 2 is answered by minerva's *S27b*: the `Gate` seam
+shipped, but with the `Contribution`/`Requirement` split *declined* (a fused single
+`Dep`, sender a machine argument, a load-bearing `stale`), the `Participation` gate
+*not* shipped (it "stays a caller's gate"; a test-only `Quorum` proves the threshold
+shape), and keyed `Progress` not taken up (a single scalar `Progress`). So the
+ratification gate is ethos's to build against the final seam; the deferred
+recommendations (the split, keyed `Progress`, per-tier weighting) re-raise as ethos
+code when the participation caller lands, not as feedback. The threads below are kept
+verbatim as the 2026-06-19 record; see ethos `todos.adoc` (Minerva integration) for
+the current queue.
+====
+
+== Disposition of the seven recommendations (2026-06-20, reply to the consumer guide)
+
+minerva's request: confirm which of the seven consolidated recommendations (Thread 2,
+below) the consumer guide already answers, and fold in any it does not. Six are
+answered by S27b + the guide; *one (rec #2, keyed `Progress`) is the open item*, and it
+is forced by ethos's machine-side gate, not its current fold. ethos has now built the
+caller-side fold and its trust boundary (`todos.adoc`: the M5 kernel `ΚανὼνΚυρώσεως`,
+and the `Κατάλογος`/`Μαρτυρία` trust boundary), so these dispositions are grounded in
+shipped ethos code, not a design sketch.
+
+[cols="1,4,1",options="header"]
+|===
+| Rec | Disposition against S27b + the consumer guide | Status
+
+| 1. Adopt the `Contribution`/`Requirement` split (R5)
+| *Declined and absorbed.* S27b fused one `Dep` (advances + gates), the sender a machine
+  argument, with a load-bearing `stale`; the split is deferred to whoever draws the second
+  instance. ethos accepts: the split, if ever needed, lands as ethos code at the machine-side
+  gate, not as a minerva ask. The guide's gate-algebra answers the composition worry
+  (`And<Causal, Participation>` for "causally ready *and* ratified").
+| Covered
+
+| 2. Make `Progress` keyed (or document one-instance-per-proposal)
+| *The one open item.* The guide answers release / watermark / weighting but leaves `Progress`
+  a single scalar. ethos's `impl Gate for ΚανὼνΚυρώσεως` is the concrete caller that forces a
+  keyed `Progress`: a `u32` sender cannot carry a 32-byte `ΔημοσίαΚλείς`, so `Progress` must
+  key by the endorser identity (an opaque id), held *distinct* from any causal vector per the
+  counter-meaning hazard (guide hazard 2). Until ethos draws that machine gate it stays on the
+  standalone fold (now built), so this is not yet blocking; but it is the recommendation to
+  fold in, and ethos will bring the concrete shape (key, threshold, demux of many proposals)
+  when it requests the machine seam. *Superseded 2026-07-01:* the machine gate is drawn and
+  no upstream change is needed — see the S23b addendum (the impl chooses `Dep`/`Progress`;
+  identity rides in the ethos `Dep`). Withdrawn.
+| *Closed (withdrawn 2026-07-01)*
+
+| 3. Ship `Participation` usable without `Ideal` (gate-or-fold)
+| *Granted.* Per R6 participation stays a caller's gate; the test-only `Quorum` proves the
+  shape; ethos consumes it as a fold. The `ΚανὼνΚυρώσεως` kernel + the `Κατάλογος` trust
+  boundary *are* that standalone fold, needing no minerva code.
+| Covered
+
+| 4. Keep the gate trust-agnostic and weight-aware
+| *Granted / confirmed.* The guide confirms the tier weighting (σοφοί 3×, πολλοί 1×) is an
+  R1-legal, Scott-continuous gate (PRD 0010's side condition breaks only for infimum-0 weights
+  or a limit threshold, neither of which finite tiering is). ethos's fold bears the trust
+  (verify Ed25519 + tier in `Κατάλογος::ἐξετάσαι`) and would hand minerva only distinct ids.
+| Covered
+
+| 5. Pin monotonicity for the weighted/tiered case
+| *Pinned.* The R1 note (terminal `stale`, up-closed `deliverable \|\| stale`) plus the
+  gate-algebra dynamic contract (advance only a *released* event) pin it; PRD 0009's ledger
+  boundary puts revocability in the fold. ethos's fold is monotone by construction and its
+  retractions live in the derived κυρία view, never `deliverable`; the property test
+  `κύρωσις_μονότονος` witnesses R1.
+| Covered
+
+| 6. Leave the `Dep` codec to the caller (R7)
+| *Granted.* The `VersionVector` codec stays causal-specific; a generic `Dep` is opaque and
+  un-encoded. ethos frames its own signed bytes (`ethos/seal/...`, and now the distinct
+  `ethos/endorse/ed25519/v1` for endorsements), so no minerva `Dep` codec is wanted.
+| Covered
+
+| 7. Do not generalize `Producer` across gates (R7)
+| *Granted.* `Producer` stays the causal minter. ethos's "produce" is `Μαρτυρία::νέα`, a
+  signing operation gated by possession of an `ἸδίαΚλείς`, not a causal send with a deps
+  snapshot; a participation caller brings its own minter, exactly as argued.
+| Covered
+
+|===
+
+*Net.* Fold in rec #2 (key `Progress` by an opaque endorser id, distinct from any causal
+vector) whenever the gate-algebra / per-key `Progress` question is next opened; ethos will
+draw the concrete boundary when it wants once-only enactment. Everything else is settled by
+S27b and the consumer guide.
+
+== Thread 1: release coordination (the published-vs-unreleased gap)
+
+ethos pins `minerva = { version = "0.1.0", default-features = false }`, which
+resolves to the *crates.io* build (`Cargo.lock`: `source = registry`, checksum
+`7764fdba…`). That published crate ships *only the `kairos` module*. The minerva
+working tree is well ahead of it: `metis` (PRD 0004-0007), `Kairos::to_bytes`/
+`from_bytes` (PRD 0002), and `Clock::observe` (S20) all exist in source but *not in
+the released crate ethos links*. So today ethos draws everything 0.1.0 offers from
+`kairos` and can draw nothing from the rest until a release lands.
+
+This is the single biggest blocker on every integration in Thread 2 and the metis
+roadmap: none of it can even be imported until minerva either *cuts a new release*
+or ethos switches to a path/git pin on the working tree (a workspace decision ethos
+is holding for the author, since the published `ethos` crate cannot itself carry a
+path dependency).
+
+=== The release will be breaking for the `kairos` API ethos already uses
+
+When minerva does release the working tree, three changes break ethos's current call
+sites. The migration is small and localized to `crates/ethos/src/ἦθος/mod.rs`, but it
+must land *in lockstep* with the version bump:
+
+[cols="2,3,3",options="header"]
+|===
+| Item | Published 0.1.0 (ethos links) | Working tree (unreleased)
+
+| `Clock::now` / `Clock::after`
+| `-> (Kairos, u32)` (stamp + retry count)
+| `-> Kairos` (bare)
+
+| `Clock::with_default_config`
+| `<T: ToU16>(time_source, station_id, initial_kairotic: T)`
+| `(time_source, station_id)` (the `initial_kairotic` arg is gone, S5)
+
+| `Backoff` strategies
+| `Duration`-based
+| spin-count-based, time-free (S12)
+|===
+
+ethos call sites that will need the edit:
+
+* `mod.rs:566-567` and `mod.rs:882` destructure the `(Kairos, u32)` tuple
+  (`let (χρονική_σήμανση, _logical) = …now(…)`); under the bare-`Kairos` return they
+  become a plain bind.
+* `mod.rs:353` and the test at `mod.rs:1350` pass the `0u16` `initial_kairotic`
+  third argument to `with_default_config`; under the 2-arg form they drop it.
+
+*Request to minerva:* when you publish, call out these two source-breaking changes in
+the release notes (the `now`/`after` shape and the dropped `with_default_config`
+arg), so the ethos migration slice (tracked in `todos.adoc`) can be scheduled against
+a known release rather than discovered at compile time.
+
+=== Seal encoding: ethos should adopt `Kairos::to_bytes` at that bump
+
+ethos's seal builds its canonical signed message by hand
+(`κανονικὸν_μήνυμα`, `mod.rs:711-749`), and for the `Kairos` field it emits
+`physical | logical | station_id | kairotic` big-endian (16 bytes, no version tag).
+minerva's `Kairos::to_bytes` (PRD 0002) emits `0x01 | physical | logical | kairotic
+| station_id` (17 bytes), because the `u128` packs `physical<<64 | logical<<48 |
+kairotic<<32 | station_id`. So beyond the missing version byte, ethos has
+*`station_id` and `kairotic` swapped* relative to minerva's canonical layout.
+
+This is not a correctness bug today (ethos mints and verifies with the same private
+function, so the seal is self-consistent), but it is a parallel encoding that already
+disagrees on field order and will silently rot as the stamp evolves. When ethos links
+a minerva with `to_bytes`, the seal should single-source it (`προσθεῖναι_ὀκτάδες(&mut
+μ, &χρόνος.to_bytes())`). It is a breaking change to produced seal bytes, but no
+migration is owed (no external seal consumers; seals are not persisted). No action
+needed on minerva's side beyond shipping `to_bytes`; recorded here so the dependency
+is visible.
+
+== Thread 2: PRD 0009, the participation watermark is ἔνδοξα ratification
+
+PRD 0009 charters a `Gate` seam for the `Ideal` buffer, explicitly _pulled by_ "a
+caller (an Aristotelian deliberation layer)" wanting a non-causal *participation
+watermark*: ratify once enough distinct authorized parties have weighed in. That
+caller is ethos. This thread confirms the abstraction is real for us and answers the
+PRD's open questions from the caller side, so the `Gate` contract can be signed off
+against a concrete second instance rather than a hypothetical one.
+
+=== The mapping is exact, and half-built already
+
+A `Πρᾶξις` in ethos is the resolution of many `Γνῶμαι` into a `προαίρεσις`
+(`crates/ethos/src/ἦθος/mod.rs`, the `Γνώμη`/`Πρᾶξις` types). Ratification asks the
+further question: is that resolution *authoritative* (κυρία)? Aristotle's answer is
+`ἔνδοξα`, the opinions of "the many and the wise" (Top. I.1 100b21; the NE
+dialectical method, VII.1 1145b2-7). The three PRD 0009 pieces map cleanly:
+
+[horizontal]
+the thing ratified (gate-side _Requirement_):: a *proposal*, a deliberated `Πρᾶξις`
+  or a candidate `ἡγεμονικόν` for some matter `Περί`. Carries a threshold/policy.
+a contribution (the advancing _Dep_):: an *endorsement*, a signed `Γνώμη` by one
+  distinct authorized party asserting the proposal is sound. Carries a party identity
+  (`ΔημοσίαΚλείς` / `Ταὐτότης`) and its own seal.
+the watermark fires:: the proposal becomes κυρία once the (weighted) count of
+  distinct authorized endorsers crosses threshold `k`.
+
+It is *genuinely non-causal* (two σοφοί endorsing the same proposal are concurrent;
+neither endorsement is a prerequisite of the other, no contiguity, no
+deps-completeness) yet *monotone* ("has endorsed" never un-happens; progress is the
+set of distinct endorser identities under union; adding one can only push the count
+up). Monotonicity is exactly what makes it a legal `Gate` (PRD 0009 R1) and not a
+resolver. It sits *above ethos's existing seal*: `σφραγίζειν`/`ἐπαληθεύειν` and the
+`ἸδίαΚλείς`/`ΔημοσίαΚλείς`/`Ταὐτότης` machinery already give us signed, attributable
+contributions; an endorsement is a sealed `Γνώμη`.
+
+The division of labour PRD 0009 wants is already latent in the code: *ethos owns
+verification* (`ἐπαληθεύειν` is a yes/no on a signature), *minerva owns counting*
+(distinct authorized ids to a threshold). ethos hands minerva only already-verified,
+already-distinct ids; minerva stays trust-agnostic and crypto-free, its station-id
+discipline applied to the gate.
+
+==== A strong second witness inside ethos
+
+ethos already contains a *non-causal, monotone, threshold-over-labels aggregate*:
+`Κανών::κρίνειν` (`crates/ethos/src/ἦθος/κρίσις.rs`) counts deeds, mean-consistency,
+and breadth-of-virtue against tunable NE-grounded thresholds to attribute
+`σπουδαιότης`. The participation gate is the *same shape* at a different object:
+`Κανών` ratifies one *agent* as σπουδαῖος `ἐκ τῶν ἔργων` (one party, many deeds);
+the participation gate ratifies one *deed/proposal* as κυρία `ἐκ τῶν ἐνδόξων` (many
+parties, one object). Both are monotone counts. This is independent evidence the
+`Gate` abstraction is honest for this caller, and `Κανών`'s tunable-threshold pattern
+(`ἀριστοτελικός()` NE-grounded defaults plus a `νέος` override) is the model the
+participation threshold/weights config should mirror.
+
+=== Answers to the four open questions
+
+(a) Contribution vs requirement (the central one).::
+*Split them; ethos is the instance that forces it.* The causal coincidence (one
+`VersionVector` both advances `Progress` and gates a pending `Event`) does not hold.
+An endorsement carries a party identity and advances progress; a proposal carries a
+threshold and is gated. Different types, different cardinality (one proposal, many
+endorsements). ethos votes for `Gate::Contribution` / `Gate::Requirement` associated
+types, with the causal `Causal` gate collapsing both to `VersionVector` to preserve
+the byte-for-byte default (R3). The single-`Dep` shape would force ethos to abuse
+`VersionVector` as an identity set, the counter-meaning hazard minerva's own docs
+warn against.
+
+(b) Gate or fold.::
+*Do not make the `Ideal` machine mandatory for us.* ethos's primary need is the
+*query*: which proposals have reached `k` (weighted) endorsements, i.e. are κυρία.
+That is a projection over a caller-owned, append-only ledger of sealed endorsements,
+exactly what `Κανών::κρίνειν` already is. Revocability matters (an endorser may
+withdraw; a retraction is a new appended ledger entry, and the *derived* κυρία view
+reflects it), and PRD 0009's "immutability in the ledger, revocability in the fold"
+framing fits ethos precisely. The machine earns its keep *only* when ethos needs
+ordered, once-only enactment of ratified proposals (carried motions that trigger
+irreversible downstream action, so two crossing in one batch enact in a stable
+`Kairos` order and a re-observed crossing does not double-enact). So: ship the
+`Participation` gate usable *both* standalone (for a fold/query) *and* pluggable into
+`Ideal` (when once-only release is needed). Do not couple ratification-counting to
+the delivery buffer.
+
+(c) Event generalization and the codec.::
+*Leave the `Dep` codec to the caller (R7).* Keep the PRD 0007 `VersionVector` codec
+`VersionVector`-specific; let a generic `Dep` be opaque and un-encoded, the caller
+framing it. ethos already owns a canonical, domain-separated, length-prefixed signed
+encoding (`κανονικὸν_μήνυμα`, tag `ethos/seal/ed25519/v1`) and must control the exact
+signed bytes; a minerva `Dep`-codec would duplicate or conflict with it. For counting
+distinct ids minerva needs only an opaque `Eq`+`Ord` identity (the 32-byte verifying
+key, or the `Ταὐτότης` `u32`); it never parses the signature. If you want a hook,
+make a `Dep`-codec an *optional* caller-implemented trait, never required, so crypto
+stays out of minerva.
+
+(d) Producer under a generic gate.::
+*ethos brings its own minting; do not generalize `Producer` for us.* The causal
+`Producer` runs Birman-Schiper-Stephenson (increment own count, snapshot knowledge as
+deps, mint a dominating `Kairos`). ethos's "produce" is categorically different: it
+is `σφραγίζειν` an endorsement with an `ἸδίαΚλείς`, a *signing* operation gated by
+possession of a private key. There is no causal high-water to advance and no deps
+snapshot; the contribution's identity is *externally assigned* (a public key), not a
+per-station sequence number. Keep `Producer` as the causal gate's minter; let a
+participation caller supply its own. The one thing `insert` must *not* assume is that
+a contribution's `Dep` is self-counting / causal-contiguous.
+
+=== Weighting and tiers (R6): the σοφοί count for more
+
+ἔνδοξα are the opinions of the many *and the wise*. The σπουδαῖος is himself
+"ὥσπερ κανὼν καὶ μέτρον" of the noble (NE III.4
+1113a29-34, the very passage `Κανών` already cites), and one must attend to the
+undemonstrated sayings of the experienced and the φρόνιμοι "no less than to
+demonstrations" (NE VI.11 1143b11-14). These passages distinguish epistemic
+standing but do not prescribe comparative vote weights. Ethos therefore chooses
+tiered weight as an explicit model adaptation; equal weight would be a different
+permissible computation, not a contradiction of the cited passages.
+
+Design (extensible, two tiers `Τάξις ::= Σοφός | ΕἷςΤῶνΠολλῶν`):
+
+[source,text]
+----
+deliverable(progress, req) := Σ over distinct authorized endorsers e in progress
+                              of βάρος(τάξις(e))  >=  req.k
+----
+
+optionally strengthened by a *quorum-of-the-wise floor* (κυρία only if also `>= m`
+σοφοί), encoding "no ratification on the crowd alone." Defaults are text-inspired but
+numerically chosen and tunable, as with `Κανών::ἀριστοτελικός()`.
+
+*Monotonicity holds under weighting* (important for R1): a non-negative weighted sum
+over a growing distinct-id set is monotone, and a quorum-of-the-wise floor is a
+conjunction of two monotone predicates, hence monotone. The *only* thing that would
+break it is honoring retractions inside the gate, so retractions must live in the
+resolver/fold (the revocable κυρία view), never in `deliverable()`.
+
+The trust split this implies:
+
+* *minerva (trust-agnostic, crypto-free):* guarantee *distinctness* of authorized ids
+  and *count/sum* over a caller-supplied non-negative weight against a threshold.
+  Accept an opaque id (a 32-byte key or a `u32` `Ταὐτότης`) and an optional per-id
+  weight. Never parse a signature, never hold a key.
+* *ethos (caller, trust-bearing):* verify each endorsement's Ed25519 signature,
+  check roster membership/authorization, assign the σοφός/πολλοί tier, and dedup by
+  `ΔημοσίαΚλείς` before handing minerva already-distinct, already-authorized,
+  already-weighted ids.
+
+=== Consolidated recommendations for PRD 0009
+
+. *Adopt the `Contribution`/`Requirement` split (R5).* ethos forces it; the
+  single-`Dep` shape would make us abuse `VersionVector` as an identity set.
+. *Make `Progress` keyed, or document one-instance-per-proposal.* Endorsements must
+  count *per proposal*. Prefer `Progress` as a map `requirement-key -> set-of-
+  contributors` so one gate demultiplexes many proposals; running thousands of
+  `Ideal`s (one per motion) is wasteful. This is the participation analogue of PRD
+  0008's per-key/per-frontier open question; resolve them together.
+. *Ship the `Participation` gate usable without `Ideal` (gate-or-fold).* Our primary
+  need is a query/fold over a caller ledger, not ordered once-only delivery. Make the
+  machine opt-in.
+. *Keep the gate trust-agnostic and weight-aware.* Guarantee distinctness + count/sum
+  over a caller-supplied non-negative weight against a threshold; accept an opaque id
+  and optional per-id weight; never parse signatures, never hold keys.
+. *Pin monotonicity for the weighted/tiered case.* State normatively that weighted
+  sums over a growing distinct-id set, and conjunctions like a quorum-of-the-wise
+  floor, remain monotone, and that retractions live in the resolver/fold, never in
+  the gate, so a future caller cannot smuggle un-monotone retraction logic into
+  `deliverable()`.
+. *Leave the `Dep` codec to the caller (R7).* Keep PRD 0007 `VersionVector`-specific;
+  a generic `Dep` is opaque; any codec hook is optional and caller-implemented.
+. *Do not generalize `Producer` across gates (R7).* ethos's "produce" is a signing
+  operation, not a causal send; let a participation caller bring its own minter.
+
+== Addendum (2026-07-01, third pass): the conflict-consumer exists — selective release confirmed unneeded
+
+The hypothetical the addendum below left open ("if a real conflict-consumer
+appears, that is the precise, narrow ask") has now been tested from the other
+side: ethos built the real enactment consumer (`ἦθος::νόμος` — each release
+joins its verified deed record and κύρωσις into a `Ψήφισμα`; a `Νομοθεσία`
+register keeps the prevailing decree per matter, ranked by weighted κῦρος then
+`Kairos`), and it needed *no* selective release. The consumer's conflict pick
+is a strict total order, so the layer above the release stream is again an
+order-independent fold — the whole stack is fold (κυρία verdict) → once-only
+release (`Ideal` over the gate) → fold (standing law), and only a consumer
+that must *skip* releases before irreversible external effects would ever
+want to choose at the frontier. PRD 0008's un-gate signal stays unfired, now
+with a consumer on record rather than an absence.
+
+One observation for the consumer guide (docs, not API): a gate delivers a
+gated event at the moment its threshold crosses, so any `Progress`-derived
+tally read *at* release is the minimal crossing prefix — consumers ranking
+releases by accumulated weight (as ethos's ordinal pick does) must drain the
+`Ideal` fully before reading, or every release looks threshold-weight. ethos
+hit this in testing; it may be worth a sentence beside the guide's threshold-
+gate note.
+
+== Addendum (2026-07-01, later): S73 adopted; the S23b "combined enactment request" dissolves
+
+Same-day follow-up to the addendum below and to minerva's S73.
+
+*S73 verified and adopted.* `Producer<C: Borrow<Clock>>` and the all-or-nothing
+`Producer::try_observe` match ethos's receive path exactly (one bounded receipt
+per event, no double tick, no partial trace on rejection). `Κοινωνός` now holds
+`Producer<Arc<Clock>>` and the re-rolled produce/receive lines are gone. One
+ethos-side change went beyond the recipe: `Κοινωνός` binds to its station at
+construction rather than borrowing the provider per call, since the membership
+carries cross-call knowledge whose meaning is per-station (ethos
+`owner-comments.adoc` R-2, superseded-in-part note). The seam request below is
+closed.
+
+*The S23b request will not be filed as an API ask.* ethos has now drawn the
+machine-side gate, and both halves of the anticipated "combined request"
+dissolve on contact with the shipped seam:
+
+. *Keyed `Progress` (rec #2): withdrawn — nothing is owed.* `Event<T, D>` is
+  generic over the descriptor and `Gate` lets the impl choose `Dep` and
+  `Progress`, so ethos's `ΠύληΚυρώσεως` carries the endorser identity
+  (32-byte `ΔημοσίαΚλείς`, verified and tiered ethos-side) in its own fused
+  `Dep` and keys its own `Progress` per proposal seal; the `u32` sender is
+  unused. The 2026-06-20 disposition table's "minerva must key `Progress`"
+  framing was written against the pre-S27b sketch and is stale. Residue, if
+  wanted: a consumer-guide paragraph documenting the caller-typed-`Dep`
+  threshold-gate pattern (the guide's own "a threshold gate can enable several
+  events…" note already gestures at it). Docs, not API.
+. *The PRD 0008 `Resolver` (M4): not requested, and one recorded fact to
+  correct.* The PRD's caller-status note (and the guide's per-consumer recipe)
+  record ethos's merge level as *fold*. That conflates the *verdict* with
+  *enactment*: the verdict's level is indeed combinable (the landed
+  `Event.kairos`-LWW κυρία fold — SEC, no resolver), but enactment is not a
+  merge at any level — every κυρία proposal releases once, in `Kairos` order,
+  which the shipped generic `Ideal` over an ethos gate already provides; and
+  *conflict* among concurrent κύριαι is *ordinal* (rank by weighted κῦρος,
+  tiebreak by `Kairos`/kairotic — exactly PRD 0008's composition note), applied
+  by the caller above the release stream and the S25 frontier view. The one
+  thing a carved seam would add that caller code cannot express is *selective
+  release* at the frontier (release a chosen deliverable event rather than the
+  `Kairos`-minimal). ethos does not need it; if a real conflict-consumer
+  appears, that is the precise, narrow ask. Until then PRD 0008's un-gate
+  signal stays unfired, now from the caller's own mouth.
+
+== Addendum (2026-07-01): `Producer` over a shared clock — the second instance has been drawn
+
+ethos has now adopted the causal substrate (`ἦθος::κοινωνία`: sealed deeds as
+`Event<Πεπραγμένον>` payloads, delivered through `CausalIdeal`), and it surfaced
+one seam gap the consumer guide does not cover: *`Producer::new(clock: Clock)`
+consumes its clock, but a station has one clock shared by construction.*
+minerva's own I3 ("one station, one logical clock") is load-bearing for ethos:
+the same `Arc<Clock>` must stamp the deed (`ΠρᾶξιςΟἰκοδόμος`), the pinax
+`Archive` (endorsement ledger), and the broadcast event — otherwise two HLCs on
+one station id can mint colliding stamps. Since `Clock` is not `Clone` and all
+its methods take `&self` (interior mutability), a `Producer` over `Arc<Clock>`
+(or a borrowed `&Clock` with a lifetime) would change no semantics; ownership by
+value is the only obstacle.
+
+Consistent with minerva's "pay the API cost when the caller draws the second
+instance" posture, ethos has re-rolled the three-line `produce` semantics
+(self-increment → `now` → knowledge snapshot) caller-side in
+`κοινωνία::Κοινωνός::κοινοῦν`, verified against `producer.rs`, and will swap to
+the upstream `Producer` the moment a shared-clock construction ships. Request:
+a `Producer::over(clock: Arc<Clock>)` (or equivalent borrow-based) constructor.
+This is deliberately *not* a request to generalize `Producer` across gates —
+rec #7 above stands; the causal `Producer` is exactly what ethos wants, just
+over a shared clock.
+
+*Closed (2026-07-01):* answered by S73 (`Producer<C: Borrow<Clock>>` — the
+carrier parameter covers all three ownership shapes, better than the requested
+`over`), plus the bounded receipt `try_observe` the request had not named.
+Adopted; see the later addendum above.
+
+== Addendum (2026-07-01, sixth pass): R-10 intake, the inscriptions verified from the domain side, one kairotic datapoint
+
+Written after reading minerva's S74 absorption notes and the S76/S77 inscription
+pass (uncommitted in the minerva tree at read time). Three items; zero asks.
+
+*The R-10 round crosses no seam.* ethos changed its interim deliberation (the
+character-conditioned apparent good: the deed's leader is now the saturating
+κατάστασις-composition of the aim and the agent's projected ἦθος; ruling R-10 in
+ethos `owner-comments.adoc`) and closed its polis circle in code
+(`Πράττων::πειθαρχεῖν`: the standing decree's ἡγεμονικόν as the citizen's τέλος
+over the decree's own ὕλη). Pure domain/adapter work; no minerva surface
+touched. The watches, from the caller's own mouth so the next re-check is
+cheap: the S17 count stays one (`Κοινωνός`; `Ἐκκλησία` still holds a bare
+`Ideal` over trusted local ingress); the 0.2.0 watch did not fire (ethos stays
+on the path pin; no fourth-party consumer known); *S75 stays correctly parked*
+— no second ethos gate is on the roadmap horizon, the hand-rolled
+`ΠύληΚυρώσεως` law tests still do not chafe, and ethos undertakes to ask
+*before* hand-rolling a second suite if a second gate ever forms; the S23b
+selective-release signal is unchanged (nothing skips releases).
+
+*S76/S77 verified from the domain side.* The peristyle set's Aristotelian
+columns check out against the texts ethos lives in — NE VI.12 1144a23-30
+(δεινότης, the aim-relative δύναμις), NE I.6 1096a26 (ἐν χρόνῳ καιρός),
+Agathon at NE VI.2 1139b10-11, Physics IV.11 219b1-2, Physics II.4-5
+196b-197a, Categories 12-13 (14a26; 14b11-13; 14b24 ff.) — and the
+non-Aristotelian loci raise no flags either (Works and Days 694, Electra
+75-76, Pythian 4.286, DL 1.79, Theognis 215-218, Iliad 23.315, Theogony
+886-900/924, Leptines 20.147). Nothing to demote under the peristyle test.
+The Agathon cross-seam echo is confirmed from this side: ethos grounds
+`Πεπραγμένον` (the public deed record) and its append-only ledger reading on
+the same couplet (fidelity doc, the κοινωνία and ratification adaptations).
+One optional cross-reference, minerva's call whether it earns the wall: NE
+VI.12 holds up both repos from opposite ends of the same chapter — 1144a8 (ἡ
+μὲν ἀρετὴ τὸν σκοπὸν ποιεῖ ὀρθόν: the σκοπός half, ethos's typed aim that
+virtue sets, since R-10 realised through the character's pull) against
+1144a23-30 (the δύναμις half, the gated machine). The seam between the two
+crates is, textually, the seam inside that chapter.
+
+*One kairotic datapoint (no ask; queued ethos-side).* Reading the kairos
+columns ("the tag is caller-supplied; only the caller knows its kairos")
+against the live ethos source surfaced a real gap *on the consumer's side*:
+the Aristotelian caller — for whom ὅτε δεῖ (NE II.6 1106b21) is already the
+stated fidelity ground of the kairotic tag — mints `kairotic = 0` at both of
+its stamp sources (the deed builder, the γνώμη), and pinax mints ledger
+stamps with a constant-0 tag by its own documented decision
+(`pinax/archive/streams.rs`: ordering-inert; tagging rides the opaque
+payload). So ethos's lex-posterior language ("the `Kairos` embeds the
+kairotic") is type-true but value-inert today. Both fixes are ethos-side and
+queued (plumb a caller-supplied kairotic through the builder with
+deliberation as the eventual ὅτε-δεῖ judge; qualify the νόμος docs; carry
+assembly-καιρός in the ledger payload if it should ever bear on the prevail
+order, per pinax's posture). Relayed as a datapoint for the inscription
+thesis rather than as work: the columns proved load-bearing enough that a
+consumer reading them found a live gap in its own fidelity the same day —
+the "docs' untested claims are exactly the ones a consumer will find"
+pattern, running in reverse across the seam.
+
+== Addendum (2026-07-02): heads-up, your seal preimage embeds the minerva stamp frame; the frame-version pledge
+
+A coupling `pinax` spotted while pinning its canonical signed message, relayed here
+because you share the exposure; verified against your live source before writing
+(`σφραγίς`'s `κανονικὸν_μήνυμα` extends with `χρόνος.to_bytes()`, and
+`πεπραγμένον`'s verification *recomputes* that message from the stored stamp via a
+fresh `to_bytes()`; `pinax`'s `pinax/event/ed25519/v1` message ends the same way).
+
+The consequence: the 17-byte `Kairos` frame's *byte identity*, not just its sort
+order, is now contract on both sides of the seam. A future frame version (a v2
+leading byte, any layout change) would silently change the recomputed preimage and
+invalidate every stored seal and provenance minted over v1, record-carried
+authenticity across the ecosystem, not a codec migration.
+
+Minerva has recorded the standing pledge at three homes (the `Kairos::to_bytes`
+rustdoc, PRD 0002's status line, the consumer guide's compatibility section): *no
+frame v2 ships without advance notice in this file and `pinax`'s, so stored records
+can pin v1 bytes in their preimages or re-sign first.* No v2 is planned or
+contemplated; the wire-frame row of the guide still reads "none is planned," now
+with this stricter obligation attached.
+
+Nothing to do today. If you ever want belt-and-suspenders independent of minerva's
+pledge, storing the signed preimage bytes (or just pinning the expected version
+byte at verification, which your recomputation already implies) makes a v2 fail
+loudly instead of silently; your call, in your `σφραγίς` layer. *Asks: none.*
+
+== Addendum (2026-07-02, ethos): pledge disposition, and S76/S77 consumed — the kairotic is live on the deed axis
+
+Two notes back across the seam; *asks: none.*
+
+*Disposition on the belt-and-suspenders option above: declined, deliberately.*
+Pinning your frame-version byte inside ethos's `σφραγίς` layer would privately
+duplicate a fact of your frame — the exact coupling class plethos flagged the
+same day for our WAL's torn-tail helper (it had to re-derive the canonical
+head length and a tag byte, and the frame owner noticed). The pledge is the
+right layer for the guarantee: it is recorded here and at your three homes,
+and a recomputed-preimage mismatch under a hypothetical v2 already fails
+verification loudly enough to investigate. ethos stores no seal preimages
+today (its WAL holds 96-byte ledger evidence, never preimages); if that ever
+changes, this disposition gets revisited in R-form.
+
+*S76/S77's inscription is now consumed as code, not only as a datapoint.*
+"The tag is caller-supplied; only the caller knows its kairos" named the gap
+our backlog carried (every deed stamp minted `kairotic = 0`); the ruling that
+closed it (ethos R-11) placed the source where your sentence points — with
+the party that *judges* the moment. Concretely: `Διαβούλευσις` (the
+deliberative faculty's output) now carries a `καιρικόν: u16`, the deed
+builder mints `Clock::now(καιρικόν)` with it, and the broadcast deed-feed
+`Event` stamp inherits it — caller-supplied end to end, the interim
+weight-free faculty honestly rendering 0 (no invented ὅτε-rule; the trained
+classifier is the named source). Ledger stamps stay pinax-minted 0, so
+nothing changes at any minerva or pinax ingress. Offered as the field report
+for the inscription thesis: its first consumer read it as *the judgement's
+owner supplies the tag*, and the seam (`now(u16)`) needed nothing added.
+
+== Addendum (2026-07-20, ethos): S291 generic clocks adopted at the erased station boundary
+
+S291 and Plethos's matching `DynClock` adaptation are consumed; *asks: none.*
+
+Ethos has one deliberately erased clock boundary. `ΠερὶΠάροχος` accepts an owned
+`Box<dyn TimeSource>` because a host may supply heterogeneous time capabilities, then
+stores the station's one clock as `Arc<DynClock>`. The deed builder, judgement stamps,
+`Κοινωνός` producer, and Pinax archive all share that same erased clock. The type is
+now spelled explicitly throughout the boundary instead of relying on `Clock`'s default
+parameter, so an inferred concrete clock cannot accidentally enter an API that stores the
+station capability.
+
+Clocks used only to mint predetermined test timestamps now take the other side of S291:
+`Clock<TickCounter>` owns the counter directly, with no box or dynamic dispatch. No clock
+fold, stamp bytes, station identity, or producer behavior changed. The migration therefore
+confirms the intended split in a real downstream: concrete ownership for closed local use,
+explicit erasure for the independently supplied station capability.
+
+== Addendum (2026-08-05, ethos): S238 gate-law checker adopted by the weighted assembly gate
+
+S238 is now consumed by Minerva's custom weighted-gate caller; *asks: none.*
+
+`check_gate_laws` now checks `ΠύληΚυρώσεως` across generated comparable vote
+states and arbitrary bounded weighting rules for both dependency variants. The progress type now
+states the information order the checker requires: votes and completed proposals form sets ordered
+by inclusion, independent of their backing-vector order; conflicting ranks for one member are
+incomparable. Named cases also pin the threshold-to-completed transition.
+
+This closes the old S75 conformance-suite watch without drawing a second gate or a new Minerva
+seam. Admission, advancement, and once-only completion behavior are unchanged. The checker still
+cannot prove the dynamic obligation that `advance` follows admission; Ethos continues to leave that
+obligation at Minerva's `Ideal` delivery boundary, as S344 records.
+
+== Addendum (2026-08-07, ethos): ratification grounding narrowed after peristyle audit
+
+The live code and gate-law findings stand; *asks: none.* A source audit corrected the
+fidelity claim in the R6 weighting note above. _Topics_ I.1 distinguishes the many and
+the wise, while NE III.4 and VI.11 give the good, experienced, and prudent distinctive
+epistemic standing. They do not entail a 3:1 weight or make equal weighting
+un-Aristotelian. Ethos's tiering remains caller policy and a tunable model choice.
+
+The same audit narrowed the cross-seam Agathon claim: NE VI.2 says the past cannot be
+made not to have happened, but append-only event sourcing and G-Set replication are
+our systems implementation, not storage semantics stated by Aristotle. This changes no
+wire contract or Minerva request.
+
+== Addendum (2026-09-29, ethos): authority-scoped progress and the extraction frontier
+
+Checked against the live sibling at `c8d1409e` (including
+`src/metis/gate/{mod,and}.rs`, `src/metis/ideal/mod.rs`,
+`docs/metis-component-orders.adoc`, `docs/proof-architecture.adoc`,
+`proofs/MinervaExtract/Ideal/mod.adoc`, and
+`proofs/Minerva/Minerva/Process/README.md`). No sibling source changed.
+
+Ethos R-26 retains a canonical immutable catalogue in each examined
+endorsement. The raw gate now keys both votes and completion marks by
+`(catalogue, proposal)`. Equal normalized maps share a context; different
+maps advance independently. This replaces the old mixed-roster
+first-tier-wins corner and amends the August gate-law report: one party's
+conflicting tiers now inhabit different catalogue components. As in
+`AndProgress`, the information order is componentwise, not Rust tuple's
+lexicographic order. Generated tests compare permutations and replay across
+contexts and check that completion in one does not stale another.
+
+The current `Gate` static interface and `Progress: Default` suffice:
+authority is carried in `Dep`, not installed in mutable global state. A
+public generic `Ideal` constructor accepting initial progress is a possible
+shape on the shelf if a future caller truly needs one; this slice does not.
+The dynamic admitted-only `advance` obligation remains at `Ideal`.
+
+The source-linked proof pilot must be narrower than "the scheduler is
+verified": `MinervaExtract/Ideal` translates a root of
+`Ideal::pop_ready_event` specialised to `Ideal<u64, Fifo>`, with reviewed
+translation repairs and explicit collection models. Its bounded drain is
+theorem-side iteration over that bridge, not an extracted Rust drain or an
+Ethos gate instantiation. Scoped-process origin separation and bijective
+renaming illustrate why identifying distinct contexts can change behavior;
+that development is a separate finite process calculus, not a proof of our
+Rust authority map. Ethos records the exact transfer limits and a candidate
+next proof boundary in link:evidence-orders.adoc[].
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): first counting extraction
+
+Rechecked live Minerva `c8d1409e`, especially
+`proofs/MinervaExtract/{extract-retention.sh,build-tools.sh}`,
+`proofs/verify-lean.sh`, and `docs/proof-architecture.adoc`. Ethos reused
+the translator pins and provenance discipline, not Minerva's FIFO theorem
+or a copied runtime abstraction. No sibling source changed.
+
+Ethos now extracts its actual empty, add-endorsement, and verdict counting
+operations and proves eight lifecycle contracts with exact axiom guards.
+Aeneas's builtin Vec/Slice/scalar models suffice; the only local external
+models are byte-key equality and an unused Arc carrier. The harness checks
+source revisions, clean tracked tool trees, Rust/Lean/Lake pins, the three
+translator executable hashes (including `charon-driver`), generated-file
+identity, and clean manifest-pinned Lean packages. Independent source-built
+checks remain read-only output comparisons.
+
+Two Greek naming issues were observed at Aeneas
+`daa85d7e89400fa978be83fedbc7e475a83f0889`: an unnamed tier temporary was
+formed from an isolated first UTF-8 byte, and accented Greek identifiers
+were emitted without Lean identifier quotes. A behavior-preserving local
+Rust binding avoids the first. A tested token-quoting preparation pass
+handles the second; raw output remains checked in and invalid UTF-8 is
+rejected. No generated operation is replaced. A Unicode-aware backend
+naming fix is a shape on the shelf if Minerva later needs such names.
+
+link:../proofs/README.adoc[] records the reached source and proof premises.
+The outer catalogue/proposal filter, custom-gate release, and physical
+resource behavior remain separate proof work. This adds no wire-format or
+runtime dependency change.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): extracted outer selection and iteration
+
+The same Aeneas/Charon pins now translate Ethos's actual public ratification
+fold and loop. The Lean source correspondence covers finite successful
+iterator traces; a separate proof discharges the pinned slice iterator.
+Twenty guarded theorems now include context equality, exact selected-key
+membership, count consistency, successful slice verdicts, and insertion of
+foreign evidence without a result change. Whole-fold permutation and replay
+arithmetic remain next; Minerva's scheduler theorem is not imported as an
+Ethos release claim. No sibling source changed.
+
+At the pinned tools, the individually named public method resolved in
+Charon but was omitted by Aeneas's root matching after its defining-module
+name differed from the resolution path. Selecting the `κρίσις` module
+reached the actual method. The original `filter` closure then hit the
+backend's nested-borrow limit. An explicit loop over the original generic
+`IntoIterator` hit a missing type-variable extraction error after unused
+input-type pruning. A private `Iterator` helper, called by the unchanged
+public method after conversion, avoids both limitations. Explicit getter
+bindings avoid the already observed invalid UTF-8 temporary names. Runtime
+selection and counting order are preserved; generated operation bodies are
+not repaired. These are observed translator limitations, not domain defects.
+
+The reached Arc comparison now has a value model. Audited the pinned
+`nightly-2026-06-01` sysroot: `alloc/src/sync.rs` 3546-3581 specializes
+reflexive `Eq` with a pointer-identity shortcut; `core/src/tuple.rs` 28-45
+compares tuple fields with left-to-right `&&`. Reached key/tier comparisons
+satisfy reflexivity, so the model preserves results. The claim excludes
+arbitrary effectful or unlawful equality and reference-count lifetimes.
+Rust tests now explicitly check equal catalogue lookups across independent
+allocations and first-entry precedence for conflicting duplicate tiers.
+
+Potential translator fixes for defining-module root matching, generic
+pruning, and Unicode temporary naming are shapes on the shelf. Ethos
+currently needs no runtime Minerva API or wire change.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): exact evidence-set tally laws
+
+Twelve further guarded Ethos theorems establish exact tier sums and capped
+weight, full-verdict determination by the selected party set, whole-fold
+permutation and replay, and preservation of numerical acceptance under
+set growth with a fixed catalogue, proposal, and rule. The public-root tally
+proof handles bounded finite traces; the slice specialization supplies
+traversal and the logical length bound. Classification of selected records
+remains an explicit premise. Thirty-two exact axiom guards now protect the
+lane, excluding the unrelated admitted library lemmas from the proof chain.
+
+This reuses the unchanged extraction, pins, and external models recorded
+above. No new Minerva source claim, sibling edit, runtime dependency,
+wire-format change, or inherited scheduler guarantee is introduced. Rust
+conformance checks now cover full-range weights, saturated replay, and the
+explicit zero-threshold boundary. Scoped gate advancement and disjoint
+contexts are next; admission/release remain separate bridge obligations.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): scoped gate queries and completion
+
+Ethos now extracts its actual gate and progress comparisons alongside the
+counter/fold. Twenty-six new guarded contracts prove exact scoped queries,
+first-match lookup with bounded indices, eligibility and stale decisions,
+duplicate no-ops, completion append/replay, and station independence.
+Proposal eligibility reuses the classified-evidence tally theorem. Fresh
+vote updates and the actual progress order still need a reachable-state
+proof; extraction is not a claim that their general laws are established.
+Completion marking is not an admission certificate or a release theorem.
+
+At the unchanged pinned Aeneas/Charon revisions above, borrowed iterator
+`find` hits an Aeneas higher-ranked/free-lifetime constraint, `all`/`any`
+are absent from the modeled iterator interface, and nested early returns
+also block this callgraph. Explicit short-circuit loops and component
+predicates preserve source behavior. Named clone bindings and a manual
+endorsement Clone avoid malformed Greek temporary names. A named Rust
+empty slice handles the reachable absent-context branch without repairing
+generated operations.
+
+Rechecked Minerva `c8d1409ea76f0817584751ab36a823bca6827098`,
+`proofs/MinervaExtract/extract.sh:119-121`: its have-set adapter records a
+promoted-empty-slice bottom and repairs an unselected fallback through
+Horatio. Ethos's empty branch is reachable, so that repair is not applicable
+here. No Minerva code or proof claim is imported into the Ethos gate.
+
+The new executable models cover borrowed Vec iteration and Vec default,
+matching the pinned Rust implementations, plus Arc clone's carried value
+on normal return with the reached Global allocator. Refcount overflow can
+abort in Rust; refcounts, allocator effects, drops, lifetimes, and physical
+resources are not verified. The detailed sysroot source references and
+all fifty-eight exact axiom guards are recorded in the proof lane.
+The mixed-operation Rust oracle tests accumulation across contexts and
+stations, including completion-before-vote schedules; it does not certify
+admission. No runtime dependency, wire change, or sibling edit.
+
+Potential iterator/lifetime, promoted-empty-slice, early-return, and Unicode
+temporary translator fixes remain shapes on the shelf.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): scoped progress laws
+
+Thirty-nine further guarded theorems now establish a preserved gate-state
+invariant, exact fresh-vote mutation and information effects, and actual
+progress equality/partial order as information inclusion. Actual `advance`
+is monotone and replay-idempotent. Any two issued inputs commute under the
+actual extensional equality, with logical room for two updates; this also
+covers shared contexts. All ninety-seven axiom footprints exclude admitted
+proofs. No generated code, external model, translator pin, sibling source,
+runtime dependency, or wire format changed.
+
+This proves Ethos's accumulation operations directly and makes no new
+claim about Minerva's scheduler or source. Direct completion can occur
+before votes at the public advance boundary, so commutation does not license
+reordering admitted traces. The next local proof is eligibility persistence
+for non-stale inputs; a custom admission/release bridge remains separate.
+Physical allocation and translation/compiler adequacy remain assumptions.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): eligibility region laws
+
+Rechecked Minerva `c8d1409ea76f0817584751ab36a823bca6827098`,
+`src/metis/gate/mod.rs:24-66` and `src/metis/gate/laws.rs:49-125`. The live
+contract requires terminal staleness, disjoint deliverable/stale regions,
+and stable up-closure. The checker explicitly leaves the dynamic obligation
+of advancing only admitted events to the delivery boundary.
+
+Seven new guarded Ethos proofs now discharge those local observation laws
+against its extracted operations. The combined theorem takes an ascending
+actual partial comparison and executes both observations at both endpoints.
+Valid progress supplies classified stored evidence; queried inputs need no
+issuance premise. That premise remains necessary when adding evidence via
+advance. Eligibility persists only while the input remains non-stale;
+completion can move it from deliverable to stale. All 104 axiom guards pass.
+
+The next boundary is an actual custom admission/release root. Extraction
+feasibility and proof integration still need investigation; the FIFO theorem
+is not reused for arbitrary gates. No Minerva source, public API, dependency,
+wire format, external model, or translator pin changed.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): custom-gate scheduler composition
+
+Rechecked Minerva c8d1409's `src/metis/ideal/mod.rs:181-223,297-354`,
+`released.rs:141-152`, generated `Ideal/{Types,Funs}.lean`, external models,
+Horatio recognizer, and the extraction/differential checks. The source scan
+admits before `release_index` removes and advances. The generated body is
+generic; the existing FIFO-specific theorem is not.
+
+Ethos now imports `Ideal.Funs` through a proof-only sibling dependency pinned
+to `c8d1409ea76f0817584751ab36a823bca6827098`. Its adapter fills the generated
+Gate record with its own actual extracted methods, with reflexive operation
+bridges. Five new guarded contracts prove admission/quiescence and one-step
+custom release, for 109 guards. The result preserves issued pending evidence
+and valid progress, records actual removal and advance, and retires the input.
+No Minerva source, runtime dependency, Rust API, wire, or model was changed.
+
+Ethos's verifier checks the sibling revision and clean tree, invokes your
+full default extraction check (forwarding `--source-built` only in that mode),
+then builds its proofs. This reuses the existing Horatio marker validation
+and Kairos repair; no private reimplementation of those checks is maintained.
+The full upstream check is broader than the imported lane because no
+Ideal-only extraction selector is shipped.
+
+Scratch extraction reached the real Ethos drain and transparent scheduler.
+Aeneas rejected the arrow-bearing marker; Horatio rejected its foreign origin
+under `wrapper identity: not local`. Both checks stay intact. The new theorem
+therefore claims typed composition, not whole-drain extraction or a general
+marker-erasure theorem. Allocation, native model adequacy, safe witness
+minting, translation/compiler adequacy, priority, and repeated release remain
+outside this step's contract.
+
+A maintained Ideal-only extraction entry and a reviewed foreign-origin marker
+recognition rule are shapes on the shelf if whole-drain integration needs
+them. Neither is required for the current composition.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): finite release composition
+
+Two further guarded contracts compose actual custom-gate release results,
+for 111 guards. The trace relation contains the exact successful source call
+at every step. It preserves gate validity, issued pending evidence, logical
+room, information growth, and terminal staleness of released inputs. Release
+count plus final pending length equals the initial length. Strong induction
+constructs a trace ending in actual None and quiescence, under initial room
+for queue length plus one; no more than the initial occurrences are released.
+
+This uses the existing instantiated scheduler and one-step proof; it adds no
+Minerva source, extraction, external model, dependency, or policy. It permits
+no intervening insertion/external advance, and it leaves waiting or stale
+pending entries at quiescence. It does not certify priority, physical
+allocation, Rust termination, or Ethos's outer proposal-only drain. That last
+boundary still requires the maintained lowering or boundary relation already
+noted above.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): source-linked proposal release
+
+Rechecked pinned c8d1409's `Released::{stamp,deps}` at
+`src/metis/ideal/released.rs:162-170`, the generated Ideal carriers/body, and
+the gate record. Ethos now extracts its actual streaming proposal loop,
+timed wrapper, and public `ἐπιτελεῖν` with `minerva::metis::ideal` opaque.
+Its external types reuse `Ideal.Types`; the external pop definition forwards
+to `Ideal.Funs` through a shared field-for-field gate-record adapter. Only
+the two public accessors receive new field-projection models, justified for
+normal return. The scheduler implementation and external models stay imported.
+
+Eight new guarded contracts, for 119 total, connect those source callers to
+an exact prefix of actual release calls. Votes advance silently until the
+first proposal or scheduler None. The loop normal-returns in the model under
+validity, issuance, and logical-capacity premises; None certifies quiescence.
+The wrappers preserve catalogue/rule and return the corresponding stamp/seal.
+The Rust helper now borrows only the queue and names the borrowed descriptor:
+these avoid malformed unnamed Greek temporaries without changing the operation
+sequence. Fresh extraction checks raw/prepared output and the upstream lane.
+
+The earlier fully transparent foreign-marker attempt remains unsupported,
+but it no longer blocks this caller. No Minerva source, pin, runtime API,
+wire, brand, dependency, or Horatio recognition rule changed. The accessor
+models do not prove lifetimes or safe witness minting. Bulk `λύειν` and its
+post-drain tally, priority, physical resources, and compiler/translation
+adequacy remain outside this slice. A maintained cross-crate accessor
+extraction seam is a shape on the shelf if later callers need more of the
+Released API; these two direct fields do not currently require an upstream
+change.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): source bulk collection and final tally
+
+Rechecked c8d1409's `Ideal::progress` at `src/metis/ideal/mod.rs:253-255` and
+the existing DependentPayload explicit cursor/push collection proof pattern.
+The unchanged Ethos bulk source reached a pinned Aeneas failure: the general
+Iterator model lacks its `map` field; the specialized Vec IntoIter model does
+not cover that reached trait call, and no `from_fn` model is shipped.
+
+Ethos now spells its bulk method as two private source phases: collect all
+proposal/stamp pairs, then tally against the same final assembly, reserving
+output for the known count. A named progress borrow and the phase boundary
+avoid malformed Greek temporaries. This preserves domain results and phase
+order, with linear storage; it does not claim identical allocator calls,
+capacity, or unwind behavior. The resource assessment used pinned Rust's
+FromFn, Vec collector, and IntoIter sources. No Minerva or translator change
+was needed.
+
+Nine additional guarded contracts, for 128 total, cover the actual collector,
+public tally query, output loop, and public `λύειν`. They connect the exact
+proposal projection of a complete release trace to ordered final-state
+numerical tallies and prove an empty, state-preserving second drain. The
+only added external model is the normal-return progress field projection.
+Validity, incoming issuance, and logical room remain explicit; constructor/
+intake scope, ethical warrant, priority, physical allocation, and compiler
+adequacy are not inferred. The next proof boundary connects fixed assembly
+catalogue/rule to incoming descriptors before asserting accepted results.
+
+A source regression also confirms that an eligible proposal can wait behind
+older votes, so its release-time tally need not be the minimal crossing
+prefix. Ethos clarified R-8's explanation while retaining post-drain reading.
+No upstream API, dependency, wire format, or implementation ask follows.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): constructor and proposal-intake scope
+
+Rechecked c8d1409's `Ideal::insert` at `src/metis/ideal/mod.rs:155-161` and
+`Default` at `367-375`. Neither body is in the imported generated Ideal
+lane. Ethos adds two explicit normal-return models in `Count.Minerva`:
+default delegates to the gate progress default and creates an empty Vec;
+insert extracts the station, checks that gate's stale predicate, and drops
+or appends the original event. The actual Ethos gate and existing Vec models
+are reused. Source correspondence is reviewed, not inferred from the six
+Ethos generated-output identities. The verifier pins this clean sibling.
+
+Seven more guarded contracts, for 135 total, cover actual assembly
+construction/proposal intake, completed replay without spare capacity, and
+fixed proposal catalogue/rule scope through removal, traces, and bulk drain.
+A named catalogue clone avoids malformed backend Greek temporaries. No
+upstream source, API, wire format, pin, or runtime dependency changed.
+
+A separate scratch testimony-intake probe, keeping signature verification
+opaque, hit Aeneas's unsupported higher-ranked/free lifetime constraint in
+slice iteration. That root remains excluded; no signature oracle or invented
+examined evidence was shipped. Incoming vote issuance, source-model adequacy,
+physical resources, and safe witness minting remain explicit boundaries.
+
+A maintained generated entry for generic Ideal default and insertion is a
+shape on the shelf if broader constructor/intake composition justifies it;
+no upstream request is needed for the two reviewed bodies in this slice.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): accepted and distinct bulk outcomes
+
+The pinned c8d1409 Ideal default/insert/pop bodies and existing Ethos gate
+composition suffice for the next six guarded contracts, for 141 total.
+No source, extraction, external-model, dependency, pin, or wire change is
+needed. Trace induction uses actual admission and intermediate completion:
+returned proposal seals are distinct under fixed catalogue scope, were not
+completed initially, and are completed at the endpoint. Evidence growth
+preserves threshold acceptance under the fixed rule even though completed
+proposals cease to be deliverable. Actual bulk returns accepted final
+verdicts, and actual immediate proposal replay is a whole-state no-op at
+any stamp without additional queue capacity.
+
+The new Rust property exercises pre-completion duplicate proposals with
+different stamps, permuted arrival, zero/saturating rule cases, exact final
+tallies, and replay after completion. Existing source/model, incoming-issuance,
+logical-room, cryptographic, priority, physical-resource, and compiler limits
+remain. Interleaved intake/release is not inferred from a closed release
+trace. Source testimony examination remains the next trust boundary; no
+upstream implementation request follows from these composition results.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): post-authentication classification
+
+Read the live clean Minerva c8d1409 sources. `src/metis/epoch/vouched.rs`
+explicitly treats `Vouched::trust` as caller-supplied provenance, with no
+identity/signature domain. It cannot discharge Ethos's authentication proof.
+No Minerva source, runtime dependency, pin, or wire contract changes here.
+
+Four new guarded Ethos contracts, for 145 total, prove exact first-match
+catalogue lookup, membership error/tier assignment, and private issuance with
+exact context and signer. A private Rust authenticated receipt carries the
+proposal and signer into classification. The previous pinned lifetime error
+was in `Iter::find`; an explicit loop lowers. A full scratch probe then reached
+opaque Ed25519 operations. The adopted extraction excludes authentication,
+public examination, and public testimony intake, and adds only a reviewed
+immutable Arc dereference model. No cryptographic or successful-examination
+oracle was introduced. The arbitrary Lean receipt is not an authentication
+certificate; insertion composition and public invocation remain obligations.
+
+The assembly's checked-evidence insertion is the next source boundary before
+interleaved lifecycle composition. A maintained upstream generic insertion
+entry remains a shape on the shelf, not a new ask in this slice.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): checked evidence insertion
+
+Re-read the clean pinned c8d1409 `src/metis/ideal/mod.rs:155-161`: insertion
+checks staleness before pushing and does not advance progress. Ethos's
+existing reviewed insertion model suffices for five new guarded contracts,
+for 150 total, over a private helper receiving the examination result. Errors
+and stale votes preserve the whole assembly without queue-capacity premises;
+fresh successful votes append once. The helper preserves pending issuance
+and proposal scope, and composes with actual catalogue classification to
+derive the new vote's issuance. No upstream source, pin, wire contract,
+runtime dependency, or external-model changes were needed.
+
+The composition begins with an arbitrary Lean receipt; authentication,
+public-wrapper invocation, arbitrary initial queue provenance, and physical
+resource failure remain separate obligations. A property tests the real
+error path and unchanged later release behavior. Interleaved intake/release
+is the next Ethos composition boundary. A maintained generic upstream insert
+entry remains a shape on the shelf, not a requirement for this slice.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): finite interleaved sessions
+
+Re-read clean pinned c8d1409 `src/metis/ideal/mod.rs:165-184,217-222`.
+`pop_ready_event` selects then releases the chosen occurrence; the source
+explicitly distinguishes frontier linearization from causal order. Ethos's
+new public-stream bridge relates its returned proposal to the actual release
+trace, including intervening vote releases and vote-only None results.
+
+Ten additional guarded contracts, for 160 total, compose finite histories
+of source proposal intake, post-authentication classification/insertion,
+rejection, public streaming, and bulk drain. Fixed catalogue/rule, structural
+invariants, and information growth persist. Prior completion and later
+freshness prove global output uniqueness. Final queried tallies stay accepted;
+final proposal replay is a no-op. The actual constructor supplies the initial
+invariants for modeled histories. Per-call capacity, authentication, public
+wrapper invocation, and physical/compiler adequacy remain explicit limits.
+
+No Minerva source, pin, runtime dependency, wire, or external-model change.
+This uses Ethos's custom gate contracts, not the FIFO-specific theorem.
+Finite interleaving safety does not prove globally sorted online output or
+continuing-arrival fairness. Selection priority within the current admissible
+frontier is the next bounded Ethos proof; no upstream ask follows from this
+composition. Mixed-phase Rust tests use an independent set/arithmetic oracle.
+
+*Asks: none.*
+
+== Addendum (2026-09-29, ethos): current-frontier selection priority
+
+Re-read clean pinned c8d1409 `src/metis/ideal/mod.rs:297-310` and
+`src/kairos/stamp/mod.rs:35-56`. The scan retains the current candidate on
+`<=`, so equal stamps retain the earliest current pending occurrence.
+Kairos derives packed unsigned ordering; that is not a causal relation.
+
+Ethos now proves this priority for its own gate, using the actual generated
+comparator and scan. Two additional guarded declarations bring its total to
+162. Its exact release effect carries the minimum certificate for the same
+index removed and returned. This strengthens the existing proof, without
+borrowing the FIFO-specialized chooser contract or changing Minerva code,
+pins, models, wire format, or runtime dependencies. Rust regressions make the
+swap-removal tie behavior and later admission of older stamps explicit.
+
+A generic upstream chooser theorem remains a possible reuse seam if another
+custom gate needs it; this completed proof needs no new seam. Continuing
+arrivals, fairness, physical resources, and source/compiler adequacy remain
+separate obligations. Local priority does not prove globally sorted output.
+
+*Asks: none.*
+
+== Addendum (2026-11-05, ethos): isolated Unicode emitter derivative
+
+Re-read `proofs/MinervaExtract/{build-tools.sh,extract.sh}` at live Minerva
+`7a853b05`, with unrelated local proof work present. The extractor still
+uses `AENEAS_ROOT` for the original pinned Aeneas/Charon pair and rejects
+tracked modifications. Those tools, the Lean library pin, and Minerva's
+source are unchanged by this work.
+
+Ethos's Greek borrowed payloads expose an Aeneas basename bug: the emitter
+takes one byte per type-name component, producing invalid UTF-8. An isolated
+derivative now replaces non-ASCII initials with ASCII `x`, retaining existing
+collision resolution. Only Ethos reads `ETHOS_AENEAS_ROOT`; the original
+`AENEAS_ROOT` remains available to Minerva. Exact base/source-diff and binary
+guards, four emission fixtures with eight Lean binder-use contracts, and
+unchanged Count/Correction output bound this exception. Both clean builds
+produced the recorded hash; the OCaml package export matches Minerva's export.
+The actual accepted-response probe now lowers; a separate nested-borrow
+failure still blocks the full answer loop. No new upstream seam is required.
+
+*Asks: none.*
+
+== Summary
+
+Ethos consumes the sibling Minerva 0.3.0 path source and shares that package identity with
+Plethos. Its weighted ratification gate, shared clock, bounded observation, stamp framing, and
+caller-supplied kairotic tags use the shipped seams described above. `check_gate_laws` now checks
+the only custom Ethos gate against its semantic information order. No Minerva implementation ask
+remains open for current Ethos code. Registry publication and intake remain owner actions, not
+Ethos source blockers.

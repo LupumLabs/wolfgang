@@ -1,0 +1,559 @@
+= Ethos against all ten books of the Nicomachean Ethics
+:toc: macro
+:toclevels: 2
+
+Scope update, 2026-11-05 (R-45): the dated review and update below remain
+historical snapshots. Their claim that every sealed deed is voluntary is
+superseded: current admission assumes non-compulsion, and declared particulars
+do not establish action-time knowledge. R-39's declared-deliberation count
+remains. P-10 (3)/S-17's automatic ignorance exclusion and P-9's accepted-advice
+polarity reader are superseded, with their rationale retained in the proposal
+record. One affect report does not deny mixed experience; a possible X.5
+local evaluation needs independent ethical-activity and proper-pleasure premises
+under the same description and remains conditional and unimplemented. See
+link:aristotle-fidelity.adoc[] and link:open-questions.adoc[] for current scope.
+
+Review date: 2026-09-29. Initial implementation baseline: `9721c75`.
+Subsequent implementation changes are identified by ruling, through R-30.
+Status, 2026-10-24: the review reflects rulings through R-30 (2026-09-29);
+its Book III responsibility blindspot is taken up by
+link:open-questions.adoc#p-10[P-10], whose parts (1), (2), and (4) R-39
+promoted (2026-10-24, with P-11): every sealed deed is voluntary and declares
+whether it was deliberated beforehand, and the character rule counts the
+deliberated by default and shows the rest. The later finding (P-10 (3))
+stays proposed.
+
+Ethos represents a substantial account of character-conditioned action,
+habituation, and public evidence. Its largest omissions concern how those parts
+belong to a life: the ends pursued, the reasons for choosing, the reception of
+others' judgements, shared activity, and the difference between a good-looking
+record and living well. These omissions matter even before adding more virtues
+or more elaborate faculties.
+
+This is a book-by-book architectural review, using selected load-bearing
+passages from every book. It is not a fresh line-by-line audit of the entire
+text. The existing link:peristyle-coverage.adoc[citation audit] checks whether
+local citations support local claims; that does not establish coverage of the
+argument of EN. The detailed implementation mapping remains in
+link:aristotle-fidelity.adoc[].
+
+Primary Greek: Bywater's 1894 edition, checked in the
+link:https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0086/tlg010/tlg0086.tlg010.perseus-grc2.xml[Perseus TEI transcription].
+Chapter links below locate that edition in Scaife; Bekker references identify
+the passages. Ross's
+link:https://classics.mit.edu/Aristotle/nicomachaen.html[English translation]
+was used for orientation. Contested interpretations are left open; this review
+does not adjudicate the scholarship on the unity of happiness, the specification
+of ends by practical wisdom, or the mechanisms of akrasia.
+
+Implementation findings use the domain sources, `aristotle-fidelity.adoc`,
+`architecture.adoc`, `avenues.adoc`, and the standing rulings in
+link:../owner-comments.adoc[]. “Absent” means absent from the current
+representation or path inspected, not forbidden by the architecture. An explicit
+scope limit is not a defect merely because Aristotle discusses more. It becomes
+a fidelity risk when a current verdict is read as establishing the omitted
+conditions.
+
+The original review changed no runtime behavior, public API, ruling, or
+submitted literature-review prompt. Follow-ups below identify separately adopted
+changes; the remaining priorities are recommendations, not inference rules.
+
+toc::[]
+
+== Coverage at a glance
+
+[cols="1,3,4",options="header"]
+|===
+| Book | Existing foothold | Main unresolved distinction
+| I | Repeated deed-based character judgement
+| Character evidence versus flourishing through activity over a complete life
+| II | Private disposition, habituation, selected means, corrective advice
+| Doing an act of the right form versus acting virtuously; feelings and choices
+| III | Declared aim, deliberative port, model-realised deed
+| Wish, choice, voluntariness, knowledge of particulars, and intended purpose
+| IV | Named virtue catalogue with qualified triads
+| Virtue-specific circumstances versus a uniform catalogue position
+| V | Particular-justice dyad, addressees, response links
+| Just relations and distributions versus a justice label or authorised decree
+| VI | Deliberative operations and apparent-end records
+| Successful pursuit of an aim versus practical wisdom and right desire
+| VII | Explicit scope exclusion; distinct aim and model result
+| Incontinence, continence, vice, and virtue versus agreement of labels
+| VIII | Verified reciprocal-deed graph and pair judgement
+| Public reciprocity evidence versus friendship for the other's sake
+| IX | Pair records and standing-law concord
+| Shared life, mutual improvement, and common action versus matching records
+| X | Private hedonic sign and law-to-action path
+| Pleasure proper to activity, contemplation, and lifelong education
+|===
+
+== I. The good of a life is not an aggregate verdict
+
+*Text.* I.1-2 orders pursuits by their ends and places political inquiry over
+human goods (1094a1-b11). I.5 questions honour as the good partly because it
+depends on those bestowing it (1095b22-30).
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.7/[I.7 1098a16-20]
+locates the human good in activity according to virtue over a complete life.
+I.8 also requires external goods for many fine activities (1099a31-b8);
+I.10 treats the bearing of fortune without making happiness change with every
+turn of fortune (1100b7-33).
+
+*Present model.* `Κανών` judges one sealer's supplied verified deeds by count,
+mean-consistency, and breadth of virtues. R-24 makes attribution and evidence
+selection explicit. The verdict remains conditional on the submitted record,
+and a key is not a unique person. A-6 correctly distinguishes complete life
+from record closure and chronological sorting from ethical duration.
+
+*Blindspot.* Neither enough mean-led deeds nor enough approval establishes what
+life those deeds compose. Ethos has no representation of the ordering of ends,
+activity across a life, the human function, or enabling and obstructing external
+goods. The omission is already declared, but it constrains how strongly
+longitudinal character judgements can be interpreted. R-30 has removed the
+unqualified `σπουδαῖος()` predicate in favour of satisfaction of a retained
+rule; this improves the claim boundary without supplying a life model. Reputation
+and endorsement are evidence and institutional inputs, not an independent
+replacement for living well.
+
+*Discriminating case.* Two records have identical catalogue labels and counts;
+one belongs to sustained worthwhile activity, the other to disconnected episodes
+under radically different opportunities. The current verdict may coincide. It
+must not thereby assert equal flourishing. A future account needs an explicit
+scope of life and activity, not merely a longer window or a happiness score.
+
+Local anchors: link:aristotle-fidelity.adoc[fidelity, judgement adaptations];
+link:avenues.adoc[A-6]; link:../owner-comments.adoc[R-24].
+
+== II. Formation, appropriate feeling, and acting virtuously
+
+*Text.* II.1 makes character grow through activities (1103a14-b25). II.3 treats
+pleasure and pain as important to formation and as signs of states
+(1104b3-13), but
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.4/[II.4 1105a28-b9]
+distinguishes the form of a deed from the agent's knowledge, choosing it for
+itself, and acting from a firm condition. II.6 includes passions as well as
+actions, with the right occasion, objects, recipients, purpose, and manner
+(1106b18-1107a2). It also names acts admitting no mean (1107a8-17).
+
+*Present model.* The actor's private `Ἕξις` conditions deliberation and changes
+once after successful construction of a deed, from its realised leader and
+co-engaged catalogue positions. The optional pleasure-or-pain report is privately attached to
+one deed. It neither diagnoses character nor changes formation. Public judgement
+uses sealed deeds, preserving the deliberate privacy boundary.
+
+*Blindspot.* Repetition of classified outputs is only one part of habituation.
+The present transition does not represent learning to attend, desire, choose,
+and feel appropriately through practice. A mean label cannot certify II.4's
+conditions. Nor is the catalogue a total space of human actions: the justice
+dyad does not represent actions that admit no mean. Adding further labels would
+not by itself close either gap.
+
+*Discriminating case.* The same outwardly generous act can be done knowingly
+for itself, accidentally, or for some ulterior purpose. A third party may
+legitimately have indistinguishable evidence. A faithful model must preserve
+that epistemic limit rather than expose the hidden disposition to force a
+verdict. Conversely, the actor's own formation need not wait until a deed is
+published or a judge approves it; R-19 already preserves that distinction.
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/ἕξις/πράττων/πράττειν/πυρήν.rs[action and formation];
+link:passions.adoc[hedonic scope]; link:../owner-comments.adoc[R-19, R-22, R-23].
+
+== III. Agency needs more than an aim and a realised label
+
+*Text.*
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.1/[III.1 1110a1-19]
+distinguishes force and mixed actions chosen under particular circumstances;
+ignorance of particulars matters to responsibility (1110b30-1111a21). III.2
+makes choice narrower than the voluntary and especially revealing of character
+(1111b5-10). III.3 calls it deliberative desire for what is in our power
+(1113a9-12). III.4 distinguishes the good from the apparent good as the object
+of wish (1113a15-b2).
+
+*Present model.* `Πρᾶξις<T>` preserves a typed caller-supplied aim, a
+model-realised leader, co-engaged catalogue positions, circumstances, and an optional trail
+of `Γνῶμαι`. Each `Γνώμη` records an apparent end and catalogue positions, time, and matter.
+The ordinary action core does not consume that trail. Neither its collection
+nor its later freezing is an implemented resolution of choice.
+
+*Blindspot.* The typed aim names an act-kind. It does not yet carry the intended
+effect or the fuller “for the sake of which”, and the model result is not an
+independently observed external consequence. The schema also lacks the
+responsibility distinctions needed for force, ignorance, accident, and mixed
+action. Authenticating the declared record cannot supply those distinctions.
+
+*Discriminating case.* Handing over property as a chosen gift, under threat,
+or through a mistake may look alike in the present record. The next design
+must say which circumstances and claims are available to which participant,
+without pretending the signature proves them. Since R-39: the gift is sealed
+deliberated beforehand and counted. The handover under threat is mixed and
+voluntary when done, so it too is sealed deliberated and counted, and the
+actor may plead the threat and be pardoned through the account channel. The
+mistaken handover is sealed deliberated, since the agent believed it a gift,
+and stays counted until a finding of ignorance exists (P-10 (3), S-17). An
+intended effect and an observed effect also need different evidential
+status. That distinction
+supports responsible practical assessment without making consequences alone
+the measure of the deed. An action's end can lie in acting well itself;
+a distinct external product is not required of every praxis (VI.5 1140b4-7).
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/πρᾶξις/ἔργον/mod.rs[action fields];
+link:../crates/ethos/src/ἦθος/πρᾶξις/γνώμη/mod.rs[opinion fields];
+link:aristotle-fidelity.adoc[apparent end, choice, and action].
+
+== IV. Each virtue has its own practical subject matter
+
+*Text.*
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.1/[IV.1 1120a23-31, 1120b7-11]
+relates liberality to noble purpose, recipient, occasion, and the giver's means,
+not simply the amount given. Magnanimity concerns worth and honour (IV.3).
+IV.6's social mean is nameless and differs from friendship involving affection
+(1126b11-25). IV.9 distinguishes shame from a virtue (1128b10-15).
+
+*Present model.* The catalogue deliberately selects means and vices rather than
+claiming exhaustive coverage. R-23 records the more opposed extreme where the
+text specifies one. The fidelity mapping already acknowledges paired dimensions
+in giving/taking and fear/confidence, and worth in magnanimity. The Book IV
+social mean named `Φιλία` is distinguished from Books VIII-IX friendship.
+
+*Blindspot.* The common representation can obscure what makes the same amount,
+response, or feeling appropriate in a particular virtue. An embedding can carry
+context operationally without making the domain's warranted distinctions
+explicit. Three positions organise classifications; they do not determine the
+classification or make every virtue a single numerical axis.
+
+*Discriminating case.* Two people give the same amount with the same declared
+catalogue aim but different resources, recipients, and purposes. Nothing about
+the shared label settles liberality. Future case specifications should test
+these circumstances before adding more scalar controls. The nameless mean
+concerning lesser honours is a genuine scope omission; adding shame as another
+virtue merely to complete an enum would introduce a textual error.
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/φάσμα/κατάλογος/mod.rs[catalogue];
+link:aristotle-fidelity.adoc[catalogue qualifications];
+link:../owner-comments.adoc[R-23].
+
+== V. Justice concerns relations, shares, and correction
+
+*Text.* V.1 distinguishes complete virtue toward another from its consideration
+as the agent's state (1129b25-1130a13). V.2 distinguishes particular justice.
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.3/[V.3 1131a18-29]
+requires persons and shares in a proportional relation; the criterion of worth
+is itself disputed. V.4 treats rectification differently, attending to the harm
+rather than the parties' general virtue (1132a1-10). V.5 addresses proportional
+reciprocity. V.10's equity corrects a universal law where its generality misses
+the particular case (1137b10-32).
+
+*Present model.* The justice dyad correctly avoids forcing justice into the
+catalogue's ordinary triad. Addressees and response links preserve relational
+provenance; standing decrees and ratification provide institutional machinery.
+None of these implements distributive or corrective justice. R-23 explicitly
+excludes universal justice and records the loss involved in coding injustice
+as excess although the text relates it to both extremes.
+
+*Blindspot.* A `Δικαιοσύνη` label says no more about an allocation's justice
+without its relevant relation. A response edge gives no proportion of exchange.
+An authorised, convergently enacted decree can still be unjust or ill-fitting
+to its particular case. Tiered endorsement weights are not a derivation of
+Aristotle's distributive criterion.
+
+*Discriminating case.* The same transfer might discharge a debt, distribute a
+common benefit, or rectify harm. Treating all three as one justice-labelled
+transaction loses different standards. A further case should contrast general
+law with a warranted equitable exception. These require explicit subjects,
+claims, and standards before an arithmetic implementation. No value dimension,
+criterion of worth, or equitable authority is adopted by this review.
+
+Local anchors: link:../owner-comments.adoc[R-23];
+link:avenues.adoc[A-1's missing value dimension];
+link:../crates/ethos/src/ἦθος/κοινωνία/χάριτες/mod.rs[exchange graph].
+
+== VI. Deliberative success does not establish practical wisdom
+
+*Text.* VI.2 relates good choice to true practical reasoning and right desire
+(1139a21-35). VI.4-5 distinguishes production from action and gives acting well
+its own end (1140a1-6, 1140b4-7).
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.12/[VI.12 1144a7-9, 1144a23-29]
+distinguishes virtue's right aim, what practical wisdom contributes, and
+cleverness capable of reaching a posited aim whether good or bad. VI.13 joins
+full virtue and practical wisdom (1144b26-1145a6).
+
+*Present model.* Renaming the operational port `Βουλευτικόν` already avoids
+calling every actor practically wise. Vicious aims remain representable, and
+successful deliberation does not certify its correctness. The interim
+character-conditioned composition supplies model labels; co-engaged catalogue positions are
+empty and kairotic judgement is zero pending a warranted faculty. `Γνώμη` uses
+a broader ordinary sense than VI.11's particular equitable judgement.
+
+*Blindspot.* Neither better prediction nor better goal achievement by itself
+supplies the normative integration of desire, reason, perception of particulars,
+and an appropriate end. The other intellectual excellences are outside scope.
+Calling an optimiser “cleverness” would also require an argument; the present
+port does not certify that faculty either.
+
+*Discriminating case.* Two deliberations attain their stated aims equally well,
+but one aim is base. Success must not certify practical wisdom. The representation should preserve a proposed aim, the
+reasons and particulars bearing on it, and the limited warrant for a conclusion.
+How ends are specified and revised remains a research question; III.3's
+ends/means distinction is not a licence to make end formation permanently
+external to ethical development.
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/βούλευσις/βουλευτικόν.rs[deliberative boundary];
+link:aristotle-fidelity.adoc[apparent end and interim realisation];
+link:avenues.adoc[A-4's non-circular corpus requirement].
+
+== VII. Conflict within agency is not a prediction error
+
+*Text.* VII.1 sets out the methodological task of preserving well-founded
+appearances and reputable opinions after resolving difficulties (1145b2-7).
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:7.3/[VII.3 1147a10-35]
+distinguishes possessing knowledge from its use and examines appetite's role
+in action. VII.8 distinguishes acting against choice from vice acting in
+accord with choice (1151a5-20). VII.12 discusses pleasure in terms of
+unimpeded activity (1153a7-17); its relation to Book X's formulation needs
+interpretation, not silent identification.
+
+*Present model.* Akrasia is explicitly out of scope. The deed retains a
+difference between declared aim and model-realised leader; correction can
+invert the interim realisation rule. An interior opinion trail may offer a
+future source of evidence, but is neither choice nor publicly attested
+knowledge of what should be done.
+
+*Blindspot.* Agreement or disagreement between two catalogue positions cannot
+distinguish virtue, continence, incontinence, and vice. A mismatch could reflect
+a model limitation, a circumstance, or some other failure. A match likewise
+says nothing by itself about conflicting appetite or settled appropriate desire.
+An unconsumed opinion record cannot establish the operative judgement at the
+time of action.
+
+*Discriminating case.* One person acts well while resisting a contrary appetite;
+another does so with harmonised desire. Their outward records can coincide.
+Another pair may do the same bad act with different relations to choice. A
+future representation must state what the actor can report and what a public
+observer can infer, without turning either into a readout of `Ἕξις`.
+
+Local anchors: link:aristotle-fidelity.adoc[explicit omissions];
+link:avenues.adoc[A-7];
+link:../crates/ethos/src/ἦθος/παιδεία/mod.rs[corrective-loop qualifications].
+
+== VIII. Reciprocal records underdetermine friendship
+
+*Text.*
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.2/[VIII.2 1155b27-1156a5]
+requires reciprocal, recognised goodwill and wishing good for the other's
+sake. VIII.3 differentiates utility, pleasure, and complete friendship, with
+the good loving one another for themselves (1156a6-b24). VIII.5 distinguishes
+a state of friendship from its activity (1157b5-13); VIII.7 treats unequal
+friendships (1158b11-33).
+
+*Present model.* `ΚανὼνΦιλίας` requires cross-addressed deeds, a linked reciprocal
+response, suitable mean-led shares, and each party's deed-based standing. The
+configured counts are acknowledged proxies. Graph construction verifies records
+and distinguishes missing antecedents from attached responses. Utility and
+pleasure kinds, unequal friendship, and duration rules are not implemented.
+
+*Blindspot.* Directed conduct and a response link do not establish acting for
+the friend's sake or mutual recognition of the relevant goodwill. Successful
+pair tests establish the configured public rule, not all conditions for
+complete friendship. The use of a key also inherits the person/station limit.
+
+*Discriminating case.* The same publicly observed exchanges may serve advantage,
+enjoyment of the company, or concern for the friend as such. Public evidence can
+remain insufficient to distinguish them. A richer design should preserve
+indeterminacy and distinguish friendship's grounds from occasions of friendly
+conduct. It should not add a caller-asserted friendship-kind tag and treat that
+as verified motivation. Absence of recent exchange also need not mean that a
+friendship has ceased.
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/φιλία/κανών/κρίνειν/mod.rs[pair rule];
+link:../crates/ethos/src/ἦθος/φιλία/κανών/ὅροι.rs[proxy defaults];
+link:avenues.adoc[A-1, A-2, A-6].
+
+== IX. Shared life and criticism must be able to matter
+
+*Text.* IX.4 connects relations with friends to relations with oneself
+(1166a1-13). IX.6 distinguishes concord from mere sameness of opinion and
+concerns important common practical matters, choice, and action
+(1167a22-30). IX.9 describes the friend as another self and human living
+together as sharing speech and thought (1170b5-14).
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.12/[IX.12 1172a1-14]
+connects shared activities with mutual improvement and correction.
+
+*Present model.* Friendship judgement consumes public records; standing-law
+concord compares exact decrees on common matters. Both have useful deterministic
+semantics. Concord does not observe shared choice or action, and distinct
+decrees remain distinct even when their leaders agree. Separately, R-14's
+corrective adviser derives a later aim from public deeds, as `ethos correct`
+demonstrates. That outer loop does not yet represent a friend's assessment or
+its reasons as content considered in later deliberation.
+
+*Blindspot.* The model has relational observations without a developed account
+of shared ethical activity. Self-love, another-self relations, and improvement
+through living together are explicitly outside scope. The owner's intended
+role for judgements over time points directly at this missing connection.
+That direction is more demanding than retaining a list of opinions or counting
+endorsements.
+
+*Discriminating case.* A friend criticises a proposed act, gives a reason, and
+the actor revises a later choice. Compare a history with the same published
+deeds in which that criticism was ignored or never received. The present actor
+path cannot represent the difference as a reasoning history. Equally, agreement
+on a decree does not show that parties carried it out together. A future design
+needs attributable reception, reasons, revision, and activity, without requiring
+all private deliberation to become public evidence.
+
+Local anchors:
+link:../crates/ethos/src/ἦθος/νόμος/ὁμόνοια/κρίνειν.rs[concord comparison];
+link:../crates/ethos/src/ἦθος/πρᾶξις/γνώμη/mod.rs[opinion record];
+link:../owner-comments.adoc[R-16]; link:aristotle-fidelity.adoc[scope limits].
+
+== X. Pleasure belongs to activity; education extends across life
+
+*Text.*
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.4/[X.4 1174b20-33]
+says pleasure completes activity; X.5 differentiates pleasures by their proper
+activities and their worth (1175a21-b28). X.7 privileges contemplative activity
+(1177a12-22); X.8 calls the life according to the other virtues happy in a
+secondary sense (1178a9-22). X.9 requires habituation and education supported
+by law across life, not argument alone (1179b20-1180a24).
+
+*Present model.* The private binary hedonic sign has a deliberately narrow
+II.3 role and no implemented interpreter. R-22 requires independent ethical
+and affect-to-activity context. The law-to-action method submits a decree's
+leader and matter to the ordinary actor path, after which habituation occurs.
+It is voluntary and supplies no compulsion or educational institution.
+Contemplation and happiness are explicitly outside scope.
+
+*Blindspot.* Pleasure cannot become a detached reward whose maximisation
+supplies ethical content. Its object, activity, and place in formation matter.
+The owner's “necessary but insufficient” description needs that scope: it
+should not become a requirement that every particular virtuous deed feel
+pleasant, since III.9 expressly treats the pains of courage (1117b1-16).
+Nor can a training reward or a compliant act stand for the educational and
+political conditions of becoming able to act well.
+
+*Discriminating case.* Enjoying a distraction during an otherwise commendable
+act is different from pleasure proper to that activity. Both can produce the
+same binary report. A further case contrasts repeated compliance with growing
+understanding and appropriate desire. A full account must also decide how
+practical and contemplative activity relate to the good life; quietly making
+civic participation the sole human end would decide that question by omission.
+
+Local anchors: link:passions.adoc[];
+link:../crates/ethos/src/ἦθος/ἕξις/πράττων/πειθαρχία.rs[law-to-action path];
+link:../owner-comments.adoc[R-18, R-19, R-22].
+
+== The central architectural gap: judgements within a developing life
+
+The owner's intended direction is ethical content understood through judgements
+over time, including what an action is intended to effect and the judgements of
+others. That is a computational research direction. It is not a quotation from
+Aristotle, a claim that the existing `Γνώμη` implements it, or a rule that the
+most numerous or heavily weighted opinions make an act good.
+
+The current paths separate as follows:
+
+[cols="2,3,3",options="header"]
+|===
+| Evidence or process | Present role | Missing connection
+| Apparent-end `Γνώμη`
+| Caller-created apparent end/positions, time, matter; optional interior deed trail
+| No assessor identity in the record, reasons, or consumed revision history
+| Declared aim and model result
+| Typed act-kind; faculty-supplied leader and catalogue positions
+| No distinct fuller purpose, intended external effect, or observed consequence
+| Habituation
+| Private update from a constructed deed, even if it is never published
+| No implemented reception of other people's reasoned assessments
+| Public character and pair judgement
+| Deterministic functions of attributed, verified deed evidence
+| These verdicts are not automatically consumed by the actor core
+| Corrective advice
+| A caller can use deed-derived advice as the next aim
+| No represented reasons, assessment reception, or revision of `Γνῶμαι`
+| Civic endorsement and ratification
+| Context-bound evidence and a configured institutional decision rule
+| Does not establish practical truth or the agent's interior choice
+|===
+
+The existing outer correction loop is a concrete starting point, not a missing
+feature: link:../crates/ethos-cli/src/προστάγματα/correct/mod.rs[`ethos correct`]
+passes `Σωφρονιστής` advice into the next action. The advice inverts the interim
+aim/result model and returns a catalogue position. It does not carry another
+person's reasons or resolve an opinion trail. The richer judgement history
+recommended here should account for that existing loop.
+
+Thus three histories should not be collapsed: the actor's formation through
+activity, the actor's consideration and revision of judgements, and observers'
+evidence and assessments. They may interact, but different participants have
+different access and authority. Canonical order makes a fold reproducible; it
+does not explain ethical development or certify a causal history. `Γνῶμαι`
+are not part of the sealed public commitment, so their presence on an interior
+action object cannot silently widen what public judges know.
+
+The first design task is to specify these relations in discriminating cases,
+including insufficient evidence and disagreement. It is not to write a new
+learned faculty or infer motives from the existing labels. Public reports must
+remain reports; authentication establishes provenance rather than truth.
+Uncertainty should remain expressible, and later assessment should not rewrite
+what an earlier sealed declaration asserted.
+
+== Recommended order of work
+
+. *Specify judgment, purpose, and revision together.* Start from the cases in
+  II, III, VI, VII, and IX. Identify who judges what, for what reasons, on which
+  evidence, at what point, and what later action can change. Separate a declared
+  aim, an intended effect, a deliberative commitment, a model output, and an
+  observed result. Choose Greek API terms only after the semantic distinctions
+  are settled. The first deliverable should be a case-and-contract document;
+  new type or wire changes follow a ruling and explicit evidence boundaries.
+. *Define what a public character verdict may claim.* Keep actor attribution,
+  private disposition, deterministic evidence selection, and the distinction
+  between no evidence and counterevidence. Test good-looking acts without
+  sufficient warrant for virtuous agency. Do not infer a stable state from one
+  sign, a missing record, or unqualified agreement. Any change to the current
+  verdict contract is a separate, deliberate API slice. R-30 now retains the
+  exact rules and exposes their existing conditions in both verdict families;
+  `πληροῖ_τὸν_κανόνα()` replaces the unqualified virtue/friendship predicates.
+  The same Boolean decisions remain, with no new insufficiency cutoff or
+  precedence among failed conditions. A richer practical assessment still
+  requires its own warrant rather than inheriting these numerical criteria.
+. *Develop one relational case family with real content.* Justice requires
+  selecting distribution, rectification, or exchange with an explicit standard;
+  friendship requires shared activity and grounds for acting for the other.
+  A graph or a threshold alone cannot choose those semantics. Avoid expanding
+  both families at once without a concrete consumer.
+. *Keep whole-life and intellectual scope visible.* I and X constrain the
+  meaning of every future assessment even if flourishing and contemplation
+  remain unimplemented. Resolve their intended computational scope before
+  claiming to assess the good life. Education and opportunities for activity
+  deserve a design account alongside individual deliberation.
+
+The first item is the recommended next slice, prior to further isolated hedonic
+interpretation. It can use the literature reviews already submitted; those
+prompts remain frozen. An answer may inform the design without automatically
+becoming a rule. The resulting link:judgment-revision.adoc[case-and-contract
+specification] now records eight histories and separates evidence growth,
+assessment revision, actor reception, and formation. Remaining interpretive questions include the relation of
+practical wisdom to specifying ends, the relation of Book VII's and Book X's
+pleasure accounts, and the place of contemplation in the life Ethos intends to
+model.
+
+== Maintaining this review
+
+For each new conceptual contract, record the relevant passage, the precise
+computational distinction, one case it separates, and what the evidence cannot
+establish. Inline Greek citation comments should attach to the invariant or
+adaptation they constrain. A passage supplying vocabulary is weaker support
+than one supplying a distinction; neither alone supplies an algorithm.
+
+Retain the existing strengths: sealed provenance, private disposition,
+separation of apparent from declared content, justice's non-triad shape,
+verified reciprocal links, explicit placeholders, and deterministic folds.
+The current formal proofs protect operational contracts about evidence and
+release. They do not prove that the proxies are sufficient for virtue,
+friendship, justice, or happiness. Further operational verification and a fuller
+ethical model are complementary tasks with different acceptance criteria.

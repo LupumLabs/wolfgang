@@ -1,0 +1,334 @@
+= ἦθος (ethos)
+:toc: macro
+
+_A computational rendering of Aristotle's Nicomachean Ethics and dialectic in
+Rust: machine-checked divisions, typed Bekker locators, capability-walled
+dispositions, and Lean 4 formal proofs._
+
+`ethos` renders the doctrine of the mean, deliberation (`βουλευτικόν`),
+habituation, corrective advice (`σωφρονιστής`), friendship (`φιλία`), and
+polis-level ratification (`ἐκκλησία`, `νομοθεσία`) as a deterministic
+`no_std + alloc` Rust type system. Its permissive companion crate,
+link:crates/ethica/README.md[`ethica`] (`MIT OR Apache-2.0`, `#![no_std]`, no
+`alloc`, zero dependencies), provides Aristotle's closed classifications
+(`διαιρέσεις`) and compile-time-parsed Bekker citation mechanics for any
+downstream project.
+
+toc::[]
+
+== Commitments
+
+* *Public deeds, hidden disposition (`Ἕξις`):* Judgement (`Κανών`,
+  `ΚανὼνΦιλίας`, `Σωφρονιστής`) reads cryptographically sealed deeds only.
+  No getter, projection leak, or machine-learning type crosses the domain
+  action boundary (`πράττειν`).
+* *Zero invented interim semantics:* Where a value requires practical
+  judgement the system cannot yet supply, the domain carries honest typed
+  defaults and names the future authority rather than hand-rolling a rule.
+* *Three-layer machine verification:*
+  1. *Primary-text citations:* `proofs/citations.py` checks normalized Greek
+     quotations against cached primary texts in `docs/citations/` and checks
+     locator existence separately, permitting explicitly tracked unchecked
+     entries (`--report` prints live counts by work, kind, and status; the
+     default gate fails on any mismatch or malformed locator).
+  2. *Exhaustive Rust types:* `ethica` pairs closed Aristotelian species enums
+     with the publicly implementable `Διαίρεσις` trait (`ἐλέγχειν` verifies
+     bijection laws; per-type tests combine exhaustive `match` indexing with
+     runtime completeness assertions) in `#![no_std]`, `#![forbid(unsafe_code)]`,
+     zero-dep Rust, with `wasm32-unknown-unknown` builds for both `ethica` and
+     `ethos`.
+  3. *Lean 4 formal proofs:* `crates/ethos-cli/tests/ethica_lean.rs` checks
+     delimited witness blocks derived from `ethica`'s public API byte-for-byte
+     against `proofs/Ethos/Verification/Divisions.lean` (see
+     link:proofs/README.adoc[proofs/README.adoc] for the witness scope and
+     explicit exclusions), and Lean 4 verifies the theorems over those blocks
+     alongside Charon/Aeneas source-linked proof lanes for `ethos` (Count,
+     Correction, Stock, DelayedEvidence, Attribution, Certificate, and
+     Readings).
+
+== Architecture & Verification Chain
+
+[source,text]
+----
+Primary Texts (Bywater 1894, Bekker 1837, docs/citations/)
+      |
+      v  proofs/citations.py (normalized quotes + locator gate; 0 failures)
+ethica 0.1.0  (MIT OR Apache-2.0 | no_std | no alloc | 0 deps | forbid(unsafe))
+      |  228 divisions | 614 species | 26 modules | 3 const catalogues | const Locus
+      +-----------------------> ethica_lean.rs witness blocks -> Divisions.lean (Lean 4)
+      v  one-way dependency (EN II.7 virtue table & Bekker locators)
+ethos 0.1.0   (AGPL-3.0-only | no_std + alloc | wasm32)
+      |  Πράττων | Κανών | ΚανὼνΦιλίας | Σωφρονιστής | Ἐκκλησία | Νομοθεσία
+      +-----------------------> proofs/ (Charon/Aeneas Lean 4 lanes)
+      v
+ethos-infer / ethos-train (Burn adapters) ---> ethos-cli (explorer & demos)
+----
+
+== Workspace Crates
+
+[cols="2,2,2,4",options="header"]
+|===
+| Crate | Licence | Runtime Contract | Role
+
+| link:crates/ethica/README.md[`ethica`]
+| `MIT OR Apache-2.0`
+| `#![no_std]`, no `alloc`, 0 deps, `forbid(unsafe_code)`, `wasm32`
+| Aristotle's 228 divisions (`Διαίρεσις`), 3 plain `const` catalogues, and
+  `const`-parsed Bekker `Locus` / `Bekker` / `BekkerRange`
+
+| link:crates/ethos/README.adoc[`ethos`]
+| `AGPL-3.0-only`
+| `no_std + alloc`, deterministic, `wasm32`
+| Domain ports (`Βουλευτικόν`, `Ἑκτικόν`), sealed deeds (`Πεπραγμένον`),
+  dispositions (`Ἕξις`), judgement folds, corrective loop, and civic
+  ratification
+
+| `ethos-infer`
+| `AGPL-3.0-only`
+| `std` (Burn adapter)
+| Inference adapter implementing `ethos`'s ports behind the domain boundary
+
+| `ethos-train`
+| `AGPL-3.0-only`
+| `std` (Burn adapter)
+| Training harness isolated from the `no_std` domain contract
+
+| `ethos-cli`
+| `AGPL-3.0-only`
+| `std` CLI binary
+| Interactive division/Bekker inspector (`inspect`) and end-to-end demos
+  (`act`, `deliberate`, `correct`, `friendship`, `community`, `endorse`,
+  `retract`, `enact`, `key`)
+|===
+
+== Treatise Coverage (`ethica 0.1.0`)
+
+`ethica::ΔΙΑΙΡΕΣΕΙΣ` indexes *228 divisions* (*614 species*) across *26
+thematic modules* (`Ἑνότης`), *17 books*, and *175 chapters*, alongside *3
+plain `const` catalogues* (`ΔΙΑΓΡΑΦΗ` for EN II.7, `ΚατηγορίαςΓένος` for the
+ten categories of Top. I.9, and `ἸδίουΔιορισμός` for the ten property
+qualifications of Top. V.5). Together with `ΔΙΑΓΡΑΦΗ`, `ethica` reaches 100%
+chapter coverage across all ten books of the _Nicomachean Ethics_ and six
+complete books of the _Topics_:
+
+[cols="3,2,2,2,3",options="header"]
+|===
+| Treatise / Book | Chapters | Divisions | Species | Status
+
+| _Nicomachean Ethics_ Books I-X
+| 116 / 116
+| 141 + `ΔΙΑΓΡΑΦΗ`
+| 376
+| Complete (TSV-backed gate)
+
+| _Topics_ Book I (Top. I.1-18)
+| 18 / 18
+| 21 + `ΚατηγορίαςΓένος`
+| 56
+| Complete (TSV-backed gate)
+
+| _Topics_ Book III (Top. III.1-6)
+| 6 / 6
+| 9
+| 21
+| Complete (TSV-backed gate)
+
+| _Topics_ Book IV (Top. IV.1-6)
+| 6 / 6
+| 15
+| 40
+| Complete (TSV-backed gate)
+
+| _Topics_ Book V (Top. V.1-9)
+| 9 / 9
+| 17 + `ἸδίουΔιορισμός`
+| 45
+| Complete (TSV-backed gate)
+
+| _Topics_ Book VII (Top. VII.1-5)
+| 5 / 5
+| 8
+| 19
+| Complete (TSV-backed gate)
+
+| _Topics_ Book VIII (Top. VIII.1-14)
+| 14 / 14
+| 16
+| 54
+| Complete (TSV-backed gate)
+
+| _Politics_ Book III (Pol. III.7)
+| 1
+| shared with `Πολιτεία`
+| (6)
+| Cited secondary locus
+
+| _Rhetoric_ Book I (Rhet. I.3)
+| 1
+| 1
+| 3
+| Cited division
+|===
+
+_Honest scope:_ _Topics_ Books II (accident) and VI (definition) are the two
+remaining books of the _Topics_ and are queued for future `0.1.x` releases.
+Extensible catalogue and error enums (`Ἑνότης`, `Work`, `ParseError`,
+`ΔιαιρέσεωςΛάθος`, `ἘλέγχουΛάθος`, `ΚατηγορουμένουΛάθος`) are marked
+`#[non_exhaustive]` before `0.1.0` so adding new treatise modules does not
+break downstream callers.
+
+== Quick Start
+
+=== Using `ethica` in Rust (`#![no_std]`, zero dependencies, no `alloc`)
+
+When consumed as a standalone package, `ethica` has zero dependencies and
+requires no sibling checkouts. `Locus::parse`, `εὑρίσκειν_διαίρεσιν`, and
+`ΔιαιρέσεωςἘγγραφή::σύμπτωσις` are `const fn`; `Locus::display` implements
+`core::fmt::Display` for allocation-free formatting into any `core::fmt::Write`
+(or `.to_string()` when `alloc`/`std` is linked).
+
+[source,rust]
+----
+use ethica::{
+    Locus, Style, Work, ΔΙΑΙΡΕΣΕΙΣ, Διαίρεσις, ΔιαφοραὶΠολιτείας, Κύριον,
+    Πολιτεία, Συμφέρον, ΣύμπτωσιςΔιαιρέσεως, Ὀρθή, εὑρίσκειν_διαίρεσιν,
+    ἐλέγχειν, ἐλέγχειν_πάσας,
+};
+
+// Parse Greek and Latin Bekker locators at compile time (const fn).
+const GREEK: &str = "Πολ. Γ.7 1279a22-b10";
+const LATIN: &str = "Pol. III.7";
+const POL_III_7: Locus = match Locus::parse(GREEK, Style::Greek) {
+    Ok(l) => l,
+    Err(_) => panic!("invalid locus"),
+};
+const QUERY: Locus = match Locus::parse(LATIN, Style::Latin) {
+    Ok(l) => l,
+    Err(_) => panic!("invalid locus"),
+};
+
+// Runtime checks below use no_std / no-alloc operations only.
+assert_eq!(ἐλέγχειν_πάσας(), Ok(()));
+assert_eq!(ΔΙΑΙΡΕΣΕΙΣ.len(), 228);
+
+assert_eq!(ἐλέγχειν::<Πολιτεία>(), Ok(()));
+let kingship = Πολιτεία::Ὀρθή(Ὀρθή::Βασιλεία);
+let diff = kingship.διαφοραί();
+assert_eq!(diff, ΔιαφοραὶΠολιτείας { κύριον: Κύριον::Εἷς, συμφέρον: Συμφέρον::Κοινόν });
+assert_eq!(Πολιτεία::εἶδος(diff), kingship);
+
+assert_eq!(POL_III_7.work(), Work::Pol);
+assert_eq!(QUERY.overlaps(POL_III_7), Some(true));
+
+let entry = εὑρίσκειν_διαίρεσιν("Πολιτεία").expect("present in catalogue");
+assert_eq!(entry.σύμπτωσις(POL_III_7), ΣύμπτωσιςΔιαιρέσεως::Συμπίπτει);
+----
+
+=== Workspace Prerequisites & Exploring via `ethos-cli`
+
+The root workspace manifest (`Cargo.toml`) currently path-pins sibling
+checkouts `../minerva` and `../plethos`. Workspace Cargo commands below
+(including `-p ethica` when invoked through the root workspace) require those
+sibling repositories beside this checkout.
+
+[source,sh]
+----
+# Run the standalone ethica tour (228 divisions, ΔΙΑΓΡΑΦΗ, const Bekker loci)
+cargo run -p ethica --example tour
+
+# Index all 17 covered books and 228 divisions
+cargo run -p ethos-cli -- inspect --divisions --books
+
+# Inspect the 26 thematic modules or all chapters of a book
+cargo run -p ethos-cli -- inspect --divisions --modules
+cargo run -p ethos-cli -- inspect --divisions --chapters --book "Top. V"
+
+# Parse any Greek or Latin Bekker locus and find matching passages or divisions
+cargo run -p ethos-cli -- inspect --locus "EN II.7 1107a33"
+cargo run -p ethos-cli -- inspect --divisions --locus "Top. V.1"
+
+# Run the sealed-deed action, correction, and friendship demonstrations
+cargo run -p ethos-cli -- act Δικαιοσύνη Ἀνδρεία Σωφροσύνη
+cargo run -p ethos-cli -- correct
+cargo run -p ethos-cli -- friendship
+----
+
+== Verification & Reproducibility
+
+From a workspace checkout with sibling `../minerva` and `../plethos` trees
+present:
+
+[source,sh]
+----
+# Full Rust workspace tests
+cargo test --workspace
+
+# Strict lints and rustdoc across all five workspace crates
+cargo clippy --workspace --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+
+# Published no_std / WebAssembly contracts
+cargo build -p ethica --target wasm32-unknown-unknown
+cargo --config .cargo/wasm.toml build -p ethos --no-default-features --target wasm32-unknown-unknown
+
+# Offline standalone crate package check for ethica
+cargo package -p ethica --offline
+
+# Primary-text citation verifier (default gate + --report summary)
+python3 -I -B proofs/citations.py
+python3 -I -B proofs/citations.py --report
+
+# Rust-to-Lean witness-block correspondence check for ethica
+cargo test -p ethos-cli --test ethica_lean
+
+# Lean 4 proof check for the division witness file (via Lake)
+(cd proofs && lake build Ethos.Verification.Divisions)
+----
+
+For the full source-linked Charon/Aeneas extraction and Lean 4 proof suite,
+see link:proofs/README.adoc[proofs/README.adoc].
+
+== Documentation Map
+
+* link:DOCS.adoc[DOCS.adoc]: complete documentation index in reading order.
+* link:docs/architecture.adoc[docs/architecture.adoc]: workspace shape,
+  ports and adapters, capability walls, carriers, and judgement folds.
+* link:docs/aristotle-fidelity.adoc[docs/aristotle-fidelity.adoc]: term-by-term
+  glossary with Bekker loci and documented adaptations.
+* link:crates/ethica/README.md[crates/ethica/README.md] and
+  link:crates/ethica/README.adoc[crates/ethica/README.adoc]: `ethica` quick
+  start and full encyclopedic catalogue of all 228 divisions.
+* link:crates/ethos/README.md[crates/ethos/README.md] and
+  link:crates/ethos/README.adoc[crates/ethos/README.adoc]: `ethos` domain
+  crate overview, feature flags, and build commands.
+* link:docs/releases/v0.1.0.adoc[docs/releases/v0.1.0.adoc]: v0.1.0 release
+  notes, treatise coverage summary, and verified CLI showcase.
+* link:proofs/README.adoc[proofs/README.adoc]: Lean 4 proof lanes, axiom
+  guards, witness scope, and extraction reproduction.
+* link:owner-comments.adoc[owner-comments.adoc]: standing design rulings
+  (R-1..).
+* link:todos.adoc[todos.adoc]: slice-by-slice changelog and roadmap.
+
+== Companion Ecosystem
+
+`ethos` builds over the permissive causal-delivery and ledger substrates
+(`minerva`, `plethos`) from
+https://github.com/LupumLabs/lupum[LupumLabs/lupum] and ships alongside the
+AGPL-3.0-only orchestration and verification repositories
+(https://github.com/LupumLabs/wolfgang[LupumLabs/wolfgang],
+https://github.com/LupumLabs/marcellus[LupumLabs/marcellus],
+https://github.com/LupumLabs/merci[LupumLabs/merci]), while keeping `ethica`
+cleanly dual-licensed under `MIT OR Apache-2.0` with zero dependencies so the
+Aristotelian type foundation remains reusable anywhere.
+
+== Licence & Commercial Licensing
+
+* `crates/ethica`: dual-licensed under
+  link:crates/ethica/LICENSE-APACHE[Apache-2.0] or
+  link:crates/ethica/LICENSE-MIT[MIT], at your option (`MIT OR Apache-2.0`).
+* `crates/ethos`, `crates/ethos-infer`, `crates/ethos-train`,
+  `crates/ethos-cli`: licensed under GNU Affero General Public License v3.0
+  only (`AGPL-3.0-only`). See link:LICENSE[LICENSE]. Commercial dual-licensing
+  is available; contact `licensing@lupum.io`.
+* `docs/citations/`: cached digital editions retain their upstream CC BY-SA
+  4.0 licence and are never embedded in `ethica`.

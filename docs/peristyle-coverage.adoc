@@ -1,0 +1,1110 @@
+= Peristyle citation coverage
+
+This is the durable index for the current executable surface. It covers numeric
+citations in `aristotle-fidelity.adoc` and `crates/**/*.rs`, including adapter
+and test comments. Decision records and completed-work prose are not part of
+that surface. Each row names the local claim boundary, its Completed row in
+`todos.adoc`, and the primary-text scope and verdict needed to review it from a
+fresh checkout.
+
+The Scaife editions used for the _Nicomachean Ethics_ and the institutional
+citations audited here are:
+
+* link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg010/[Bywater's 1894 _Nicomachean Ethics_],
+  `urn:cts:greekLit:tlg0086.tlg010.perseus-grc2`;
+* link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg035/[Ross's 1957 _Politics_],
+  `urn:cts:greekLit:tlg0086.tlg035.perseus-grc2`; and
+* link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg003.perseus-grc2/[Kenyon's 1920 _Athenaion Politeia_],
+  `urn:cts:greekLit:tlg0086.tlg003.perseus-grc2`.
+
+Passage links below resolve those editions directly. Bekker numbers and
+section numbers remain the stable citation surface; the CTS references make
+the checked text reproducible.
+
+The inventory is reproducible from the repository root:
+
+....
+rg -l --glob '*.rs' --glob '*.adoc' \
+  '([0-9]{3,4}[ab][0-9]+|[Α-Ω]\.[0-9]+|[IVX]+\.[0-9]+|Ἀθ\. Πολ\.|Ath\. Pol\.)' \
+  docs/aristotle-fidelity.adoc crates
+....
+
+At the 2026-11-28 pass the command returned 161 files, 42 then unassigned.
+The R-46 and R-47 passes cover the three files in `φάσμα/διαγραφή/`.
+A file may map to more than one audit boundary when its rustdoc joins
+claims; file membership alone is not treated as coverage. For the assigned
+files the 2026-11-28 citations slice touches, each cited locus falls inside a
+locus cited by one of the file's assigned boundaries; in
+`docs/aristotle-fidelity.adoc`, assigned to every boundary, only the lines
+that slice changes were checked. Other assigned files were not re-audited. Paths in the table are relative to
+`crates/ethos/src/ἦθος/` unless written in full.
+
+[cols="3,4,4,7",options="header"]
+|===
+| Claim boundary | Local citation sites | Completed row | Primary text and durable verdict
+
+| πρᾶξις, προαίρεσις, and the sealed deed
+| Fidelity glossary and action/deed adaptations;
+  `ἦθος/{πρᾶξις,κοινωνία/πεπραγμένον,βούλευσις}/**`
+| Peristyle pass: distinguish πρᾶξις from προαίρεσις;
+  Citation corrections: judgement, law, and friendship;
+  Declare the deed's kind at sealing (S-16);
+  Distinguish catalogue positions from practical means (S-6)
+| NE II.4 1105a28-b5, III.2-3 1111b5-1113a12, and VI.2 1139a17-b13;
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.1/[III.1 1109b30-1110a3, 1110a11-13, 1110b33-1111a19],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:7.8/[VII.8 1151a15-17],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.8/[V.8 1135b10-11], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.12/[VI.12 1144a34-36].
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.3/[III.3 1112b11-20]
+  distinguishes the posited end from the practical how/by-what. Checked in
+  Perseus's Bywater TEI on 2026-11-05. `Βούλευμα::φάσματα`, the deed accessor,
+  and `Γνώμη` cite it as a limit: catalogue positions do not supply that
+  relation (S-6, R-44), even when a future classifier selects them.
+  These ground knowing and chosen action, deliberation toward ends, and choice
+  as an origin of action. Typed action ownership and the sealed record are
+  model boundaries. The seal attests the declared content and the sealer, not
+  προαίρεσις (VI.2 1139a31-33). The aim is the posited end (III.3 1112b15) as
+  an act-kind; neither οὗ ἕνεκα nor choosing δι' αὐτά (II.4 1105a31-32) is
+  carried. Complete external compulsion (III.1 1110a1-3) is outside the
+  simulation's admission scope; mixed acts under necessity remain in scope
+  (1110a11-13). R-45 supersedes the former inference that every sealed deed
+  is therefore voluntary: III.1 1111a22-24 requires knowledge of particulars,
+  which neither declared fields nor deliberation establish. Every sealed
+  deed declares whether deliberation preceded it, «τὸ προβεβουλευμένον»
+  (III.2 1112a15) or
+  «ἀπροβούλευτα» (V.8 1135b11), declared and never warranted (X.8
+  1178a30-32); nothing past is «προαιρετόν» (VI.2 1139b6), so the label names
+  deliberation, not choice (R-39). Vice corrupts the ἀρχή, the end (VII.8, VI.12),
+  whereas the model's lean acts on realisation (R-10). _Politics_ VII.6
+  1327b5 says ἡγεμονικόν of a life, not of a leading virtue, so the deed's
+  `ἡγεμονικόν` is the model's name.
+
+| φάντασμα, φάσμα, and the apparent good
+| Fidelity glossary and appearance adaptation;
+  `ἦθος/{φάσμα,βούλευσις}/**`
+| Peristyle pass: delimit appearance vocabulary
+| _De Anima_ III.3 428a1-2 and III.7 431a14-17, 431b2-10; NE III.3
+  1113a2-12, III.4 1113a15-b2, and III.5 1114a31-b3. The texts distinguish
+  φαντασία, phantasmata, choice, and the apparent good. The discrete
+  `ἨθικὸνΦάντασμα` is a model representation.
+
+| φρόνησις and deliberative correctness
+| Fidelity glossary and practical-wisdom adaptation; `ἦθος/βούλευσις/**`;
+  `crates/ethos-cli/src/προστάγματα/deliberate.rs`
+| Peristyle pass: separate φρόνησις from deliberative correctness;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| NE VI.5 1140a24-b30, VI.9 1142b1-33,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.12/[VI.12 1144a6-9, 1144a23-29], and VI.13
+  1144b30-1145a6. Deliberative correctness is εὐβουλία; φρόνησις is the wider
+  true practical disposition. `Βουλευτικόν` models capability, not possession
+  of φρόνησις. The capability resembles VI.12's δεινότης, which attains a
+  posited aim and is praised or called πανουργία as the aim is fine or base;
+  φρόνησις is not the capacity but not without it (1144a28-29). The port
+  serves whatever aim the caller supplies, so its success attests neither a
+  fine aim nor φρόνησις.
+
+| ἕξις and first actuality
+| Fidelity glossary and hidden-disposition adaptation; `ἦθος/ἕξις/**`
+| Peristyle pass: delimit ἕξις and first actuality; Catalogue row shape: type
+  rows and unforce the justice triad;
+  Citation corrections: judgement, law, and friendship
+| NE II.1 1103a18-b25, II.4 1105a28-b5, II.5 1105b19-1106a13,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.5/[III.5 1114b30-1115a2]; _De Anima_
+  II.1 412a10-28. These ground formation, firm agency, disposition, and first
+  actuality; III.5 adds that the particular additions to a disposition are
+  imperceptible. Hidden storage, recurrence, the `Σύμβολον` gate, and
+  deed-only access are model choices.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.13/[VI.13 1144b35-1145a2]
+  lets natural virtues be had apart but not the strict ones, so the adapter's
+  per-row update is natural-virtue bookkeeping, not κυρία ἀρετή. II.1
+  1103b21-22 forms states from like activities, and the adapter grows
+  firmness only from like deeds (R-32).
+
+| Deed and record vocabulary
+| Fidelity glossary and deed-record adaptation;
+  `ἦθος/{πρᾶξις,κοινωνία,σφραγίς}/**`
+| Peristyle pass: audit the deed-record vocabulary;
+  Citation corrections: judgement, law, and friendship
+| NE III.3-4 1112a18-1113a33, VI.2 1139a17-b13, VI.11 1143a19-24,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.9/[VIII.9 1159b25-1160a30], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.12/[VIII.12 1161b11-16]. The terms ground action,
+  deliberation, judgement, and community. The πᾶσα form «ἐν κοινωνίᾳ μὲν οὖν
+  πᾶσα φιλία ἐστίν» is VIII.12 1161b11; VIII.9 1159b29-32 and 1160a8-9 give
+  the κοινωνία wording. VI.2 1139b8-11 is quoted exactly for the deed. Deed
+  and key are public, the ἕξις hidden. Public sealing, causal delivery, and
+  structured record fields are substrate/model choices.
+
+| Ethical-spectrum catalogue
+| Fidelity spectrum glossary and adaptation; `ἦθος/φάσμα/**`;
+  `ἦθος/παιδεία/{σωφρονιστής/συμβουλή.rs,tests/συμβουλή.rs}`;
+  `crates/ethos-cli/src/προστάγματα/inspect.rs`;
+  `crates/ethos-infer/src/μηχανή/{ἕξις/ἐθισμός/μεταβολή.rs,tests/βούλευσις.rs}`;
+  `crates/ethos/tests/properties/φάσμα/**`
+| Peristyle pass: audit the ethical-spectrum catalogue; Catalogue row shape:
+  type rows and unforce the justice triad;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5) +
+  Read the mean by respect and passage (R-46) +
+  Read the unnamed mean concerning lesser honours (R-47)
+| NE II.1 1103a17, II.6 1106a26-1107a27, II.7 1107a27-1108b10,
+  II.8 1108b11-1109a19,
+  III.6-12 1115a5-1119b21, IV.1-8 1119b22-1128b9,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.1/[V.1 1129a31-b11, 1129b30],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.2/[V.2 1130a14],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.5/[V.5 1133b30-1134a13], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.10/[V.10 1138a1-3]. The catalogue
+  selects named means and orders them from II.7; `Ἠθική` takes its name from
+  II.1 1103a17. Detailed accounts qualify the
+  uniform shape: courage and liberality span paired dimensions; temperance's
+  rare deficiency is unnamed; magnificence has two excess labels; and
+  magnanimity is worth-relative. The R-46 excerpts in `φάσμα/διαγραφή/χωρία.rs`
+  retain those respects, including the partial and overlapping cases
+  (IV.1 1121a30-31, 1121b15-21), the different durations of anger
+  (IV.5 1126a8-20), the end of pleasing (II.7 1108a26-30), and the
+  parties to a distribution (V.5 1134a1-12). The types in
+  `φάσμα/διαγραφή/mod.rs` index passages. R-47 adds the distinct uses
+  of φιλότιμος and ἀφιλότιμος for lesser honours (II.7 1107b25-1108a3,
+  IV.4 1125b5-25). The search in `φάσμα/διαγραφή/λεγόμενον.rs` keeps
+  each comparison within its passage. Extending their terms to a
+  particular deed would require separate warrant.
+  II.8 1108b35-1109a19 and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.1/[IV.1 1122a13-16],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.3/[IV.3 1125a32-34],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.5/[IV.5 1126a29-31], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.7/[IV.7 1127b31-32] attest the more opposed extreme
+  for six rows; IV.2, IV.6 (1127a11-12), and IV.8 name no side. The justice
+  row is particular justice, the part V.2 seeks (1130a14), not V.1's universal
+  justice. V.5 makes justice a mean of another kind whose one contrary,
+  ἀδικία, is both excess and deficiency; V.1 makes the πλεονέκτης a kind of
+  the ἄδικος; V.10 affirms the ἐλαττωτικός and calls equity a kind of
+  justice; that R-23's catalogue gives equity no position is a model choice.
+  The dyad follows the text; reducing ἀδικία's state to excess (how the unjust seems, V.1
+  1129b9-10, though 1129b10-11 names him ἄνισος), the `τοῦ πράγματος` habituation
+  targets (II.6 1106a29-32), saturation (cf. II.6 1107a20-27), and omissions
+  remain explicit model choices. Realisation's justice branch bypasses the
+  three-state `συντιθέναι` and returns `Ἀδικία` for either extreme lean on a
+  `Δικαιοσύνη` aim, so `Ἔλλειψις` passed directly realises ἀδικία, an input
+  the justice projection (`ῬοπὴΔικαιοσύνης`) never supplies; read as taking
+  less, that lean is not V.5's deficiency of the harmful (1134a6-12), and
+  V.10 makes taking less the equitable man's mark.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.8/[I.8 1099a31-b8]
+  makes external goods instruments of many fine acts; with IV.1 1120b7-11 it
+  supports flagging, not restricting, the rows whose exercise presupposes
+  means.
+
+| Polity, assembly, and standing law
+| Fidelity polis adaptations and `Ψήφισμα` / `Νομοθεσία` glossary row;
+  `ἦθος/{κοινωνία/πολίτευμα.rs,νόμος/**,ἐπικύρωσις/**}`
+| Peristyle pass: recheck institutional loci in Scaife;
+  Citation corrections: judgement, law, and friendship;
+  Proposal-bound ratification and decree evidence;
+  Catalogue-scoped ratification and independent gate progress;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:2.1269a/[_Politics_ II.8 1269a14-24],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:3.1275a/[III.1 1275a1-31],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:3.1278a/[III.5 1278a34-40],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:3.1278b/[III.6 1278b6-15],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:4.1292a/[IV.4 1292a32-37], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:4.1297b-4.1298a/[IV.14 1297b35-1298a9];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.10/[NE I.10 1100b7-17],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.13/[I.13 1102b25-30],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.1/[II.1 1103b1-5],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.1/[V.1 1129b19-25],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.3/[V.3 1131a24-29],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.4/[V.4 1131b32-1132a2],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.7/[V.7 1134b18-24],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.10/[V.10 1137b11-32],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.8/[VI.8 1141b24-28], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.9/[X.9 1180a1-24];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg003.perseus-grc2:43.4/[_Athenaion Politeia_ 43.4],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg003.perseus-grc2:45.4/[45.4],
+  and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg003.perseus-grc2:54.5/[54.5].
+  These ground participation, assembly authority, particular decrees, and
+  qualitative law-mediated habituation. _Politics_ II.8 says some laws must
+  sometimes change, then warns that easy change weakens obedience grounded in
+  long habit; it supplies neither immutability nor a supersession order.
+  Registers, replay, and ordering remain model mechanics. V.10 says every law
+  is universal and the decree, like the Lesbian rule, does not stay; IV.4
+  denies that any decree is universal. The prevailing decree's standing as the
+  matter's law is therefore the model's bridge (R-8), contrary to the letter.
+  V.7 1134b18-24 places particular enactments and τὰ ψηφισματώδη in the
+  νομικὸν δίκαιον, indifferent until laid down (1134b21, the verb of
+  `Νομοθεσία::τιθέναι`); an entry answers to that legal justice without
+  being a νόμος, so its standing use as law stays the bridge. VI.8 makes
+  νομοθετική architectonic and the decree the last practicable thing;
+  `Νομοθεσία` folds decrees and is not νομοθετική. R-25 retains that
+  particular subject through the proof, fold, gate, and decree check;
+  `νόμος/ψήφισμα/γέννησις.rs` cites VI.8 1141b27-28 inline. Seal equality
+  is the model's identity mechanism, not proof of release or ethical rightness.
+  R-28's assembly-issued record now establishes internal release separately;
+  its inline Pol. IV.14 1298a3-9 reference marks specified institutional remit,
+  not a textual software capability. The retained numerical account cites
+  Top. I.1 100b21-23 and NE VI.11 1143b11-14 to distinguish configured
+  participation from endoxic standing and experienced practical judgement.
+  R-26 retains the chosen catalogue through examination, counting, and gate
+  progress. V.3 1131a25-29 was re-read in Bywater: different constitutions
+  invoke different criteria of worth. The brief citation in
+  `ἐπικύρωσις/κατάλογος/mod.rs` marks normalized catalogue identity as a
+  computational choice, not a constitutional identity supplied by the text.
+  The weighted
+  prevail order follows neither V.3's geometric nor V.4's arithmetic
+  proportion (R-7). The register gates reception only; judgement proper is
+  the `Κατάλογος` (III.1 1275a7-8, 1275a22-23). _Athenaion Politeia_ 45.4
+  forbids an unprepared decree; open proposing is a model choice.
+
+| Accepted corrective directions and reconsideration
+| `νουθέτησις/{mod,φάσεις,ἕλξεις,παράδοσις,στάσις}.rs`;
+  `βούλευσις/ἀνάγνωσις.rs`; `tests/ἕξις/πράττων/φάσεις.rs`
+| Represent accepted corrective directions as a finite set;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| NE II.9 1109b4-7 grounds self-correction toward the contrary;
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.10/[VI.10 1143a10, 1143a13-15]
+  makes σύνεσις critical only and a judging well of what another says; the
+  type cannot attest the well, so the considered typestate is κρίσις, which
+  the host declares and the type does not observe.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.13/[I.13 1102b31-1103a3]
+  takes admonition as a sign that the non-rational part heeds reason, as one
+  has λόγος of a father and friends; there it is addressed to that part,
+  which, if it too is said to have λόγος, has it as one listening to a
+  father (1103a1-3), here to the deliberative route only, and to that part
+  only through the deed and habituation, a marked departure.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:1.1260b/[_Politics_ I.13 1260b5-7],
+  speaking of slaves, rejects command alone for admonition; the model takes
+  only that contrast, so an admonition is a reason to answer, not an order.
+  II.6 1106b36-1107a2 and III.4 1113a29-33 make the φρόνιμος and the
+  σπουδαῖος the measure; no person, fold, or tier is the φρόνιμος (R-34).
+  III.3
+  1112b27-28 leaves the origin of action with the agent even when friends
+  contribute. VI.11 1143b11-14 requires attention to experienced judgement,
+  not unconditional assent. III.3 1112b24-25 concerns desisting when a course
+  is impossible. The finite accepted-direction set, no-vote rule, and
+  reconsideration under conflicting advice are explicit modern choices
+  under R-35. The result's inline comment distinguishes that policy from
+  the cited passage. Repetition preserves the candidate set; additional
+  opposed acceptance can change adoption to reconsideration. The type does
+  not certify the truth of advice or introduce an ethical order on results.
+  Checked against the Perseus Bywater Greek TEI.
+
+| Deterministic habituation
+| Fidelity habituation adaptation; `ἦθος/ἕξις/**`;
+  `crates/ethos-cli/src/προστάγματα/act/mod.rs`;
+  `crates/ethos-infer/src/μηχανή/{ἕξις/καμπύλη/mod.rs,tests/βούλευσις.rs,tests/ἕξις/πράττων/ἴασις.rs}`
+| Peristyle pass: audit the deterministic habituation loci;
+  Citation corrections: judgement, law, and friendship
+| NE II.1-4, especially 1103b6-25, 1104a11-27, 1104b3-1105a16, and
+  1105a28-b9; I.10 1100b12-13 and VIII.8 1159b7-8. Repeated activity forms
+  character, while mean preservation,
+  pleasure/pain, and firm agency constrain the model qualitatively. The
+  recurrence and constants are not textual formulae; `HabituationCurve`
+  defaults and accessors now say so per knob group (formation, direction
+  under R-32, settledness under R-14, composition under R-10). Firmness
+  takes its word, βεβαιότης, from I.10 1100b12-13; VIII.8 1159b7-8, said of
+  the wicked, is cited by analogy for the default that an unlike deed adds
+  no firmness (R-32).
+
+| Ratification
+| Fidelity ratification adaptation; `ἦθος/ἐπικύρωσις/**`
+| Peristyle pass: audit the ratification loci;
+  Citation corrections: judgement, law, and friendship
+| _Topics_ I.1 100b21-23; NE III.4 1113a29-34, VI.11 1143b11-14, V.3
+  1131a22-29, VI.2 1139b7-11,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.7/[VI.7 1141b3-8],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.10/[I.10 1100a10-1101a13]
+  (Solon at 1100a10-11 and 1100b4-10); _Rhetoric_ I.15
+  1375b26-1376a10. These supply endoxa, epistemic standing, proportional
+  merit, irreversibility, and stability analogies. Weights, thresholds, and
+  monotone admission are model policy. The _Topics_ criterion is disjunctive
+  and relative to the whole, so one endorsement is not an ἔνδοξον in its
+  sense, and the σοφός floor and absolute threshold are model choices. VI.7
+  separates σοφοί from φρόνιμοι; `Σοφός` keeps the _Topics_ word. _Topics_
+  and _Rhetoric_ were treated as absent from Scaife, so this pass kept
+  them name-cited and added no locus from either (the `Μαρτυρία`
+  rustdoc mirrored the fidelity record's _Rhetoric_ I.15 citation).
+  Both are on Scaife: _Topics_ (Bekker 1837,
+  `urn:cts:greekLit:tlg0086.tlg044.1st1K-grc1`, no Bekker milestones)
+  and _Rhetoric_ (Ross 1959, `urn:cts:greekLit:tlg0086.tlg038.perseus-grc2`).
+  Top. I.1 100b21-23 and Rhet. I.15 1375b26-1376a10 and 1376a12-15 were
+  verified there on 2026-10-10; _Topics_ lines are counted from a known
+  Bekker line (100a18 for I.1), so they are approximate.
+
+| Temporal judgement (unimplemented A-6)
+| Fidelity ratification and friendship adaptations; `docs/avenues.adoc` A-2
+  and A-6
+| Peristyle pass: delimit temporal judgement before design;
+  Citation corrections: judgement, law, and friendship
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.10/[NE I.10 1100a10-1101a13],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.3/[VIII.3 1156b11-12, 1156b25-32],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.5/[VIII.5 1157b5-1158a1],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.3/[IX.3 1165b1-36], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:2.1269a/[_Politics_ II.8 1269a14-24].
+  These supply complete-life stability and reversal, absence and conditional
+  friendship dissolution, and the tension between legal change and habituated
+  obedience. They prescribe no window, decay, `Kairos` weighting, terminal
+  record, closure authority, final verdict, or supersession order. VIII.3
+  1156b29-32 denies that quick friendly deeds make friends, so the ἅλες count
+  and the `Κανών` minimum stand in for time without judging it.
+
+| `Κανών` judgement
+| Fidelity judgement adaptation; `ἦθος/{κρίσις,φιλία}/**`
+| Peristyle pass: audit the `Κανών` judgement loci;
+  Citation corrections: judgement, law, and friendship;
+  Declare the deed's kind at sealing (S-16);
+  Distinguish catalogue positions from practical means (S-6)
+| NE III.4 1113a25-34,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.7/[I.7 1098a17-20], II.1 1103a31-b25, II.4 1105a28-b9, II.6
+  1106b14-1107a2, and VI.13 1144b30-1145a2. These ground the good person as
+  measure, temporal sufficiency, repeated activity, the mean, and breadth of
+  virtue. II.4 also blocks the converse inference from deed form alone: virtuous
+  agency requires knowledge, choice for the act itself, and a firm condition.
+  `Κανών` therefore attributes from bounded public evidence; it does not prove
+  the hidden disposition. The local `ἐκ τῶν ἔργων` is project shorthand, not a
+  quotation from I.7. Numeric thresholds and evidence aggregation are model choices.
+  I.7 1098a18-19 reads «μία γὰρ χελιδὼν ἔαρ οὐ ποιεῖ» and its point is a
+  complete life; VI.13 1145a1-2 has all the virtues present with one
+  φρόνησις, which the breadth default under-states;
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.9/[II.9 1109b20-23] places the judgement in perception. By
+  default the rule counts only deeds declared deliberated beforehand
+  (`Ἀπαρίθμησις`, R-39), after
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.2/[III.2 1111b5-6] and link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.8/[V.8 1135b8-11, 1135b25, 1136a3-4];
+  counting every sealed deed also retains sudden acts, whose relevance is
+  grounded in
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.8/[III.8 1117a17-22]'s
+  «κατὰ τὴν ἕξιν». These passages motivate alternatives, not an exact
+  declaration-based character test. The set-aside deeds stay visible (P-11).
+  Ignorance and V.8's grading by harm stay unobserved. R-45 supersedes
+  link:open-questions.adoc#p-10[P-10] (3)/S-17's automatic ignorance exclusion:
+  a later assessment does not negate declared prior deliberation. III.1
+  1110b18-27 distinguishes explanatory ignorance and the broad negative from
+  the narrower unregretted case; missing response evidence settles neither
+  regret nor its absence.
+
+| Corrective advice
+| Fidelity education adaptation; `ἦθος/παιδεία/**`;
+  `ἦθος/φάσμα/κατάλογος/γέννησις/τριάς.rs`;
+  `crates/ethos-infer/src/μηχανή/tests/ἕξις/{παιδεία/**,πράττων/ἴασις.rs}`
+| Peristyle pass: audit the R-14 corrective-faculty loci; Catalogue row shape:
+  type rows and unforce the justice triad;
+  Citation corrections: judgement, law, and friendship;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| NE II.9 1109a30-b12, III.5 1114a13-21, I.7 1098a17-20, V.5 1133b32-1134a1,
+  V.10 1138a1-3, link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:7.8/[VII.8 1150b29-36, 1151a24-26],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:7.10/[VII.10 1152a20-24], link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.9/[X.9 1180b7-13], and _Athenaion
+  Politeia_ 42.2. II.9 grounds recognising a directional susceptibility and
+  pulling contrary to it; III.5
+  supplies the settled-illness analogy (including that the unjust cannot stop
+  being unjust by wishing), not healing dynamics; I.7 supplies
+  only the more-than-one-deed analogy for the default; the _Athenaion
+  Politeia_ supplies the office name only. Deed-based advice substitutes for
+  unobservable pleasure and pain. V.5 leaves justice no contrary to pull
+  toward, and R-23's catalogue gives the ἐπιεικής who takes less (V.10) no
+  position, a model choice, so the adviser prescribes the mean there.
+  II.9's first rule (retreat from the more opposed extreme,
+  1109a30-35) is recorded but deliberately unused (R-23); its third (guard
+  against pleasure, 1109b7-12) needs πάθη. II.9 1109b2 makes the lean
+  natural; the model's is habituated. X.9 1180b7-13 supports per-person care.
+  An agent that aims at the mean and realises an extreme resembles VII.10's
+  akratic city, and VII.8 calls the akratic curable, «ὃ μὲν ἀνίατος ὃ δʼ
+  ἰατός» (1150b32), so the naive arm is akratic-like and curable by the
+  contrary aim; S-4 retired the tests' former label ἀνίατος. The likeness is
+  partial: the lapse persists while the arm keeps aiming at the mean, the
+  continuity 1150b34-35 makes vice's mark, and neither regret nor awareness
+  is represented.
+
+| Reciprocal service and response links
+| Fidelity response-link adaptation and `Πρᾶξις` glossary row;
+  `ἦθος/{πρᾶξις,κοινωνία,σφραγίς}/**`;
+  `ἦθος/ἕξις/πράττων/πράττειν/**`;
+  `crates/ethos/tests/properties/κοινωνία/κύκλος.rs`
+| Peristyle pass: separate caller declaration from προαίρεσις;
+  Citation corrections: judgement, law, and friendship;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.5/[NE V.5 1132b31-1133a5],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.5/[IX.5 1167a14-15],
+  and NE III.2-3 1111b5-1113a12. V.5 says proportional reciprocity holds the
+  city together and marks returning and initiating service. III.2-3 makes
+  προαίρεσις the result of deliberation. A caller-supplied antecedent outside
+  `Βουλευτικόν`, a sealed one-antecedent event edge, and any graph-chain
+  judgement are bounded model grammar, not textual mechanisms or a public
+  representation of προαίρεσις. `Χάριτες` takes its name from V.5 1133a3-5;
+  each attached edge is the caller's declaration (R-20) whose addressee is
+  not checked against the answered deed (R-15(c)), so its evidence of
+  requital is the model's. The prose now separates the answering deed
+  (ἀμεῖβον) from the deed answered (ἀμειφθέν). S-14's requital candidates
+  (`ἀναπόδοτα`) take the adjective from
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg044.1st1K-grc1:4.4/[Top. IV.4],
+  where it defines a gift, and ground "never owed" in NE IX.7 1167b20,
+  1167b29-30 and IX.2 1165a5-6, the exclusion of a key's own deeds in V.11
+  1138a22-23, and the renamed `ἀσύναπτοι` in HA III.7's συνάπτουσιν /
+  ἀσύναπτοι. The texts give the relations; the key-based selection, seal
+  order, and the recipient-only answer rule are model choices (R-15 (c),
+  R-24, R-40). V.5 1132b34-1133a2 names reciprocity of ill and of good; the
+  Graces and ἀνθυπηρετῆσαι name only the second, but the edge records
+  either, so `ἀναπόδοτα` lists vice-led deeds and the recipient's reply
+  clears a candidate whatever its leader (the adaptation's bound (f)).
+  `ἀνθ_οὗ` borrows ἀνθ' ὧν from IX.5 1167a14-15, where the one benefited
+  returns goodwill; the edge stands for V.5's requital of service, not that
+  goodwill.
+
+| Friendship evidence
+| Fidelity friendship glossary and adaptation, and response-link bound (f);
+  `ἦθος/φιλία/**`
+| Peristyle pass: audit the R-13 friendship loci;
+  Citation corrections: judgement, law, and friendship;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.1/[NE VIII.1 1155a22-30],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.2/[VIII.2 1155b18-21, 1155b25-1156a5],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.3/[VIII.3 1156a7, 1156b7-32],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.4/[VIII.4 1156b33-35],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.5/[VIII.5 1157b5-13, 1157b30-31],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.7/[VIII.7 1158b29-33],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.9/[VIII.9 1159b25-1160a30],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.12/[VIII.12 1161b11], link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.13/[VIII.13 1163a21-23],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.3/[IX.3 1165b17-20], link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.4/[IX.4 1166a1-4],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.5/[IX.5 1167a8-20],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.5/[V.5 1132b33-1133a2], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:4.6/[IV.6 1127a7-10].
+  These ground friendship's civic priority, mutually known reciprocal
+  goodwill, goodness, time, familiarity, and community. They do not make
+  cities or stations the friends. Keyed parties, public-delivery evidence,
+  response edges, counts, and thresholds are model choices. The πᾶσα form is
+  VIII.12 1161b11, not VIII.9. VIII.2 requires the friends, not the judge, to
+  be aware of each other; `Χάριτες` verifies the proxy. The salt proverb is
+  quoted exactly, and VIII.3 1156b29-32 denies that a count is time (A-6).
+  IX.5 makes εὔνοια idle, so `Φιλικά`'s deed count is a model name; IX.4 ties
+  friendship to wishing and doing good. VIII.5 1157b30-31 and VIII.13
+  1163a21-23 place reciprocal love and its measure in προαίρεσις, which the
+  declared response link only proxies (R-20). Symmetric thresholds assume the
+  equality of VIII.4 and VIII.7 without judging it (A-2). VIII.3 1156b11-12,
+  VIII.5 1157b5-13, and IX.3 1165b17-20 judge in time; the verdict does not
+  (A-6). IV.6 separates the obsequious from the flatterer. IX.4's ἐκείνου
+  ἕνεκα is not carried; IX.5's goodwill arises from the other's apparent
+  virtue, so reading it from one's own mean-led deeds is a proxy; the
+  reciprocity flag counts an attached response joining two mutually addressed
+  deeds of the pair whatever their leaders, so it does not separate a returned
+  ill from a returned good. The fold does not reject one key given twice;
+  the flag and the verdict report on a pair only when the keys differ (see
+  the fidelity guide). `Φιλητόν` names VIII.2 1155b18-19's three lovables, which VIII.3
+  1156a7 matches with as many kinds. VIII.2 1155b19-21 adds that the useful
+  would seem a means to a good or pleasure, so that the good and the
+  pleasant are lovable as ends; `Φιλητόν`
+  sets the three side by side, and nothing is judged by them, since `δι_ὅ`
+  is always `None`.
+
+| Circumstances of action
+| Fidelity circumstances glossary and adaptation;
+  `ἦθος/{περί,πρᾶξις,tests/περιστάσεις}/**`;
+  `crates/ethos/tests/properties/κοινωνία/κύκλος.rs`
+| Peristyle pass: audit the R-11 circumstance loci;
+  Citation corrections: judgement, law, and friendship;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| NE II.6 1106b20-24, II.9 1109a25-30, V.1 1130a1-13,
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.2/[V.2 1130a14, 1130b1-2, 1130b15-16],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.1/[III.1 1111a3-6], and link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.3/[III.3 1112a30-31, 1112b11-17]. These supply the
+  circumstance catalogue and justice toward another. II.9 1109a27-28 gives a
+  near list, which adds ὅσον and lacks ἐφ' οἷς. The justice row is
+  particular justice (V.2 1130a14). V.2 1130b1-2 relates both injustices,
+  particular and whole, to another, and 1130b15-16 draws the same part-whole
+  relation for justice, so the row's reference to another follows by that
+  parallel; V.1's ἀλλότριον ἀγαθόν (1130a3-4) is said of universal justice,
+  whole virtue ᾗ πρὸς ἕτερον (1130a9-13). Typed fields
+  and public keys are model/substrate choices, and reading the reference in
+  judgement stays unwired. The caller supplies `πρὸς οὕς` as matter
+  before deliberation; sealing that declaration does not make it προαίρεσις.
+  II.6 names `ὅτε δεῖ` but does not assign its judgement to deliberation;
+  locating that value on `Βουλευτικόν` is R-11's model policy. `Περί` is
+  anchored at III.1 1111a3-5 and III.3 1112a30-31; III.3 1112b11-12 governs
+  `Βούλευμα`'s posited end. Its leader and co-engaged catalogue positions
+  are model structure, not the practical means of 1112b15-20 (S-6, R-44). One δεῖ governs all
+  five circumstances, so R-11's given/judgement split rests on access to
+  particulars (III.1 1111a3-6); only ἐφ' οἷς and πρὸς οὕς have real carriers.
+
+| Character-conditioned deliberation
+| Fidelity appearance-displacement and interim deliberation adaptations;
+  `ἦθος/{βούλευσις,φάσμα,ἕξις/πράττων}/**`;
+  `ἦθος/{πρᾶξις/γνώμη.rs,tests/πρᾶξις/σενάριον.rs}`;
+  `crates/ethos-cli/src/προστάγματα/act/mod.rs`;
+  `crates/ethos-infer/src/μηχανή/{βούλευσις/βουλευτικόν.rs,tests/βούλευσις.rs}`;
+  `crates/ethos/tests/properties/φάσμα/κατάστασις/**`
+| A-7: separate appearance displacement from realisation;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| NE I.13 1102b25-30, II.1 1103b1-23, II.6 1107a20-27, II.8 1108b13-28,
+  II.9 1109b1-7, III.4 1113a15-33, III.5 1114a15-b3, V.5 1133b32-1134a1, and
+  X.9 1180a20-24. These ground obedience as analogy, habituation, the mean's
+  appearance from either extreme, the extremes' mutual contrariety,
+  correction, and character-conditioned ends. III.5 1114a31-b1 is an
+  objection answered at 1114b1-3. The total displacement and realisation
+  formulae are distinct model mechanisms; realisation on justice's dyad cancels
+  nothing and appearance there is undefined. A mean aim with an extreme result
+  is labelled akratic-like, not vicious: VII.8 1151a5-20 and 1150b29-35
+  separate acting against choice from vice and call the akratic curable, and
+  VII.10 1152a20-24 gives the city with good unused laws. The likeness holds
+  in acting against the aim and in the preserved end (VII.8 1151a25-26) and
+  is partial: VII.8 1150b34-35 makes continuity vice's mark, and the lapse
+  persists while the settled agent keeps aiming at the mean; the model
+  represents neither the akratic's regret nor his awareness (1150b30-36).
+
+| Hedonic sign and private evidence
+| Fidelity hedonic-evidence adaptation;
+  `ἦθος/ἕξις/πράττων/σκέψις/**`
+| Peristyle pass: audit the A-5 hedonic-sign loci;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.3/[NE II.3 1104b3-8]
+  supplies the exact `σημεῖον ... ποιεῖσθαι`, `τῶν ἕξεων`, and
+  `ἐπιγινομένην ἡδονὴν ἢ λύπην τοῖς ἔργοις` relation used by the public names.
+  Its 1104b7 also makes not being pained, in one who stands firm against
+  what is fearful, a sign of courage; that case is unrepresented, so not
+  being pained cannot be told from no report.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.5/[II.5 1105b19-1106a13]
+  separates passions, their hedonic accompaniment, and dispositions;
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.6/[II.6 1106b18-24]
+  makes ethical assessment circumstance-sensitive; and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.9/[II.9 1109b1-7]
+  joins first-person examination, recognition through pleasure and pain, and
+  a distinct contrary response.
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.4/[X.4 1174b31-1175a21]
+  and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.5/[X.5 1175a21-b24]
+  closely join pleasure to activity and distinguish its activity-modifying
+  role. Self-report authority, pre-seal order, at-most-once ownership,
+  privacy, and the absence of diagnosis or state mutation are model and
+  capability boundaries, not textual mechanisms. R-22's follow-up review
+  further requires independently warranted ethical and affect-to-activity context
+  before interpretation: II.3 supplies no token-to-state rule, II.4-6 block a
+  stable-disposition inference from one occurrence, and II.9 more directly
+  supports directional susceptibility. X.5's actual proper/alien distinction
+  does not prescribe an intentional-object field. R-45 keeps the one report
+  distinct from an exhaustive or net affect claim and supersedes the
+  accepted-advice/polarity reader. III.9 1117b7-16 distinguishes painful cost
+  from a noble end; X.5 1175b24-28 supports a local conditional evaluation
+  only on independent ethical-activity and proper-pleasure premises under
+  the same description, with report accuracy also conditional. That consumer
+  remains unimplemented and yields no stable-disposition or adverse pain rule.
+
+| Civic concord and obedience
+| Fidelity standing-law and obedience adaptations;
+  `ἦθος/{νόμος,ἕξις/πράττων}/**`
+| Peristyle pass: audit civic concord and obedience;
+  Citation corrections: judgement, law, and friendship;
+  Correct the citations after the third Scaife corroboration (E1-E11, N1-N5)
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.6/[NE IX.6 1167a22-b16], link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:1.13/[I.13 1102b25-31], II.1
+  1103b1-5, link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.1/[V.1 1129b19-25], link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.10/[V.10 1137b26-27],
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.12/[VI.12 1144a13-16], and
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.9/[X.9 1180a4-5, 1180a19-24]. These ground concord in shared
+  advantage/choice/execution and law-mediated habituation qualitatively.
+  Exact decree equality and the decree-to-deed bridge remain strict
+  public-evidence proxies. «Πειθαρχεῖ γοῦν τῷ λόγῳ τὸ τοῦ ἐγκρατοῦς» is
+  I.13 1102b26-28. Its 1102b27-28 finds that part perhaps readier still to
+  listen in the temperate and brave, and VI.12 1144a13-16 denies that doing
+  what the laws ordain makes one just when done unwillingly, in ignorance,
+  or for another reason and not for the deeds themselves; the obedient deed
+  shows neither difference. X.9 makes law coercive and penal; the model's
+  law neither judges, compels, nor penalises, obedience is a voluntary caller
+  choice, and
+  no equity (V.10) corrects it. Concord is intra-civic and among all
+  (IX.6 1167a30-31); the pairwise register comparison and every-matter
+  equality are model choices (R-16).
+|===
+
+== Residual closure
+
+The final inventory found citations adjacent to those cohorts but absent from
+their source lists. The closing pass checked each one directly rather than
+inferring coverage from its topic.
+
+[cols="2,3,6",options="header"]
+|===
+| Locus | Local site | Verdict
+
+| NE VI.1 1139a1-17
+| `Βουλευτικόν` glossary row
+| Supports a calculative/deliberative rational part. Aristotle calls it
+  `λογιστικόν`; `Βουλευτικόν` and the port boundary are model choices.
+
+| NE VII.1 1145b2-7
+| Ratification adaptation
+| Supplies the endoxic problem-solving method, not weights, thresholds, or a
+  cryptographic admission rule.
+
+| NE X.9 1179b16-31
+| Civic-obedience adaptation
+| Qualitatively limits λόγος against settled character. It does not prescribe
+  the deed-only civic bridge.
+
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.5/[NE V.5 1133a19-31]
+| Response-link value limitation
+| Treats νόμισμα as a conventional measure making exchange commensurable. It
+  supplies no event, value-field, or ledger mechanism.
+
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2:3.1278a/[_Politics_ III.5 1278a34-40]
+| Polity participation adaptation
+| Uses the metic as an analogy for exclusion from civic honours. It does not
+  say metics and foreigners share place but not offices; that local claim was
+  corrected.
+
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg003.perseus-grc2:54.5/[_Athenaion Politeia_ 54.5]
+| `ἐπικύρωσις::ἀναγραφή::ἀνάγνωσις`
+| Supplies the secretary's read-only role, not stream, ledger, or gate
+  mechanics.
+
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:8.7/[NE VIII.7 1158b11-1159a12]
+| Friendship future-avenue paragraph
+| Supports proportional unequal friendship as a topic. It is a scope marker,
+  not an implemented criterion. VIII.5 and IX.3 are assigned to the temporal
+  judgement row above.
+|===
+
+Future citations must extend this tracked source-and-verdict crosswalk in the
+same change that introduces the claim.
+
+== Action and habituation function pass (2026-09-07)
+
+Completed row: "Peristyle pass: ground action and habituation contracts in Aristotle".
+The Scaife passage endpoints were re-read for the functions below and the
+corresponding trait, result, and deed comments. This pass corrects the earlier
+claim that preserving an aim's Rust type proves it was set rightly by virtue.
+It changes no executable behavior, public API, or owner ruling.
+
+[cols="3,4,6",options="header"]
+|===
+| Function or boundary | Checked Scaife passage | Constraint and model limit
+
+| `Βουλευτικόν::βουλεύεσθαι`, `Βούλευμα`, and `Πράττων::πράττειν`
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.3/[III.3 1112b11-16];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.12/[VI.12 1144a7-9]
+| Deliberation concerns what is toward a posited end; virtue makes the aim right.
+  The caller supplies the aim, including vicious positions. Its preserved type
+  establishes neither rightness nor virtue. A required leader with possibly
+  empty co-engaged catalogue positions is model structure; no endoxic revision is implemented.
+
+| Deliberative capability and embedding refinement
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.5/[VI.5 1140b4-6];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.9/[VI.9 1142b6-33]
+| A true practical disposition and correct deliberation exceed the port's success
+  result. Attaining a bad aim does not establish εὐβουλία. Embedding refinement
+  is machinery; the vague Book VI attribution has been removed.
+
+| `ΜηχανικὸνΒουλευτικόν::βουλεύεσθαι`
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:3.5/[III.5 1114a31-b3]
+| Character and the appearance of the end are related. R-10's realised `α + χ`
+  and R-21's apparent `α - χ` remain distinct model operations. Neither formula
+  is supplied by the passage; contextual catalogue selection and timing still await the classifier.
+  Practical means require a separate representation (S-6, R-44).
+
+| `Ἑκτικόν::ἐθίζειν`, action-core update, and `ἓν_ἔργον`
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.1/[II.1 1103b21-25];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.4/[II.4 1105a28-b5]
+| Like activities form dispositions; virtuous agency requires knowing, choosing
+  the act for itself, and firmness. The recurrence, rates, deed-field inputs,
+  and single update after successful construction are model invariants.
+  Habituation precedes sealing and is not rolled back by dropping the deed (R-19).
+  A projected mean is not evidence that those agency conditions hold.
+
+| `Πράττων::πράττειν_πρὸς_σκέψιν` and action-core `καιρικόν` transfer
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.3/[II.3 1104b3-8];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.6/[II.6 1106b21]
+| Attending pleasure or pain supplies a sign; the right occasion is a circumstance.
+  The optional private report, its ownership, and the stamp carrier are model
+  choices under R-11/R-19/R-22.
+
+| Deed immutability and response-link comments
+| link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.2/[VI.2 1139a31-33, 1139b9-11];
+  link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:5.5/[V.5 1132b33-1133a5]
+| Choice originates action, the done cannot be undone, and service calls for
+  requital. Sealing typestate and the optional seal link remain model boundaries.
+|===
+
+== Actor attribution and typed evidence (2026-09-29)
+
+Re-read Bywater NE I.7, II.4, II.6, and II.9 through Scaife's passage-text
+endpoints. II.4 1105a28-b5 distinguishes the acting person's condition from
+the form of a deed; II.9 1109b1-7 distinguishes individuals' tendencies.
+These constrain the subject of judgement and correction. Filtering by public
+key, signature proof types, deduplication, and stamp order are model choices
+(R-24), not claims made by the passages. I.7 1098a16-20 remains a
+complete-life constraint, not a derivation of cryptographic identity.
+
+`Κρίσις::σειραὶ_μέσων` now carries virtue rows (`Ἠθική`), not arbitrary spectrum
+positions. II.6 1106b36-1107a2 grounds the virtue/vice distinction; the
+catalogue representation follows R-23. A row in this verdict reports a
+mean-led deed and does not certify II.4's conditions of virtuous agency.
+The new helper and adviser regression files below join the existing
+judgement and corrective-advice audit boundaries. The endorsement
+constructor's restricted visibility is a software trust constraint and
+adds no claim about the Greek text.
+
+== Inventory assignment
+
+[cols="5,5",options="header"]
+|===
+| Inventory-hit file | Tracked audit boundary
+
+| `docs/aristotle-fidelity.adoc`
+| All claim boundaries and the residual closure above
+
+| `crates/ethos-cli/src/προστάγματα/act/mod.rs`
+| Deterministic habituation; character-conditioned deliberation
+
+| `crates/ethos-cli/src/προστάγματα/deliberate.rs`
+| φρόνησις and deliberative correctness
+
+| `crates/ethos-cli/src/προστάγματα/inspect.rs`
+| Ethical-spectrum catalogue
+
+| `crates/ethos-infer/src/μηχανή/βούλευσις/βουλευτικόν.rs`
+| Character-conditioned deliberation
+
+| `crates/ethos-infer/src/μηχανή/ἕξις/ἐθισμός/μεταβολή.rs`
+| Deterministic habituation; action and habituation function pass;
+  ethical-spectrum catalogue
+
+| `crates/ethos-infer/src/μηχανή/ἕξις/καμπύλη/mod.rs`
+| Deterministic habituation
+
+| `crates/ethos-infer/src/μηχανή/ἕξις/καμπύλη/accessors.rs`
+| Deterministic habituation
+
+| `crates/ethos-infer/src/μηχανή/ἕξις/καμπύλη/defaults.rs`
+| Deterministic habituation
+
+| `crates/ethos-infer/src/μηχανή/tests/βούλευσις.rs`
+| Deterministic habituation; character-conditioned deliberation;
+  ethical-spectrum catalogue
+
+| `crates/ethos-infer/src/μηχανή/tests/ἕξις/παιδεία/mod.rs`
+| Corrective advice
+
+| `crates/ethos-infer/src/μηχανή/tests/ἕξις/παιδεία/ἰατός.rs`
+| Corrective advice
+
+| `crates/ethos-infer/src/μηχανή/tests/ἕξις/παιδεία/ἀδικία.rs`
+| Corrective advice
+
+| `crates/ethos-infer/src/μηχανή/tests/ἕξις/πράττων/ἴασις.rs`
+| Corrective advice; deterministic habituation
+
+| `crates/ethos/tests/properties/κοινωνία/κύκλος.rs`
+| Circumstances of action; reciprocal service and response links
+
+| `crates/ethos/tests/properties/φάσμα/κατάλογος/ἐναντιότης.rs`
+| Ethical-spectrum catalogue
+
+| `crates/ethos/tests/properties/φάσμα/κατάστασις/πραγμάτωσις.rs`
+| Character-conditioned deliberation; ethical-spectrum catalogue
+
+| `crates/ethos/tests/properties/φάσμα/κατάστασις/σύνθεσις.rs`
+| Character-conditioned deliberation
+
+| `crates/ethos/tests/properties/φάσμα/κατάστασις/τριάς.rs`
+| Ethical-spectrum catalogue
+
+| `crates/ethos/tests/properties/φάσμα/κατάστασις/φαινόμενον.rs`
+| Character-conditioned deliberation
+
+| `tests/νόμος/πειθαρχία/πολίτης.rs`
+| Civic concord and obedience
+
+| `tests/περιστάσεις/mod.rs`
+| Circumstances of action
+
+| `tests/χάρις/mod.rs`
+| Reciprocal service and response links
+
+| `tests/ἕξις/πράττων/φάσεις.rs`
+| Accepted corrective directions and reconsideration
+
+| `βούλευσις/ἀνάγνωσις.rs`
+| Accepted corrective directions and reconsideration
+
+| `νουθέτησις/φάσεις.rs`
+| Accepted corrective directions and reconsideration
+
+| `νουθέτησις/ἕλξεις.rs`
+| Accepted corrective directions and reconsideration
+
+| `νουθέτησις/mod.rs`
+| Accepted corrective directions and reconsideration
+
+| `νουθέτησις/παράδοσις.rs`
+| Accepted corrective directions and reconsideration
+
+| `νουθέτησις/στάσις.rs`
+| Accepted corrective directions and reconsideration
+
+| `βούλευσις/βουλευτικόν.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed; φρόνησις and deliberative
+  correctness; character-conditioned deliberation; residual closure: NE VI.1
+  1139a1-17
+
+| `βούλευσις/βούλευμα.rs`
+| φρόνησις and deliberative correctness; circumstances of action
+
+| `κοινωνία/mod.rs`
+| Deed and record vocabulary; friendship evidence
+
+| `κοινωνία/κοινωνός/mod.rs`
+| Deed and record vocabulary; friendship evidence
+
+| `κοινωνία/κοινωνός/γένεσις.rs`
+| Polity, assembly, and standing law
+
+| `κοινωνία/κοινωνός/ὑποδοχή.rs`
+| Deed and record vocabulary; friendship evidence
+
+| `κοινωνία/πεπραγμένον/mod.rs`
+| Deed and record vocabulary
+
+| `κοινωνία/πεπραγμένον/πράξας.rs`
+| Actor attribution and typed evidence; `Κανών` judgement
+
+| `κοινωνία/πεπραγμένον/βεβαίωσις.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed
+
+| `κοινωνία/πεπραγμένον/κώδιξ/ἀνάγνωσις/ἀνταπόδοσις.rs`
+| Reciprocal service and response links
+
+| `κοινωνία/πεπραγμένον/ἀναγνώσεις.rs`
+| Reciprocal service and response links
+
+| `κοινωνία/πολίτευμα.rs`
+| Polity, assembly, and standing law
+
+| `κοινωνία/χάριτες/mod.rs`
+| Reciprocal service and response links
+
+| `κοινωνία/χάριτες/ἀναγνώσεις.rs`
+| Reciprocal service and response links
+
+| `κοινωνία/χάριτες/ἀναπόδοτα.rs`
+| Reciprocal service and response links
+
+| `κοινωνία/χάριτες/γένεσις.rs`
+| Friendship evidence
+
+| `κοινωνία/χάριτες/ἀνταπόδοσις.rs`
+| Reciprocal service and response links
+
+| `κρίσις/κανών/mod.rs`
+| `Κανών` judgement; deterministic habituation
+
+| `κρίσις/κανών/κρίνειν.rs`
+| `Κανών` judgement
+
+| `κρίσις/κανών/μέτρησις.rs`
+| Ethical-spectrum catalogue
+
+| `κρίσις/κανών/ὅροι.rs`
+| `Κανών` judgement; deterministic habituation
+
+| `κρίσις/ἀποτέλεσμα.rs`
+| `Κανών` judgement
+
+| `νόμος/mod.rs`
+| Polity, assembly, and standing law; civic concord and obedience
+
+| `νόμος/νομοθεσία/mod.rs`
+| Polity, assembly, and standing law
+
+| `νόμος/νομοθεσία/πτύξις.rs`
+| Polity, assembly, and standing law
+
+| `νόμος/ψήφισμα/mod.rs`
+| Polity, assembly, and standing law
+
+| `νόμος/ψήφισμα/γέννησις.rs`
+| Polity, assembly, and standing law
+
+| `νόμος/ψήφισμα/ἀναγνώσεις.rs`
+| Civic concord and obedience
+
+| `νόμος/ψήφισμα/τάξις.rs`
+| Polity, assembly, and standing law
+
+| `νόμος/ὁμόνοια/mod.rs`
+| Civic concord and obedience
+
+| `νόμος/ὁμόνοια/κρίνειν.rs`
+| Civic concord and obedience
+
+| `παιδεία/mod.rs`
+| Corrective advice
+
+| `παιδεία/ἀποκάλυψις.rs`
+| Corrective advice; II.9 motivates the contrary pull, while singleton inversion
+  and the admissible justice domain are explicit model contracts
+
+| `παιδεία/συμβουλή.rs`
+| Corrective advice
+
+| `παιδεία/tests/πράξας.rs`
+| Actor attribution and typed evidence; corrective advice
+
+| `παιδεία/tests/συμβουλή.rs`
+| Corrective advice; ethical-spectrum catalogue
+
+| `παιδεία/σωφρονιστής/συμβουλή.rs`
+| Corrective advice; `Κανών` judgement; ethical-spectrum catalogue
+
+| `παιδεία/σωφρονιστής/ἐπιλογή.rs`
+| Corrective advice; the eligible memory prefix and first-disclosure rule are
+  model choices, not numerical rules supplied by II.9
+
+| `παιδεία/σωφρονιστής/ὅροι.rs`
+| Corrective advice; `Κανών` judgement
+
+| `περί/πρᾶγμα/mod.rs`
+| Circumstances of action; πρᾶξις, προαίρεσις, and the sealed deed
+
+| `περί/πρᾶγμα/γέννησις.rs`
+| Circumstances of action; πρᾶξις, προαίρεσις, and the sealed deed
+
+| `περί/πάροχος/mod.rs`
+| Circumstances of action
+
+| `πρᾶξις/γνώμη/mod.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed; deed and record vocabulary
+
+| `πρᾶξις/γνώμη/γέννησις.rs`
+| φάντασμα, φάσμα, and the apparent good
+
+| `πρᾶξις/οἰκοδόμος/mod.rs`
+| Circumstances of action; reciprocal service and response links
+
+| `πρᾶξις/οἰκοδόμος/ὁρισμοί.rs`
+| Circumstances of action; reciprocal service and response links
+
+| `πρᾶξις/ἔργον/mod.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed; deed and record vocabulary;
+  φρόνησις and deliberative correctness; reciprocal service and response links
+
+| `πρᾶξις/ἔργον/ἀναγνώσεις.rs`
+| Reciprocal service and response links; πρᾶξις, προαίρεσις, and the sealed
+  deed; deterministic habituation; accepted corrective directions and
+  reconsideration
+
+| `πρᾶξις/ἔργον/ἀσφράγιστος.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed; φάντασμα, φάσμα, and the
+  apparent good
+
+| `σφραγίς/μήνυμα.rs`
+| Circumstances of action; reciprocal service and response links
+
+| `φάσμα/κατάλογος/mod.rs`
+| Ethical-spectrum catalogue; φάντασμα, φάσμα, and the apparent good
+
+| `φάσμα/κατάλογος/γέννησις/φάσμα.rs`
+| Ethical-spectrum catalogue; character-conditioned deliberation
+
+| `φάσμα/κατάλογος/γέννησις/τριάς.rs`
+| Ethical-spectrum catalogue; corrective advice
+
+| `φάσμα/κατάλογος/γέννησις/ἠθική.rs`
+| Ethical-spectrum catalogue
+
+| `φάσμα/κατάστασις.rs`
+| Ethical-spectrum catalogue; character-conditioned deliberation
+
+| `φάσμα/φαντάσματα.rs`
+| φάντασμα, φάσμα, and the apparent good
+
+| `φιλία/mod.rs`
+| Friendship evidence
+
+| `φιλία/tests/ἀτέλεια/κακία.rs`
+| Friendship evidence
+
+| `φιλία/tests/ἀτέλεια/ἀντιφίλησις.rs`
+| Friendship evidence
+
+| `φιλία/κανών/mod.rs`
+| Friendship evidence; `Κανών` judgement
+
+| `φιλία/κανών/κρίνειν/mod.rs`
+| Friendship evidence; `Κανών` judgement
+
+| `φιλία/κανών/κρίνειν/ἀντιφίλησις.rs`
+| Friendship evidence; reciprocal service and response links
+
+| `φιλία/κανών/ὅροι.rs`
+| Friendship evidence; `Κανών` judgement
+
+| `φιλία/κρίσις/mod.rs`
+| Friendship evidence
+
+| `φιλία/κρίσις/φιλικά.rs`
+| Friendship evidence
+
+| `φιλία/κρίσις/φιλητόν.rs`
+| Friendship evidence
+
+| `ἐπικύρωσις/mod.rs`
+| Ratification
+
+| `ἐπικύρωσις/κατάλογος/mod.rs`
+| Ratification
+
+| `ἐπικύρωσις/κατάλογος/ἔνδοξον.rs`
+| Ratification
+
+| `ἐπικύρωσις/κατάλογος/ἐξέτασις/mod.rs`
+| Ratification
+
+| `ἐπικύρωσις/κατάλογος/ἐξέτασις/μαρτυρία.rs`
+| Ratification
+
+| `ἐπικύρωσις/τεκμήριον/μαρτυρία/mod.rs`
+| Ratification
+
+| `ἐπικύρωσις/τεκμήριον/πρότασις/mod.rs`
+| Polity, assembly, and standing law; ratification
+
+| `ἐπικύρωσις/ἀναγραφή/ἀνάγνωσις/εἰσφορά/mod.rs`
+| Residual closure: _Athenaion Politeia_ 54.5
+
+| `ἐπικύρωσις/κανών/λόγος.rs`
+| Ratification
+
+| `ἐπικύρωσις/ἐκκλησία/ἄφεσις.rs`
+| Polity, assembly, and standing law
+
+| `ἐπικύρωσις/ἐκκλησία/mod.rs`
+| Polity, assembly, and standing law
+
+| `ἕξις/πράττων/πειθαρχία.rs`
+| Civic concord and obedience; polity, assembly, and standing law; accepted
+  corrective directions and reconsideration
+
+| `ἕξις/κατάστασις.rs`
+| ἕξις and first actuality
+
+| `ἕξις/σύμβολον.rs`
+| ἕξις and first actuality
+
+| `ἕξις/ἑκτικόν.rs`
+| Deterministic habituation; action and habituation function pass; ἕξις and
+  first actuality; ethical-spectrum catalogue
+
+| `ἕξις/ῥοπὴ_δικαιοσύνης.rs`
+| Ethical-spectrum catalogue; action and habituation function pass
+
+| `ἕξις/πράττων/mod.rs`
+| ἕξις and first actuality
+
+| `ἕξις/πράττων/πράττειν/ἀρχή.rs`
+| πρᾶξις, προαίρεσις, and the sealed deed; hedonic sign and private evidence;
+  action and habituation function pass
+
+| `ἕξις/πράττων/πράττειν/πυρήν.rs`
+| Circumstances of action; action and habituation function pass
+
+| `ἕξις/πράττων/πράττειν/ἀνθυπηρέτησις.rs`
+| Reciprocal service and response links
+
+| `ἕξις/πράττων/σκέψις/mod.rs`
+| Hedonic sign and private evidence
+
+| `ἕξις/πράττων/σκέψις/σημεῖον.rs`
+| Hedonic sign and private evidence
+
+| `ἕξις/πράττων/σκέψις/ἐπιγινομένη.rs`
+| Hedonic sign and private evidence
+|===

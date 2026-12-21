@@ -1,0 +1,33 @@
+[package]
+name = "ethos-infer"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+description = "Burn-backed inference adapters (μηχανή) for the ethos domain ports."
+
+[dependencies]
+# The domain contract. default-features = false: the adapter needs neither the
+# crate's `rand` nor its `serde` feature.
+ethos = { workspace = true }
+# Minimal burn for inference: nn (always-on burn-core) + the NdArray backend.
+# No autodiff / cuda / tch / wgpu / remote / train.
+burn = { workspace = true, features = ["std", "ndarray"] }
+half = { workspace = true }
+ndarray = { workspace = true }
+# Send→Sync bridge for burn's `Param` (Send, not Sync) so the adapter satisfies
+# the `Βουλευτικόν: Send + Sync` port. Same crate the domain uses.
+spin = { workspace = true }
+# Adapter-local observability. The domain crate stays `no_std` and tracing-free.
+tracing = { workspace = true }
+
+[dev-dependencies]
+# Test-only: the φρόνησις path builds a `Πρᾶξις` stamped by a `Χρονιστής`, which
+# `ΠερὶΠάροχος` constructs from a `TimeSource`. minerva's `TickCounter` is the
+# only impl available; same registry crate the domain uses for time.
+minerva = { workspace = true }
+# Property tests (tests/properties.rs): the βελτιοῦν_ἔνθεσιν bound over arbitrary
+# EMBED_DIM-sized embeddings. Shared workspace pin with the domain suite.
+proptest = { workspace = true }

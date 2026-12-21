@@ -1,0 +1,16 @@
+[package]
+name = "ethos-train"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+description = "Training harness for the ethos μηχανή models (burn-train, autodiff)."
+
+[dependencies]
+ethos = { workspace = true }
+ethos-infer = { workspace = true }
+# `train` pulls burn-train + autodiff + dataset (ratatui/sqlite/etc.). Acceptable
+# here because this crate is private and training-only; it never reaches `ethos`.
+burn = { workspace = true, features = ["std", "ndarray", "train"] }

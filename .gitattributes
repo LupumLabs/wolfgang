@@ -1,0 +1,3 @@
+# The conformance test `crates/ethos-cli/tests/ethica_lean.rs` compares the
+# delimited tables of this witness byte for byte; keep LF on every checkout.
+proofs/Ethos/Verification/Divisions.lean text eol=lf

@@ -1,0 +1,93 @@
+name = "Ethos"
+version = "0.1.0"
+defaultTargets = ["Ethos"]
+
+[leanOptions]
+relaxedAutoImplicit = false
+
+[[require]]
+name = "aeneas"
+git = "https://github.com/AeneasVerif/aeneas.git"
+rev = "daa85d7e89400fa978be83fedbc7e475a83f0889"
+subDir = "backends/lean"
+
+[[require]]
+name = "Minerva"
+path = "../../minerva/proofs"
+
+[[lean_lib]]
+name = "Count"
+srcDir = "EthosExtract"
+roots = ["Count.Funs"]
+globs = ["Count.TypesExternal", "Count.Types", "Count.Minerva", "Count.FunsExternal", "Count.Funs"]
+
+[[lean_lib]]
+name = "Correction"
+srcDir = "EthosExtract"
+roots = ["Correction.Funs"]
+globs = ["Correction.TypesExternal", "Correction.Types", "Correction.FunsExternal", "Correction.Funs"]
+
+[[lean_lib]]
+name = "Stock"
+srcDir = "EthosExtract"
+roots = ["Stock.Funs"]
+globs = ["Stock.TypesExternal", "Stock.Types", "Stock.Funs"]
+
+[[lean_lib]]
+name = "DelayedEvidence"
+srcDir = "EthosExtract"
+roots = ["DelayedEvidence.Funs"]
+globs = ["DelayedEvidence.Types", "DelayedEvidence.Funs"]
+
+[[lean_lib]]
+name = "Attribution"
+srcDir = "EthosExtract"
+roots = ["Attribution.Funs"]
+globs = ["Attribution.Types", "Attribution.Funs"]
+
+[[lean_lib]]
+name = "Channel"
+srcDir = "EthosExtract"
+roots = ["Channel.Funs"]
+globs = ["Channel.Types", "Channel.Funs"]
+
+[[lean_lib]]
+name = "Observer"
+srcDir = "EthosExtract"
+roots = ["Observer.Funs"]
+globs = ["Observer.Types", "Observer.Funs"]
+
+[[lean_lib]]
+name = "LinkedStance"
+srcDir = "EthosExtract"
+roots = ["LinkedStance.Funs"]
+globs = ["LinkedStance.Types", "LinkedStance.Funs"]
+
+[[lean_lib]]
+name = "Argument"
+srcDir = "EthosExtract"
+roots = ["Argument.Funs"]
+globs = ["Argument.Types", "Argument.Funs"]
+
+[[lean_lib]]
+name = "Dokesis"
+srcDir = "EthosExtract"
+roots = ["Dokesis.Funs"]
+globs = ["Dokesis.Types", "Dokesis.Funs"]
+
+[[lean_lib]]
+name = "Register"
+srcDir = "EthosExtract"
+roots = ["Register.Funs"]
+globs = ["Register.Types", "Register.Funs"]
+
+[[lean_lib]]
+name = "Readings"
+srcDir = "EthosExtract"
+roots = ["Readings.Funs"]
+globs = ["Readings.Types", "Readings.Funs"]
+
+[[lean_lib]]
+name = "Ethos"
+roots = ["Ethos.Verification.Certificate", "Ethos.Verification.RankPolicy", "Ethos.Verification.CertificateComplete", "Ethos.Verification.TrapComplete", "Ethos.Verification.MarginalTransport", "Ethos.Verification.RegimeFamily", "Ethos.Verification.Regulation", "Ethos.Verification.DisturbedRegulation", "Ethos.Verification.PairRegulation", "Ethos.Verification.ObservationErasure", "Ethos.Verification.DelayedEvidence", "Ethos.Verification.BriefAdmission", "Ethos.Verification.StockObservation", "Ethos.Verification.StockComposition", "Ethos.Verification.Ratification", "Ethos.Verification.CorrectionAdvice", "Ethos.Verification.AcceptedPulls", "Ethos.Verification.AcceptedResponse", "Ethos.Verification.ResponseReader", "Ethos.Verification.CandidateIterator", "Ethos.Verification.QuestionCompatibility", "Ethos.Verification.DeclaredAim", "Ethos.Verification.PullAdoption", "Ethos.Verification.CompositionLaw", "Ethos.Verification.Attribution", "Ethos.Verification.Channel", "Ethos.Verification.ChannelBridge", "Ethos.Verification.ChannelNegative", "Ethos.Verification.TableClosure", "Ethos.Verification.Observer", "Ethos.Verification.ObserverEnvelope", "Ethos.Verification.LinkedStance", "Ethos.Verification.Argument", "Ethos.Verification.Dokesis", "Ethos.Verification.Register", "Ethos.Verification.SortitionReplay", "Ethos.Verification.SortitionCounts", "Ethos.Verification.SortitionProbability", "Ethos.Verification.SortitionCost", "Ethos.Verification.Readings", "Ethos.Verification.CohortOverlap", "Ethos.Verification.DisplayRanking", "Ethos.Verification.BenchmarkErasure", "Ethos.Verification.QuotaExtension", "Ethos.Verification.PlanReplay", "Ethos.Verification.SceneDefense", "Ethos.Verification.SceneDeletion", "Ethos.Verification.ScopedAnalogy", "Ethos.Verification.DividedRequest", "Ethos.Verification.VerdictStability", "Ethos.Verification.SourceCoverage", "Ethos.Verification.ListeningDelay", "Ethos.Verification.WarningMenus", "Ethos.Verification.BallotRelease", "Ethos.Verification.ExchangeBands", "Ethos.Verification.ExchangeScale", "Ethos.Verification.ExchangeScaleOracle", "Ethos.Verification.MatchedResponses", "Ethos.Verification.AdaptiveIdentification", "Ethos.Verification.AdaptiveReadings", "Ethos.Verification.LineCorrection", "Ethos.Verification.CorrectiveReadings", "Ethos.Verification.Passages", "Ethos.Verification.PassageCounts", "Ethos.Verification.PassageRecovery", "Ethos.Verification.AppraisalCut", "Ethos.Verification.PartialCut", "Ethos.Verification.AppraisalBounds", "Ethos.Verification.AppraisalWindows", "Ethos.Verification.AppraisalPurposes", "Ethos.Verification.AppraisalReadings", "Ethos.Verification.OrderExtensions", "Ethos.Verification.OrderCuts", "Ethos.Verification.OrderSweep", "Ethos.Verification.OrderReadings", "Ethos.Verification.DeliberationOrder", "Ethos.Verification.DeliberationReadings", "Ethos.Verification.ObservedRoute", "Ethos.Verification.StarterColours", "Ethos.Verification.StarterTriples", "Ethos.Verification.StarterMasks", "Ethos.Verification.StarterCapacity", "Ethos.Verification.StarterReadings", "Ethos.Verification.StarterLoss", "Ethos.Verification.TestimonyHall", "Ethos.Verification.TestimonyExchange", "Ethos.Verification.TestimonyCounts", "Ethos.Verification.TestimonyInterval", "Ethos.Verification.TestimonyReadings", "Ethos.Verification.Divisions"]
+globs = ["Ethos.Verification.Certificate", "Ethos.Verification.CertificateBundle", "Ethos.Verification.RankPolicy", "Ethos.Verification.CertificateComplete", "Ethos.Verification.TrapComplete", "Ethos.Verification.MarginalTransport", "Ethos.Verification.RegimeFamily", "Ethos.Verification.Regulation", "Ethos.Verification.DisturbedRegulation", "Ethos.Verification.PairRegulation", "Ethos.Verification.ObservationErasure", "Ethos.Verification.DelayedEvidence", "Ethos.Verification.BriefAdmission", "Ethos.Verification.StockObservation", "Ethos.Verification.StockComposition", "Ethos.Verification.PullAdoption", "Ethos.Verification.DeclaredAim", "Ethos.Verification.QuestionCompatibility", "Ethos.Verification.CandidateIterator", "Ethos.Verification.ResponseReader", "Ethos.Verification.AcceptedResponse", "Ethos.Verification.AcceptedPulls", "Ethos.Verification.CorrectionAdvice", "Ethos.Verification.CompositionLaw", "Ethos.Verification.Correction", "Ethos.Verification.CorrectionWindow", "Ethos.Verification.Ratification", "Ethos.Verification.Selection", "Ethos.Verification.Fold", "Ethos.Verification.Tally", "Ethos.Verification.EvidenceOrder", "Ethos.Verification.GateQueries", "Ethos.Verification.GateLookup", "Ethos.Verification.GateCompletion", "Ethos.Verification.GateObservations", "Ethos.Verification.GateState", "Ethos.Verification.GateVote", "Ethos.Verification.GateInvariant", "Ethos.Verification.GateGrowth", "Ethos.Verification.GateComparison", "Ethos.Verification.GateCapacity", "Ethos.Verification.GateAdvance", "Ethos.Verification.GateEligibility", "Ethos.Verification.GateRelease", "Ethos.Verification.GateReleaseStep", "Ethos.Verification.GateReleaseTrace", "Ethos.Verification.AssemblyNext", "Ethos.Verification.AssemblyCollect", "Ethos.Verification.AssemblyDrain", "Ethos.Verification.AssemblyScope", "Ethos.Verification.AssemblyOutcome", "Ethos.Verification.Examination", "Ethos.Verification.AssemblyIntake", "Ethos.Verification.AssemblyStream", "Ethos.Verification.AssemblySession", "Ethos.Verification.Attribution", "Ethos.Verification.Channel", "Ethos.Verification.ChannelBridge", "Ethos.Verification.ChannelNegative", "Ethos.Verification.ChannelTable", "Ethos.Verification.TableClosure", "Ethos.Verification.Observer", "Ethos.Verification.ObserverEnvelope", "Ethos.Verification.LinkedStance", "Ethos.Verification.Argument", "Ethos.Verification.Dokesis", "Ethos.Verification.Register", "Ethos.Verification.SortitionReplay", "Ethos.Verification.SortitionCounts", "Ethos.Verification.SortitionProbability", "Ethos.Verification.SortitionCost", "Ethos.Verification.Readings", "Ethos.Verification.CohortOverlap", "Ethos.Verification.DisplayRanking", "Ethos.Verification.BenchmarkErasure", "Ethos.Verification.QuotaExtension", "Ethos.Verification.PlanReplay", "Ethos.Verification.SceneDefense", "Ethos.Verification.SceneDeletion", "Ethos.Verification.ScopedAnalogy", "Ethos.Verification.DividedRequest", "Ethos.Verification.VerdictStability", "Ethos.Verification.SourceCoverage", "Ethos.Verification.ListeningDelay", "Ethos.Verification.WarningMenus", "Ethos.Verification.BallotRelease", "Ethos.Verification.ExchangeBands", "Ethos.Verification.ExchangeScale", "Ethos.Verification.ExchangeScaleOracle", "Ethos.Verification.MatchedResponses", "Ethos.Verification.AdaptiveIdentification", "Ethos.Verification.AdaptiveReadings", "Ethos.Verification.LineCorrection", "Ethos.Verification.CorrectiveReadings", "Ethos.Verification.Passages", "Ethos.Verification.PassageCounts", "Ethos.Verification.PassageRecovery", "Ethos.Verification.AppraisalCut", "Ethos.Verification.PartialCut", "Ethos.Verification.AppraisalBounds", "Ethos.Verification.AppraisalWindows", "Ethos.Verification.AppraisalPurposes", "Ethos.Verification.AppraisalReadings", "Ethos.Verification.OrderExtensions", "Ethos.Verification.OrderCuts", "Ethos.Verification.OrderSweep", "Ethos.Verification.OrderReadings", "Ethos.Verification.DeliberationOrder", "Ethos.Verification.DeliberationReadings", "Ethos.Verification.ObservedRoute", "Ethos.Verification.StarterColours", "Ethos.Verification.StarterTriples", "Ethos.Verification.StarterMasks", "Ethos.Verification.StarterCapacity", "Ethos.Verification.StarterReadings", "Ethos.Verification.StarterLoss", "Ethos.Verification.TestimonyHall", "Ethos.Verification.TestimonyExchange", "Ethos.Verification.TestimonyCounts", "Ethos.Verification.TestimonyInterval", "Ethos.Verification.TestimonyReadings", "Ethos.Verification.Divisions"]

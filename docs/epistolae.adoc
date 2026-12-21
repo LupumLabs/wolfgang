@@ -1,0 +1,170 @@
+= Ethos: Epistolae (ΠερὶἘπιστολῶν) — finding and decision record
+:toc: macro
+:toclevels: 3
+
+Status: *the transport/letter framing is withdrawn; the surviving `Πρότασις`
+kernel is implemented* (D-1 accepted). An investigation (this note) found that the
+carrier this concept proposed already exists, one layer down, in `plethos::pinax`.
+What survived was a narrower, non-transport kernel, the `Πρότασις`, now landed in
+`ἐπικύρωσις`; the provider bridge (`ΠερὶΠάροχος::προτείνειν`) and key-neutral shared
+codec naming have also landed. For the workspace shape see
+link:architecture.adoc[architecture.adoc]; for the ratification subsystem see the
+`ἐπικύρωσις` module and link:../todos.adoc[todos.adoc] Slice 9.
+
+toc::[]
+
+== What was proposed, and why it is withdrawn
+
+The first draft of this note proposed a domain-owned letter: `Ἐπιστολή`
+(`ἀπό`, `πρός`, a postmark, an opaque kind-tagged body), an `Ἐπιστολικόν`
+dispatch/receipt port, and a transport adapter in `ethos-cli`, to make
+independent `πίναξ` ledgers converge.
+
+Every one of those concerns is already provided by the substrate. The proposal
+was redundant. The carrier is `plethos::pinax::Event`; the postal service is
+`plethos::pinax::ReplicationPort`.
+
+[cols="2,3",options="header"]
+|===
+| Proposed letter concern | Already provided by the substrate
+
+| `χρόνος` postmark
+| `Event.kairos` (`plethos/src/pinax/event.rs`): minerva's 128-bit HLC token,
+  "the sole ordering and deduplication key", minted by `minerva`, stamped by
+  `pinax`.
+
+| Opaque kind-tagged body
+| `Event.data`: "pinax never interprets it; a consumer above serializes its typed
+  events into these bytes." `ethos` already puts a `περίβλημα`
+  (`[ἔκδοσις][εἶδος][φορτίον]`) here.
+
+| `ἀπό` / `πρός` routing
+| `Event.struct_id` (the per-proposal stream, our `κλεὶς_ῥοῆς`) plus the
+  per-origin-station `Horizon` version vector.
+
+| Dedup / ordering / deterministic merge
+| `pinax` orders and deduplicates by `Kairos`; `ReplicationPort::apply` is
+  idempotent and retry-safe (P3), absorbing the remote clock by the HLC receive
+  rule.
+
+| Digest + delta anti-entropy
+| `ReplicationPort::synopsis() -> Horizon` (summary half) and
+  `delta(peer, max) -> Vec<Event>` (delta half): "the in-process anti-entropy
+  loop, with no transport in the core." Resource-bounded (I5).
+
+| Codec, forward-compat
+| `Event` has a (feature-gated) `serde` wire form; `ethos` disables it and owns
+  its own `Μαρτυρία`/`Ἀναίρεσις` codec over `data`, by deliberate boundary design.
+|===
+
+Evidence in-tree: the convergence test
+`crates/ethos/tests/properties/ἐπικύρωσις/ἀναγραφή/ἀντιεντροπία.rs` already drives
+two replicas to an identical `κυρία` verdict purely through
+`ReplicationPort::{synopsis, delta, apply}` (the `συμφιλιῶσαι` helper,
+`crates/ethos/tests/properties/support.rs`). Replicated convergence is done, and
+it is owned below `ethos`.
+
+=== Two conventions it would also have broken
+
+* *Replication is not ethos's tier.* `plethos`'s own docs frame `ethos` as a
+  "parallel peer, not a downstream tier" that "may use this ledger as a durable
+  endorsement record." A domain-owned `Ἐπιστολικόν` would pull replication up
+  into the domain crate.
+* *Pinax atoms keep their upstream names.* `ἐπικύρωσις/ἀναγραφή.rs` records the
+  settled local rule: "Pinax is a substrate boundary: structure types are named
+  in-domain, while event/log atoms keep their upstream names." A Greek `Ἐπιστολή`
+  façade over `Event`/`ReplicationPort` would contradict it without cause.
+
+The lesson recorded for the roadmap: check the substrate before specifying a
+carrier. The premise (that `ethos` must own the carrier) was not verified against
+`plethos::pinax` first.
+
+== What survives: the `Πρότασις` (εἶδος 3)
+
+One non-redundant kernel remains, and it is the part the original intuition
+("this belongs near `περί`/`ΠερὶΠάροχος`") was actually pointing at.
+
+Before Slice 9 landed, a *proposal* was only a bare `Σφραγίς`
+(`σφραγὶς_προτάσεως` in the tests): the seal of the deed under vote, used only as
+the stream key (`κλεὶς_ῥοῆς`). Endorsement (`Μαρτυρία`) and retraction
+(`Ἀναίρεσις`) were first-class evidence, each signed by a *partition* (`μερίς`) key
+(consent), but the proposal itself was not a domain type, and `περίβλημα` still
+had the then-reserved `εἶδος 3 = πρότασις`, signed by the *station* key (provenance):
+
+[quote, περίβλημα.rs]
+____
+Ἡ σφραγὶς ἑκάστου εἴδους ἄλλο μαρτυρεῖ: μαρτυρία τε καὶ ἀναίρεσις ὑπὸ τῆς
+*μερίδος* κλειδός ... ἡ δὲ πρότασις ὑπὸ τῆς τοῦ *σταθμοῦ* κλειδός.
+____
+
+So the genuinely epistolary act, distinct from anti-entropy, is a station
+*publishing a sealed deed to the κοινωνία as a proposal others may endorse*. It
+is station-key-signed, which is exactly the sealing `ΠερὶΠάροχος::σφραγίζειν`
+already performs, vindicating the "near `περί`" intuition through the *sealing*
+relation rather than a transport port. It travels on the *same* `pinax`
+stream and the *same* `ReplicationPort`: no new transport, no new port.
+
+== Decisions (resolved)
+
+[D-1] *Should the ledger carry proposals at all?* *Accepted.* `εἶδος 3` now
+carries proposals. Additive: the verdict fold (`ἐξετασθεῖσα_στάσις`) returns
+`None` for any kind outside `{endorse, retract}`, so `κυρία` is unaffected (proven
+by `πρότασις_ἐν_τῇ_ῥοῇ_οὐ_κυροῖ`).
+
+[D-2] *What does a proposal payload carry?* *Provenance, not content.* A
+`Πρότασις` is `σταθμός: ΔημοσίαΚλείς` ++ `σφραγίς` (96 bytes, the `Μαρτυρία`
+shape), the station signing the *deed seal* under a `propose` prefix. It does
+*not* carry the deed's content. This honours the established invariant that the
+ledger holds seals and votes, never deed content; a station inspects the deed
+out-of-band, verifying it against the seal. The kind-tag comment already
+specified this: station key = *provenance* (προέλευσις), distinct from the
+partition key = *consent*.
+
+[D-3] *Trust boundary.* *Self-authenticating, off `Κατάλογος`.* `Πρότασις::ἐξετάσαι`
+returns `Option<ΔημοσίαΚλείς>` (the verified station, or `None`) by checking the
+station's own signature over the seal under `ΠΡΟΘΕΜΑ_ΠΡΟΤΑΣΕΩΣ`. No registry
+lookup: *proposing is open, only endorsing is gated*. `Κατάλογος` stays purely the
+endorsement-authority registry. The asymmetry (Option-on-type vs
+`Result`-on-`Κατάλογος`) encodes provenance-vs-consent at the type level.
+
+== What landed
+
+* `Πρότασις` (`ἐπικύρωσις/τεκμήριον/πρότασις.rs`): `σταθμός` ++ `σφραγίς`, the
+  `propose` domain-separation prefix, `νέα`/`ἀπὸ_ὀκτάδων`/`ὀκτάδες` codec, and the
+  self-authenticating `ἐξετάσαι`.
+* `ΕΙΔΟΣ_ΠΡΟΤΑΣΕΩΣ = 3` promoted from reserved in `περίβλημα`.
+* `προτείνειν` (record) and `προτείνας` (read the verified proposer) in
+  `ἀναγραφή`, alongside `μαρτυρεῖν`/`ἀναιρεῖν`/`κυρία`.
+* `ΠερὶΠάροχος::προτείνειν`: a provider-owned bridge from a sealed `Πρᾶξις` to a
+  recorded proposal, so the station key and deed seal stay at the provider boundary.
+* The shared `δημοσία κλεὶς ++ σφραγίς` codec helper names are key-neutral now that
+  both partition-key and station-key records use the same 96-byte shape.
+* Tests: codec round-trip, property round-trip/totality, `ἐξετάσαι` accept/reject,
+  `Μαρτυρία`-as-`Πρότασις` domain separation, record/read round-trip, and
+  proposal-does-not-sway-`κυρία`. Clippy clean; `no_std`/wasm build green.
+
+== Honest limits and follow-ups
+
+* *Discovery is substrate-bounded.* The stream key derives from the proposal seal
+  and `pinax` does not enumerate streams, so `προτείνας` *authenticates a proposal
+  you can already address*; it does not enumerate unknown proposals. Enumeration
+  would need a separate index, out of scope here.
+* *Provenance = publisher, not proven authorship — in the ledger.* `Πρότασις`
+  authenticates that `σταθμός` signed `propose(seal)`; it is not
+  cryptographically bound to be the deed's original sealer without the deed
+  itself. Binding that *inside the ledger* (carrying deed content) remains a
+  non-goal that would break the seal-only invariant. But the "inspects the deed
+  out-of-band" clause of D-2 now has a concrete form: the κοινωνία deed feed
+  (`ἦθος::κοινωνία::Πεπραγμένον`, a separate carrier — see
+  link:architecture.adoc[]) delivers the self-verifying deed record, whose
+  `σταθμός` field is checkable against the verified proposer
+  (`προτείνας(…) == Some(record.σταθμός)`), closing the binding without
+  touching the ledger.
+* *Proposal authority: mechanism landed, default unchanged (R-9).* D-3's
+  "proposing is open, only endorsing is gated" stands. An assembly that wants
+  roster-gated proposing now has the register and the check —
+  `κοινωνία::Πολίτευμα::πολίτης(προτείνας)` before `εἰσφέρειν_πρότασιν`,
+  caller policy, pattern-tested — without any change to `Πρότασις` (still
+  self-authenticating, off `Κατάλογος`) or to the assembly's trust boundary.
+  The same register is where the authorship-binding check above naturally
+  lives when a caller wants it enforced rather than available.

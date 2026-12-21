@@ -1,0 +1,225 @@
+= Ethos & Ethica v0.1.0 Release Notes
+:toc: macro
+
+Release date: 2026-12-20
+
+This release introduces the permissive `ethica 0.1.0` crate (`MIT OR
+Apache-2.0`, `#![no_std]`, no `alloc`, zero dependencies) alongside its
+one-way integration into `ethos 0.1.0` (`AGPL-3.0-only`, `no_std + alloc`),
+live `ethos-cli` division and Bekker locus inspection, and Lean 4 formal
+verification across both the division witnesses and `ethos`'s Charon/Aeneas
+proof lanes.
+
+toc::[]
+
+== Highlights
+
+=== 1. `ethica 0.1.0`: Aristotle's divisions and Bekker locators as `#![no_std]` types
+
+* *228 divisions* (*614 species*) across *26 thematic modules* (`Ἑνότης`),
+  *17 books*, and *175 chapters* in `ethica::ΔΙΑΙΡΕΣΕΙΣ`, plus *3 plain
+  `const` catalogues* (`ΔΙΑΓΡΑΦΗ` for EN II.7, `ΚατηγορίαςΓένος` for the ten
+  categories of Top. I.9, and `ἸδίουΔιορισμός` for the ten property
+  qualifications of Top. V.5).
+* *100% chapter coverage across sixteen complete books* (one complete treatise
+  and six complete books of the _Topics_, permanently guarded by TSV-backed
+  regression gates against `docs/citations/`):
+  ** All ten books of the _Nicomachean Ethics_: 116 / 116 chapters (141
+     divisions + `ΔΙΑΓΡΑΦΗ`, 376 species).
+  ** Six complete books of the _Topics_: Book I (18/18 chapters, 21 divisions
+     + `ΚατηγορίαςΓένος`, 56 species), Book III (6/6 chapters, 9 divisions,
+     21 species), Book IV (6/6 chapters, 15 divisions, 40 species), Book V
+     (9/9 chapters, 17 divisions + `ἸδίουΔιορισμός`, 45 species), Book VII
+     (5/5 chapters, 8 divisions, 19 species), and Book VIII (14/14 chapters,
+     16 divisions, 54 species).
+  ** Plus cited coverage of _Politics_ III.7 (shared secondary locus on
+     `Πολιτεία`) and _Rhetoric_ I.3 (`ῬητορικῆςΕἶδος`).
+* *Typed `const`-parsed Bekker locators*: `Work`, `Book`, `Division`,
+  `Column`, `Bekker`, `BekkerRange`, `Locus`, `Style`, and `ParseError`,
+  supporting Greek and Latin styles and differential-tested against
+  `proofs/citations.py` across every locator in the repository.
+* *Discoverability, runnable tour, and packaging*: English and transliterated
+  `#[doc(alias = "...")]` entries across core traits, catalogue entry points,
+  all 26 `Ἑνότης` variants, and flagship types; structured `docs.rs` landing
+  page with 6 runnable doctests; Markdown `crates/ethica/README.md` and
+  `[package.metadata.docs.rs]`; standalone runnable `examples/tour.rs`
+  (`cargo run --example tour`) and zero-dev-dependency external public-API
+  integration tests (`tests/public_api.rs`); `#![forbid(unsafe_code)]`;
+  `wasm32-unknown-unknown` clean; standalone `cargo package -p ethica
+  --offline` verified (71 files, ~317 KiB compressed, with tests and `tour`
+  passing directly on the unpacked `.crate` tarball).
+* *Pre-0.1.0 SemVer hardening*: extensible catalogue and error enums
+  (`Ἑνότης`, `Work`, `ParseError`, `ΔιαιρέσεωςΛάθος`, `ἘλέγχουΛάθος`,
+  `ΚατηγορουμένουΛάθος`) are marked `#[non_exhaustive]` so future `0.1.x`
+  additions do not break downstream `match` expressions, while all 228 closed
+  Aristotelian `Διαίρεσις` species enums stay exhaustive.
+
+=== 2. One-way `ethos` integration (`AGPL-3.0-only` -> `MIT OR Apache-2.0`)
+
+* `ethos` depends one-way on `ethica` at the EN II.7 virtue table (`ΔΙΑΓΡΑΦΗ`)
+  and Bekker passage locators (`Locus`), with bidirectional bridges for
+  `Ἕλξις`, `Τριάς`, and `ἨθικὸνΦάσμα` plus fallible reverse conversions for
+  the four `ethica` states outside `ethos`'s 29-state catalogue.
+* Automated conformance tests verify exact agreement between `ethica::ΔΙΑΓΡΑΦΗ`
+  and `ethos::ΠΑΝΤΑ_ΤΑ_ΦΑΣΜΑΤΑ` in names, order, `κατάστασις`, and
+  `μᾶλλον_ἐναντία`.
+* Zero modifications to any of `ethos`'s 91 Lean span-recorded domain source
+  files.
+* Release hygiene on `ethos`: removed four unused dependencies (`hash32`,
+  `rand_distr`, `serde_bytes`, `serde_json`), added crates.io-ready
+  `crates/ethos/README.md` and `[package.metadata.docs.rs]`, added a
+  crate-level Greek `docs.rs` overview with English `#[doc(alias)]` entries to
+  `crates/ethos/src/lib.rs`, and aligned package metadata with
+  `LupumLabs/wolfgang`.
+
+=== 3. Three-layer machine verification
+
+* *Primary-text citations*: `python3 -I -B proofs/citations.py` checks
+  normalized Greek quotations against cached public-domain texts in
+  `docs/citations/` and checks locator existence separately, permitting
+  explicitly tracked unchecked entries (`--report` prints live breakdowns; 0
+  failures on the default gate).
+* *Rust type & test suite*: `Διαίρεσις::ἐλέγχειν` verifies equal length,
+  uniqueness, and bijection round-trips across every slice, paired with
+  per-type tests combining exhaustive `match` index maps with runtime
+  completeness assertions.
+* *Lean 4 formal proofs*: `crates/ethos-cli/tests/ethica_lean.rs` checks
+  delimited witness blocks derived from `ethica`'s public API byte-for-byte
+  against `proofs/Ethos/Verification/Divisions.lean`, and Lean 4 (`v4.31.0`)
+  verifies all division theorems alongside `ethos`'s Charon/Aeneas proof lanes
+  (Count, Correction, Stock, DelayedEvidence, Attribution, Certificate, and
+  Readings; see link:../../proofs/README.adoc[proofs/README.adoc] for exact
+  theorem boundaries and explicit exclusions).
+
+=== 4. Live `ethos-cli` explorer and demonstrations
+
+`ethos-cli inspect --divisions` consumes `ethica::ΔΙΑΙΡΕΣΕΙΣ` directly with
+book (`--books`), module (`--modules`, `--module`), chapter (`--chapters`,
+`--book`), and Bekker locus (`--locus`) views, alongside `inspect --locus` for
+passages and the sealed-deed demonstrations (`act`, `deliberate`, `correct`,
+`friendship`, `community`, `endorse`, `retract`, `enact`, `key`).
+
+== Verified CLI Showcase
+
+All outputs below were captured live from `ethos-cli` in a workspace checkout
+with the sibling `../minerva` and `../plethos` repositories present.
+
+=== 1. Inspect covered books and divisions
+
+[source,sh]
+----
+cargo run -q -p ethos-cli -- inspect --divisions --books
+----
+
+[source,text]
+----
+βιβλία (17, 228 διαιρέσεις):
+  Α · I: 15 διαιρέσεις (37 εἴδη)
+  Β · II: 9 διαιρέσεις (23 εἴδη)
+  Γ · III: 17 διαιρέσεις (52 εἴδη)
+  Δ · IV: 17 διαιρέσεις (40 εἴδη)
+  Ε · V: 13 διαιρέσεις (35 εἴδη)
+  Ζ · VI: 8 διαιρέσεις (25 εἴδη)
+  Η · VII: 20 διαιρέσεις (54 εἴδη)
+  Θ · VIII: 16 διαιρέσεις (45 εἴδη)
+  Ι · IX: 15 διαιρέσεις (38 εἴδη)
+  Κ · X: 11 διαιρέσεις (27 εἴδη)
+  Ῥητ. Α · Rhet. I: 1 διαίρεσις (3 εἴδη)
+  Τοπ. Α · Top. I: 21 διαιρέσεις (56 εἴδη)
+  Τοπ. Γ · Top. III: 9 διαιρέσεις (21 εἴδη)
+  Τοπ. Δ · Top. IV: 15 διαιρέσεις (40 εἴδη)
+  Τοπ. Ε · Top. V: 17 διαιρέσεις (45 εἴδη)
+  Τοπ. Η · Top. VII: 8 διαιρέσεις (19 εἴδη)
+  Τοπ. Θ · Top. VIII: 16 διαιρέσεις (54 εἴδη)
+----
+
+=== 2. Query Bekker locators across passages and divisions
+
+[source,sh]
+----
+cargo run -q -p ethos-cli -- inspect --locus "EN II.7 1107a33"
+cargo run -q -p ethos-cli -- inspect --divisions --locus "Top. V.1"
+----
+
+[source,text]
+----
+τόπος: Β.7 1107a33 · II.7 1107a33
+  Β.7 1107a33 · [Ἀνδρεία] «περὶ μὲν οὖν φόβους καὶ θάρρη ἀνδρεία μεσότης» (Β.7 1107a33).
+
+τόπος: Τοπ. Ε.1 · Top. V.1
+  Τοπ. Ε.1 · [ἴδιον] ἸδίουΕἶδος (4 εἴδη)
+  Τοπ. Ε.1 · [ἴδιον] ΠρὸςἝτερονἸδίουΠρόβλημα (2 εἴδη)
+----
+
+=== 3. Sealed-deed action and character judgement (`act`)
+
+[source,sh]
+----
+cargo run -q -p ethos-cli -- act Δικαιοσύνη Ἀνδρεία Σωφροσύνη
+----
+
+[source,text]
+----
+ἔπραξεν (Πράττων διὰ μηχανικοῦ ἑκτικοῦ):
+  1. τέλος Δικαιοσύνη → ἡγεμονικόν Δικαιοσύνη (μεσότης) · σφραγὶς ἐπαληθεύεται: ναί
+πρὸς οὕς: οὐδένα ἰδίᾳ
+καιρικόν (ἡ κρίσις τοῦ ὅτε): οὐδεμία κρίσις (0)
+  2. τέλος Ἀνδρεία → ἡγεμονικόν Ἀνδρεία (μεσότης) · σφραγὶς ἐπαληθεύεται: ναί
+πρὸς οὕς: οὐδένα ἰδίᾳ
+καιρικόν (ἡ κρίσις τοῦ ὅτε): οὐδεμία κρίσις (0)
+  3. τέλος Σωφροσύνη → ἡγεμονικόν Σωφροσύνη (μεσότης) · σφραγὶς ἐπαληθεύεται: ναί
+πρὸς οὕς: οὐδένα ἰδίᾳ
+καιρικόν (ἡ κρίσις τοῦ ὅτε): οὐδεμία κρίσις (0)
+κρίσις κατὰ τὸν κανόνα:
+  ὅρια: πράξεις 3 · συνέπεια 80/100 · εὖρος 2 · ἀπαρίθμησις μόνα τὰ προβεβουλευμένα
+  πληροῖ τὸν κανόνα: ναί
+  πλῆθος ἔργων: 3 · κατὰ τὸ μέσον: 3 · εὖρος ἀρετῶν: 3 · παραλελειμμένα: 0
+  ἀρεταὶ ὧν ἡγεμόνευσεν: Ἀνδρεία, Σωφροσύνη, Δικαιοσύνη
+----
+
+=== 4. Two-station reciprocal friendship judgement (`friendship`, verdict excerpt)
+
+[source,sh]
+----
+cargo run -q -p ethos-cli -- friendship
+----
+
+[source,text]
+----
+κρίσις φιλίας:
+  ὅρια: ἅλες 3 · συνέπεια 80/100
+  ἔσω κανών: πράξεις 3 · συνέπεια 80/100 · εὖρος 2 · ἀπαρίθμησις μόνα τὰ προβεβουλευμένα
+  παραλελειμμένα: Ἀθηνῶν 0 · Θηβῶν 0
+  ἀντιφίλησις: ναί · πληροῖ τὸν κανόνα: ναί
+  φιλικὰ Ἀθηνῶν→Θηβῶν: 3/3 κατὰ τὸ μέσον
+  φιλικὰ Θηβῶν→Ἀθηνῶν: 3/3 κατὰ τὸ μέσον
+----
+
+== Packaging & Honest Scope
+
+* *Standalone `ethica 0.1.0`*: zero dependencies, requires no sibling
+  checkouts, ready for crates.io (`cargo package -p ethica --offline`).
+* *Workspace `ethos 0.1.0`*: the root `Cargo.toml` currently path-pins
+  `../minerva` and `../plethos`, so workspace builds require those sibling
+  checkouts until upstream crates.io version pins replace the path pins (see
+  Avenue A-8 in link:../avenues.adoc[docs/avenues.adoc]).
+* *Next on the `ethica` roadmap*: _Topics_ Books II (accident) and VI
+  (definition) will complete all eight books of the _Topics_ in `0.1.x`
+  releases without breaking downstream callers thanks to `#[non_exhaustive]`
+  on `Ἑνότης`.
+
+== Verification Commands
+
+[source,sh]
+----
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+cargo build -p ethica --target wasm32-unknown-unknown
+cargo --config .cargo/wasm.toml build -p ethos --no-default-features --target wasm32-unknown-unknown
+cargo package -p ethica --offline
+cargo run -p ethica --example tour
+python3 -I -B proofs/citations.py
+cargo test -p ethos-cli --test ethica_lean
+(cd proofs && lake build Ethos.Verification.Divisions)
+----

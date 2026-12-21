@@ -1,0 +1,74 @@
+[package]
+name = "ethos"
+description = "« τοῦ γὰρ ἤθους αἱ τοιαῦται δοκοῦσι κινήσεις εἶναι… » (NE 1128a.10)"
+version = "0.1.0"
+edition = "2024"
+authors = ["Will <will@lupum.io>"]
+license = "AGPL-3.0-only"
+repository = "https://github.com/LupumLabs/wolfgang"
+readme = "README.md"
+keywords = ["distributed", "ethics", "event-sourcing", "microservices", "protocol"]
+categories = ["algorithms", "concurrency", "data-structures", "no-std", "wasm"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+# Permissive Aristotelian facade (MIT OR Apache-2.0, no_std, no alloc, zero deps).
+ethica = { workspace = true }
+minerva = { workspace = true }
+# pinax (the plethos crate): the no_std, append-only, capability-gated event ledger that backs
+# the ἔνδοξα endorsement ledger (M5 κύριαι), over the same minerva clock ethos already holds.
+# Workspace-pinned beside minerva (the analogous path-dep over the shared substrate).
+plethos = { workspace = true }
+# Ed25519 seal (σφραγίς): the provider signs the committed πρᾶξις; verifiers check
+# it with the public key. default-features = false keeps it no_std/wasm-clean — we
+# only sign/verify from supplied key bytes, never generate, so no getrandom is
+# pulled. `zeroize` wipes the secret signing key on drop.
+ed25519-dalek = { version = "2.2.0", default-features = false, features = [
+    "zeroize",
+] }
+# Workspace-pinned (alloc/num-traits, default-features off) so the `Array1<f16>`
+# crossing the port cannot drift from the burn adapters; `serde` (f16 codecs) is
+# added here for the σφραγίς path, which the adapters do not need.
+half = { workspace = true, features = ["serde"] }
+ndarray = { workspace = true }
+num-traits = { version = "0.2.19", default-features = false, features = [
+    "libm",
+] } # libm is for no_std
+portable-atomic = "1.11.1"
+zeroize = { workspace = true }
+rand = { version = "0.9.2", default-features = false, features = ["std_rng", "thread_rng"], optional = true } # std_rng is for no_std
+# This is the optional dependency we expose for the wasm feature.
+# default-features = false keeps it lean; we explicitly ask for wasm_js.
+getrandom = { workspace = true, optional = true, features = ["wasm_js"] }
+serde = { version = "1.0.218", default-features = false, features = [
+    "derive",
+    "alloc",
+], optional = true }
+thiserror = { version = "2.0.14", default-features = false }
+
+[dev-dependencies]
+# Property tests live in tests/ (separate std crates, so the published no_std
+# contract and the wasm build never see proptest).
+proptest = { workspace = true }
+
+[features]
+# default is the comfy std experience
+default = ["rand", "serde"]
+
+# normal features
+rand  = ["dep:rand"]
+serde = ["dep:serde"]
+
+# opt-in: enable the wasm-specific getrandom backend.
+# Consumers (binaries / wasm builds) opt into this.
+wasm = ["getrandom_wasm"]
+
+# Activates the optional `getrandom` dep with its `wasm_js` feature.
+# `.cargo/wasm.toml` supplies `--cfg getrandom_backend="wasm_js"` when a wasm
+# build selects it explicitly with `cargo --config`. getrandom 0.3 also requires
+# the matching `wasm_js` feature; without this binding `rand` on wasm fails to
+# compile (cfg set, feature missing).
+getrandom_wasm = ["dep:getrandom"]

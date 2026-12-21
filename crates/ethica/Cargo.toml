@@ -1,0 +1,17 @@
+[package]
+name = "ethica"
+description = "Aristotle's divisions as types across the Nicomachean Ethics, Politics, Rhetoric, and Topics, plus typed Bekker loci"
+version = "0.1.0"
+edition = "2024"
+authors = ["Will <will@lupum.io>"]
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/LupumLabs/wolfgang"
+readme = "README.md"
+keywords = ["aristotle", "philosophy", "ethics", "politics", "no-std"]
+categories = ["no-std::no-alloc", "data-structures"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
+[dependencies]

@@ -1,0 +1,35 @@
+[package]
+name = "ethos-cli"
+version = "0.1.0"
+edition.workspace = true
+authors.workspace = true
+repository.workspace = true
+license = "AGPL-3.0-only"
+publish = false
+description = "Command-line entrypoint wiring the ethos domain to the μηχανή adapter."
+
+[dependencies]
+ethica = { workspace = true }
+ethos = { workspace = true }
+ethos-infer = { workspace = true }
+# The provider stamps each Πρᾶξις via a Χρονιστής it builds from a ΠηγήΧρόνου;
+# minerva's TickCounter is the available TimeSource impl. Same time crate the
+# domain and adapter already use; default-features = false to stay lean.
+minerva = { workspace = true }
+# `endorse`/`retract` record μαρτυρίαι/ἀναιρέσεις into a pinax Archive (over the
+# provider's clock), then fold κυρία; the same natural dependency the domain itself draws on.
+plethos = { workspace = true }
+# RFC 8410 PKCS#8 is the host key-file envelope; CSPRNG access stays out of the
+# no_std domain crate.
+ed25519 = { workspace = true, features = ["alloc", "pkcs8", "zeroize"] }
+getrandom = { workspace = true }
+zeroize = { workspace = true, features = ["alloc"] }
+
+[dev-dependencies]
+# `tests/ethica_bekker.rs` checks `ethica`'s Bekker parser round-trip and overlap properties.
+proptest = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+# `std` exposes `custom_flags` but not the platform's `O_NOFOLLOW` constant.
+libc = { workspace = true }
+rustix = { workspace = true, features = ["process"] }

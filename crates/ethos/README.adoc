@@ -1,0 +1,87 @@
+= ἦθος (ethos)
+:toc: macro
+
+A computational rendering of Aristotle's _Nicomachean Ethics_ in Rust: the
+doctrine of the mean, deliberation (`βουλευτικόν`), habituation, corrective
+advice (`σωφρονιστής`), friendship (`φιλία`), and civic enactment (`ἐκκλησία`,
+`νομοθεσία`) as a type system, with the boundary of practical wisdom
+(`φρόνησις`) made explicit.
+
+This crate is the *domain*: it is `no_std + alloc`, deterministic, and free of
+any modeling machinery. It defines the ports (`Βουλευτικόν`, `Ἑκτικόν`) and the
+types they speak in (`Περί`, `Πρᾶξις`, `Γνώμη`, `ἨθικὸνΦάσμα`,
+`ἨθικὸνΦάντασμα`), keeps the internal disposition (`Ἕξις`) unreadable behind
+capability walls, and judges solely over cryptographically sealed deeds
+(`Πεπραγμένον`). Anything that needs a tensor framework to make contextual
+judgements lives behind those ports in `ethos-infer` and `ethos-train`, so the
+published contract stays `no_std` and the modeling technique can evolve without
+touching the domain.
+
+The public surface names Aristotelian concepts in Ancient Greek; purely
+computational mechanics are named in English.
+
+toc::[]
+
+== Integration with `ethica`
+
+`ethos` depends one-way on link:../ethica/README.md[`ethica`] (`MIT OR
+Apache-2.0`, `#![no_std]`, no `alloc`, zero dependencies):
+
+* Bidirectional bridges connect `ethos`'s `Ἕλξις`, `Τριάς`, and `ἨθικὸνΦάσμα`
+  to `ethica`'s EN II.7 `ΔΙΑΓΡΑΦΗ` catalogue and `Διάθεσις` division, with
+  fallible reverse conversions for the four `ethica` states outside `ethos`'s
+  29-state catalogue and a conformance test verifying exact agreement with
+  `ΠΑΝΤΑ_ΤΑ_ΦΑΣΜΑΤΑ` across names, order, `κατάστασις`, and `μᾶλλον_ἐναντία`.
+* Passage locators in the virtue catalogue bridge cleanly into typed
+  `ethica::Locus` values.
+* None of `ethos`'s Lean span-recorded domain source files are modified by the
+  bridge.
+
+== Formal Verification & Citations
+
+* *Source-linked Lean 4 proofs* (link:../../proofs/README.adoc[proofs/README.adoc]):
+  pinned Charon/Aeneas extraction and Lean 4 theorem guards cover the Count,
+  Correction, Stock, DelayedEvidence, Attribution, Certificate, and Readings
+  lanes, alongside witness-block division proofs in
+  `proofs/Ethos/Verification/Divisions.lean` checked against `ethica`'s public
+  API by `crates/ethos-cli/tests/ethica_lean.rs`.
+* *Primary-text citation checks*: `python3 -I -B proofs/citations.py` checks
+  normalized Greek quotations against cached primary texts in `docs/citations/`
+  and checks locator existence separately, permitting explicitly tracked
+  unchecked entries (`--report` prints live counts by work, kind, and status).
+
+== Design
+
+* link:../../README.adoc[README.adoc]: repository overview, workspace map, and
+  CLI tour.
+* link:../../docs/architecture.adoc[docs/architecture.adoc]: workspace shape,
+  ports and adapters, carriers, and judgement folds.
+* link:../../docs/aristotle-fidelity.adoc[docs/aristotle-fidelity.adoc]:
+  term-by-term mapping to the text, with documented adaptations.
+* link:../../owner-comments.adoc[owner-comments.adoc]: standing design rulings.
+* link:../../todos.adoc[todos.adoc]: slice-by-slice changelog and roadmap.
+
+== Building & Exploring
+
+Workspace commands require the sibling `../minerva` and `../plethos` checkouts
+pinned in the root `Cargo.toml`.
+
+[source,sh]
+----
+# Default std build and workspace tests
+cargo test -p ethos
+
+# Published no_std contract verified against wasm32
+cargo --config .cargo/wasm.toml build -p ethos --no-default-features --target wasm32-unknown-unknown
+
+# Interactive CLI demos (inspection, action, correction, friendship)
+cargo run -p ethos-cli -- inspect --divisions --books
+cargo run -p ethos-cli -- act Δικαιοσύνη Ἀνδρεία Σωφροσύνη
+cargo run -p ethos-cli -- correct
+cargo run -p ethos-cli -- friendship
+----
+
+== Licence & Commercial Licensing
+
+AGPL-3.0-only. See link:../../LICENSE[LICENSE]. Commercial dual-licensing is
+available; contact `licensing@lupum.io`.

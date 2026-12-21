@@ -1,0 +1,1185 @@
+= ethica
+:toc: macro
+
+Aristotle's _divisions_ (διαιρέσεις) as Rust types. Each division is a closed,
+cited classification: a genus divided into species by differentiae, with the
+species listed in the text's order beside the differentiae that define each.
+The crate checks by machine that every division is exhaustive and exclusive.
+
+`ethica` is `#![no_std]` without `alloc`, has no dependencies, forbids unsafe
+code, and builds for `wasm32-unknown-unknown`. Its public surface is Ancient
+Greek, as in `ethos` (with English and transliterated `#[doc(alias)]` entries
+for `docs.rs` search). For a concise crates.io quick-start summary, see
+link:README.md[README.md].
+
+toc::[]
+
+== At a glance (`0.1.0`)
+
+* *228 divisions* (*614 species*) across *26 thematic modules* (`Ἑνότης`),
+  *17 books*, and *175 chapters*, plus *3 plain `const` catalogues*
+  (`ΔΙΑΓΡΑΦΗ` for II.7, `ΚατηγορίαςΓένος` for Top. I.9, `ἸδίουΔιορισμός` for
+  Top. V.5).
+* *Complete chapter coverage* of all ten books of the _Nicomachean Ethics_
+  (116/116 chapters) and six complete books of the _Topics_ (Books I, III, IV,
+  V, VII, and VIII), plus _Politics_ III.7 and _Rhetoric_ I.3.
+* *Typed `const`-parsed Bekker locators* (`Locus`, `Bekker`, `BekkerRange`) in
+  both Greek and Latin styles, differential-tested against
+  `proofs/citations.py`.
+* *Formal Lean 4 witnesses*: `crates/ethos-cli/tests/ethica_lean.rs` checks
+  delimited witness blocks derived from `ethica`'s public API byte-for-byte
+  against `proofs/Ethos/Verification/Divisions.lean`, and Lean 4 verifies the
+  theorems over those blocks (see link:../../proofs/README.adoc[proofs/README.adoc]
+  for witness scope and exclusions).
+* *SemVer readiness*: extensible catalogue and error enums (`Ἑνότης`, `Work`,
+  `ParseError`, `ΔιαιρέσεωςΛάθος`, `ἘλέγχουΛάθος`, `ΚατηγορουμένουΛάθος`) are
+  `#[non_exhaustive]` while every closed Aristotelian `Διαίρεσις` enum remains
+  exhaustive.
+
+[cols="3,2,2,2",options="header"]
+|===
+| Treatise / Book | Chapters | Divisions | Species
+
+| _Nicomachean Ethics_ I-X
+| 116 / 116
+| 141 + `ΔΙΑΓΡΑΦΗ`
+| 376
+
+| _Topics_ Book I (Top. I.1-18)
+| 18 / 18
+| 21 + `ΚατηγορίαςΓένος`
+| 56
+
+| _Topics_ Book III (Top. III.1-6)
+| 6 / 6
+| 9
+| 21
+
+| _Topics_ Book IV (Top. IV.1-6)
+| 6 / 6
+| 15
+| 40
+
+| _Topics_ Book V (Top. V.1-9)
+| 9 / 9
+| 17 + `ἸδίουΔιορισμός`
+| 45
+
+| _Topics_ Book VII (Top. VII.1-5)
+| 5 / 5
+| 8
+| 19
+
+| _Topics_ Book VIII (Top. VIII.1-14)
+| 14 / 14
+| 16
+| 54
+
+| _Politics_ III.7 & _Rhetoric_ I.3
+| 2
+| 1 (+ shared `Πολιτεία`)
+| 3 (+ 6)
+|===
+
+== Quick start
+
+[source,rust]
+----
+use ethica::{
+    Locus, Style, Work, ΔΙΑΙΡΕΣΕΙΣ, Διαίρεσις, Πολιτεία, ΣύμπτωσιςΔιαιρέσεως,
+    εὑρίσκειν_διαίρεσιν, ἐλέγχειν, ἐλέγχειν_πάσας,
+};
+
+assert_eq!(ἐλέγχειν_πάσας(), Ok(()));
+assert_eq!(ἐλέγχειν::<Πολιτεία>(), Ok(()));
+assert_eq!(ΔΙΑΙΡΕΣΕΙΣ.len(), 228);
+
+const GREEK: &str = "Πολ. Γ.7 1279a22-b10";
+const POL_III_7: Locus = match Locus::parse(GREEK, Style::Greek) {
+    Ok(l) => l,
+    Err(_) => panic!("invalid locus"),
+};
+assert_eq!(POL_III_7.work(), Work::Pol);
+
+let entry = εὑρίσκειν_διαίρεσιν("Πολιτεία").expect("present");
+assert_eq!(entry.σύμπτωσις(POL_III_7), ΣύμπτωσιςΔιαιρέσεως::Συμπίπτει);
+----
+
+Run the bundled standalone tour from an unpacked `ethica` crate (or with
+`-p ethica` inside the workspace):
+
+[source,sh]
+----
+cargo run --example tour
+----
+
+== What it is
+
+The primitive is the trait `Διαίρεσις`: a species type, a differentiae type,
+the two lists `ΕΙΔΗ` and `ΔΙΑΦΟΡΑΙ` (position _i_ of one answers position _i_
+of the other), and the two maps between a species and its differentiae.
+`ἐλέγχειν` checks the laws and reports the first violation as a typed
+`ΔιαιρέσεωςΛάθος`: the lists have equal length, nothing is listed twice, and at
+each position the species and the differentiae yield one another. Together these
+make the two lists a bijection. `ἐλέγχειν` does not show that the lists hold
+every value of their Rust types; per-type tests do. In each, an exhaustive
+`match` gives every value a position below a stated count, checked when the
+tests compile, and the test requires the list to hold exactly that many values,
+each at its position. A new variant therefore does not compile until it has a
+position; a new position raises the count, and the test then fails until the
+list holds the variant. Only a variant given another value's position escapes.
+
+The finite domains are tested exhaustively, alongside external public-API
+integration tests in `tests/public_api.rs`; there are no dev-dependencies.
+
+== Dependency direction
+
+`ethos` (AGPL-3.0-only) may depend on `ethica`; `ethica` never depends on
+`ethos`, or on any other crate. The arrow runs one way so that the divisions
+stay usable under a permissive licence, independent of the ethical model built
+on them.
+
+== The divisions
+
+* *The predicables* (`Κατηγορούμενον`; Top. I.4, I.5, I.8): definition,
+  property, genus (the differentia ranked with it), accident. The first
+  differentia is whether the predicate converts with the subject; then, if it
+  converts, whether it signifies the essence, and if not, whether it is among
+  the things said in the definition. `κρίνειν` judges a predicate over cases
+  the caller supplies, measuring convertibility and taking the relation to the
+  definition as the caller's hypothesis. Its verdict holds only relative to
+  those cases (Top. I.5): one separating case refutes a proposed definition,
+  while agreement over the cases does not establish one.
+** *Establishing and refuting* (`Δεικτέον`, `Πρόβλημα`, `ὑπάρχει`; Top.
+   VII.5): `Κατηγορούμενον::δεικτέα` lists what establishing each kind
+   requires: that it belongs, for all four; besides, that it belongs as a
+   genus, for a genus, and that it belongs to the subject alone and
+   converts, for a property; for a definition, that what it states belongs,
+   that the genus it gives is a genus, that the account is proper, and that
+   it signifies the essence. The count is the crate's measure of what is
+   given in each: it reproduces the text's extremes (definition most,
+   accident fewest) and ties property with genus, which the text ranks apart
+   for a reason the crate does not model.
+   `ἐπιχειρεῖν_ἐκ` says when arguments against one kind serve against
+   another: against a definition from every kind, from the accident against
+   every kind, and otherwise not. `Πρόβλημα` admits a particular claim only
+   for the accident. `ὑπάρχει` judges over supplied cases whether the
+   predicate belongs to all or to some of the subject, and its evidence shows
+   the asymmetry: one case refutes a universal claim or establishes a
+   particular one, while establishing the universal or refuting the
+   particular reports the count of every subject case.
+* *Dialectical reasoning, uses, method, sameness, categories, propositions,
+  problems, theses, tools, homonymy, choiceworthiness topoi, definition topoi,
+  and dialectical exchange* (`διαλεκτική`; Top. I.1-3, I.6-7, I.9-18, III.1-6,
+  VII.1-5, VIII.1-14): fifty-three divisions plus the plain `const` catalogue
+  of the ten categories (`ΚατηγορίαςΓένος::ΠΑΝΤΑ`: `ΤίἘστι`, `Ποσόν`, `Ποιόν`,
+  `ΠρόςΤι`, `Ποῦ`, `Ποτέ`, `Κεῖσθαι`, `Ἔχειν`, `Ποιεῖν`, `Πάσχειν`, in Top. I.9
+  order, kept as a list with no invented differentiae), completing 18/18
+  chapters of _Topics_ Book I (together with `κατηγορούμενον`, Top. I.4-5, I.8),
+  6/6 chapters of _Topics_ Book III, 5/5 chapters of _Topics_ Book VII, and
+  14/14 chapters of _Topics_ Book VIII.
+  `ΣυλλογισμοῦΕἶδος` (`Ἀπόδειξις`, `Διαλεκτικός`, `ἘριστικὸςΣυλλογισμός`,
+  `ΦαινόμενοςἘριστικός`, `Παραλογισμός`, Top. I.1) over `ΣυλλογισμοῦἈρχή` marks
+  only `ΦαινόμενοςἘριστικός` as not a genuine syllogism (`!συλλογισμός_ἐστιν`)
+  and separates both eristic forms (`ἐριστικός`). `ΔιαλεκτικῆςΧρῆσις`
+  (`Γυμνασία`, `Ἐντεύξεις`, `ΚατὰΦιλοσοφίανἘπιστῆμαι`, Top. I.2) over
+  `ΧρήσεωςἜργον` places the path to the first principles of all methods
+  (`πρὸς_τὰς_ἀρχὰς_ὁδὸν_ἔχει`) under `ΚατὰΦιλοσοφίανἘπιστῆμαι` (an explicit
+  grouping of Top. I.2's examining-capacity remark immediately following the
+  philosophical-sciences use). `ΔυνάμεωςΤέλος` (`ἘκΠαντὸςΤρόπουΤυχεῖν`,
+  `ΤῶνἘνδεχομένωνΜηδὲνΠαραλείπειν`, Top. I.3) over `ΤελειώσεωςΜέτρον` marks
+  omitting none of the available means as sufficient for dialectical mastery
+  (`ἱκανὸν_τῆς_μεθόδου`), and `ΜεθόδουΤάξις` (`ΚαθόλουΜία`,
+  `ἸδίαΚαθἝκαστονΓένος`, Top. I.6) over `ΜεθόδουΕὖρος` prefers a proper method
+  per predicable genus (`ῥᾴων_ἡ_διέξοδος`). `ΤαὐτοῦΕἶδος` (`Ἀριθμῷ`, `Εἴδει`,
+  `Γένει`, Top. I.7) over `ΤαὐτότητοςΤρόπος` marks numerical sameness as most
+  agreed (`μάλιστα_ὁμολογουμένως`), and `ἈριθμῷΤαὐτοῦἈπόδοσις` (`ὈνόματιἪὍρῳ`,
+  `Ἰδίῳ`, `Συμβεβηκότι`, Top. I.7) over `ἈποδόσεωςΤάξις` carries strict primacy
+  ranking `κυριώτερον`. `ΚατηγορίαςΣημασία` (`ΤίἘστιΣημαίνει`,
+  `ἙτέρανΚατηγορίανΣημαίνει`, Top. I.9) over `ΚατηγορήσεωςΣχέσις` marks
+  self-or-genus predication as signifying what a thing is
+  (`σημαίνει_τί_ἐστιν`). `ΜὴΔιαλεκτικὸνΘετέον` (`ΤὸΜηδενὶΔοκοῦν`,
+  `ΤὸΠᾶσιΦανερόν`, Top. I.10) over `ἈπορρίψεωςΑἰτία` separates propositions
+  nobody would grant from puzzles lacking aporia (`οὐκ_ἔχει_ἀπορίαν`), and
+  `ΔιαλεκτικῆςΠροτάσεωςΕἶδος` (`ἜνδοξοςΜὴΠαράδοξος`, `ΤοῖςἘνδόξοιςὍμοια`,
+  `ἘναντίαΚατἈντίφασιν`, `ΚατὰΤέχναςΔόξαι`, Top. I.10) over `ΠροτάσεωςΠηγή`
+  enumerates the four sources of dialectical propositions. `ΠροβλήματοςΣκοπός`
+  (`ΠρὸςΑἵρεσινΚαὶΦυγήν`, `ΠρὸςἈλήθειανΚαὶΓνῶσιν`, `ΣυνεργὸνΠρὸςἝτερον`, Top.
+  I.11) over `ΠροβλήματοςΧρεία` separates ends sought in themselves
+  (`αὐτὸ_καθ_αὑτό`) from instrumental problems, and `ΘέσεωςΕἶδος`
+  (`ΠαράδοξοςΓνωρίμου`, `ΛόγονἜχουσαἘναντίονΔόξαις`, Top. I.11) over
+  `ΘέσεωςΒάσις` records that every thesis is a problem (`πρόβλημά_ἐστιν`).
+  `ΔιαλεκτικοῦΛόγουΕἶδος` (`Ἐπαγωγή`, `Συλλογισμός`, Top. I.12) over
+  `ἘφόδουΤρόπος` contrasts induction (`πιθανώτερον_καὶ_σαφέστερον`) against
+  syllogism (`βιαστικώτερον`). `ΔιαλεκτικῆςὌργανον` (`ΠροτάσειςΛαβεῖν`,
+  `ΠοσαχῶςΔιελεῖν`, `ΔιαφορὰςΕὑρεῖν`, `ΤοῦὉμοίουΣκέψις`, Top. I.13, I.18) over
+  `ὈργάνουἜργον` records the four dialectical tools (`πρότασιν_παρέχει`).
+  `ΠροτάσεωςΜέρος` (`Ἠθικαί`, `Φυσικαί`, `Λογικαί`, Top. I.14) uses Aristotle's
+  own inductive paradigm examples (`ΠροτάσεωςΠαράδειγμα`) rather than invented
+  definitions, and `ΠραγματείαςΤρόπος` (`ΚατἈλήθειαν`, `ΠρὸςΔόξαν`, Top. I.14)
+  over `ΠραγματείαςΣκοπός` separates philosophical truth-seeking
+  (`κατ_ἀλήθειαν`) from dialectical opinion. `ὈνόματοςΚοινωνία` (`Συνώνυμον`,
+  `Ὁμώνυμον`, Top. I.15) over `ΚατὰΤὸὌνομαΛόγος` (`τὸν_αὐτὸν_λόγον_λείπει`,
+  three-valued `πᾶν_συμβλητόν`), `ἘναντίουΔιαφωνία` (`ΤῷὈνόματι`,
+  `ΤῷΕἴδειΜόνον`, Top. I.15) over `ΔιαφωνίαςΤρόπος` (`διαφωνεῖ_τοῖς_ὀνόμασιν`,
+  `πολλαχῶς_δηλοῖ`), and `ὙπὸΤαὐτὸὌνομαΓένη` (`ἝτεραΜὴὙπἌλληλα`, `ὙπἌλληλα`,
+  Top. I.15) over `ΓενῶνΤάξις` (`ἀναγκαίως_ἕτερος_λόγος`) formalize Aristotle's
+  tests for homonymy. `ΔιαφορᾶςΘεωρία` (`ἘνΑὐτοῖςΤοῖςΓένεσιν`,
+  `ἘξἌλλουΜὴΠολὺΔιεστῶτος`, Top. I.16) over `ΓενῶνἈπόστασις` and
+  `ὉμοιότητοςΣκέψις` (`ἘνἙτέροιςΓένεσιν`, `ἘνΤῷΑὐτῷΓένει`, Top. I.17) over
+  `ὉμοιότητοςΤρόπος` (analogy across different genera vs common attributes
+  within the same genus) capture Aristotle's methods of difference and
+  likeness. From _Topics_ Book III, `ἘπιστήμηςΑἱρετόν` (Top. III.1) separates
+  unqualifiedly better from better-for-someone by science, `ἈγαθοῦΑἰτία` (Top.
+  III.1) marks per-se causes as both more choiceworthy for goods and more
+  avoidable for evils, `ἙπομένουΣκέψις` (Top. III.2) distinguishes prior vs
+  posterior consequences (`ὡς_ἐπὶ_τὸ_πολὺ_βέλτιον`), `ΠεριουσίαΚαὶἈναγκαῖον`
+  (Top. III.2) separates superfluity/living well (`βέλτιον`) from necessities
+  (leaving choiceworthiness context-dependent as in the text), `ΑἱρετοῦΠηγή`
+  (Top. III.3) contrasts intrinsic choiceworthiness (`αἱρετώτερον`) against
+  reputation via Aristotle's unobserved-action test, `ΑἱρετοῦΔεῖξις` (Top.
+  III.4) adapts comparative topoi to unqualified choiceworthiness by dropping
+  the relative excess, `ΤοῦΜᾶλλονΚριτήριον` (Top. III.5) pairs addition and
+  subtraction tests for degree, `ἘπὶΜέρουςΣύγκρισις` (Top. III.6) records the
+  asymmetric three-valued `ἀνασκευάζειν`/`κατασκευάζειν` force of more,
+  similar, and less on particular problems, and `ἘπὶΜέρουςΘέσις` (Top. III.6)
+  enumerates the four levels of particular-thesis determination with exact
+  refutation counts (`τρόποι_ἀναιρέσεως` = 1, 2, 3, 4). From _Topics_ Book VII, `ΜεγίστουΣυνέπεια` (Top. VII.1) captures
+  Aristotle's refutation of Xenocrates (numerical unity yields identity,
+  otherwise containment), `ΤαὐτοῦΔιαφωνία` (Top. VII.1) classifies taxonomic
+  divergence across category, genus, and differentiae, `ΠρὸςΤαὐτὸνΤόπος`
+  (Top. VII.2) separates destructive sameness topoi (`χρήσιμος_πρὸς_ὅρον`) from
+  constructive ones, `ἘναντίουὍρουΣύνθεσις` (Top. VII.3) enumerates the three
+  admissible genus/differentia combinations for contrary definitions while
+  `ἐκ_σχέσεων` rejects the impossible `(false, false)` pair, `ὍρουΣύγκρισις`
+  (Top. VII.3) marks only two-to-two comparison as useful for establishing a
+  definition (`χρήσιμος_πρὸς_κατασκευήν`), `ΠροχείρουΤόπουΕἶδος` (Top. VII.4)
+  contrasts the most opportune and most common definition topoi,
+  `ΣυμβεβηκότοςΠρόβλημα` (Top. VII.5, over `Ποσόν`) flips refutation vs
+  establishment ease between universal and particular accidents, and
+  `ἈνασκευῆςΤρόποι` (Top. VII.5) links `Κατηγορούμενον` via
+  `ἐκ_κατηγορουμένου` to two-way vs one-way refutation. From _Topics_ Book VIII, `ΠαρὰΤὰςἈναγκαίαςΠρότασις` (Top. VIII.1)
+  classifies the four non-necessary premise roles (`ἀγῶνος_χάριν` for
+  concealing the conclusion), `ΣυλλογισμοῦἈγωγή` (Top. VIII.2) separates direct
+  reasoning from reductio ad impossibile (`πρὸς_ἄλλον_χρηστέον`),
+  `ΔυσεπιχειρήτουΑἰτία` (Top. VIII.3) enumerates the five causes of
+  hard-to-argue problems, `ΔιαλεγομένουἜργον` (Top. VIII.4) separates
+  questioner and answerer tasks, `ΣυνόδουΣκοπός` (Top. VIII.5) distinguishes
+  teaching/learning, contest (`ἀγωνιστικός`), and testing/inquiry,
+  `ΘέσεωςΔόξα` (Top. VIII.5) pairs reputable/disreputable/neutral standing with
+  its exact conclusion involution (`συμπεράσματος_δόξα`), `ἈποκρίσεωςΚανών`
+  (Top. VIII.6) maps the six cases of `ἘρωτωμένουΚρίσις` (keeping the fourth
+  branch explicitly scoped to `λίαν ἄδοξον`) to the six answerer rules in
+  textual order, `ἈσαφοῦςἈπάντησις` (Top. VIII.7) divides responses to unclear,
+  ambiguous, and simple questions (`δοτέον_ἢ_ἀρνητέον_ἁπλῶς`), and
+  `ΣυλλογιστικῆςΠροτάσεωςΤάξις` (Top. VIII.8) separates necessary premises from
+  those taken for the sake of another premise (`ΠρὸςἙτέρανΠρότασιν`),
+  `ἈδόξουὙποθέσεωςΕἶδος` (Top. VIII.9) distinguishes the two modes of
+  disreputable hypotheses (absurd consequences vs base character),
+  `ἘνστάσεωςΕἶδος` (Top. VIII.10) classifies the four objections (`λύσις_ἐστίν`
+  uniquely for the first, `χειρίστη` uniquely for the time-delay fourth),
+  `ΛόγουΕἶδος` (Top. VIII.11) defines philosopheme, epicheirema, sophism, and
+  aporema (`διαλεκτικός`, `ἀντιφάσεως`), `ΨευδοῦςΛόγουΤρόπος` (Top. VIII.12)
+  divides the four senses of false argument (`συμπεραίνεται`, three-valued
+  `ἐνδέχεται_ἀληθὲς_συμπέρασμα`), `ΤὸἘνἈρχῇΑἰτεῖσθαι` (Top. VIII.13)
+  enumerates the five modes of begging the question (`φανερώτατον`),
+  `ΑἰτήσεωςἉμάρτημα` (Top. VIII.13) contrasts begging the question against
+  begging contraries by error site, and `ΔιαλεκτικῆςἜργον` (Top. VIII.14)
+  divides the dialectician's two skills (`Προτείνεσθαι`, `Ἐνίστασθαι`) by
+  making many one versus making one many.
+* *Genus* (`γένος`; Top. IV.1-6): fifteen divisions completing 6/6 chapters of
+  _Topics_ Book IV. `ΓένουςΠρὸςΕἶδοςΕὖρος` (Top. IV.1) requires the genus to be
+  wider than the species (`ἐγχωρεῖ_γένος`), and `ΤοῦΓένουςΜετέχον` (Top. IV.1)
+  distinguishes first-division species (partaking of the genus alone) from
+  lower species and individuals (`μετέχει_εἴδους`). `ΔύοΓενῶνΣχέσις` (Top.
+  IV.2) tracks containment (`περιέχει_θάτερον`) and common-genus admissibility
+  (`ἐνδέχεται_κοινὰ_γένη`) for two genera of one species,
+  `ΓένουςΚατασκευῆςὍρος` (Top. IV.2) marks when a higher genus suffices
+  (`ἀπόχρη_ἐπάνω_γένος`), and `ΓένουςΚαὶΔιαφορᾶςΔιαμάρτημα` (Top. IV.2)
+  enumerates all six misplacements of genus, species, and differentia over
+  structured `ΔιαφοραὶΔιαμαρτήματος` (`θιγγάνον_διαφορᾶς`).
+  `ΓένουςΛέξεωςΤρόπος` (Top. IV.3) excludes metaphorical predication
+  (`ἐγχωρεῖ_γένος`), `ἈνὰΜέσονΤρόπος` (Top. IV.3) distinguishes intermediates
+  by negation vs as subject, and `ἘναντίουΚατασκευῆςΤρόπος` (Top. IV.3)
+  captures the three contrary-based ways of establishing a genus
+  (`ἔχει_ἐναντίον_τὸ_γένος`). `ΣτερήσεωςΠρὸςΓένοςΤόπος` (Top. IV.4) separates
+  refutation-only vs constructive privation topoi (`χρήσιμος_πρὸς_κατασκευήν`),
+  and `ΠρόςΤιἘνυπάρξεωςΤρόπος` (Top. IV.4) classifies the three inherence
+  modalities of relatives with `ἐκ_τρόπου` rejecting `(true, false)`.
+  `ἝξεωςΚαὶἘνεργείαςΣύγχυσις` (Top. IV.5) records state/activity confusion,
+  and `ΠρὸςΔύναμινΑἱρετόν` (Top. IV.5) restricts capacity-as-genus to things
+  choiceworthy for another (`αἱρετόν`, `ἐγχωρεῖ_γένος_δύναμιν`).
+  `ΠρὸςὙποκείμενονΛέξις` (Top. IV.6) separates in-subject from said-of-subject
+  predication (`ἐγχωρεῖ_γένος`), `ἘκΤοῦΜᾶλλονΓένουςΣκέψις` (Top. IV.6) marks
+  only mutual comparison as constructive (`χρήσιμος_πρὸς_κατασκευήν`), and
+  `ΓένουςΚαὶΔιαφορᾶςΣτοιχεῖον` (Top. IV.6) lists the three criteria separating
+  genus from differentia.
+* *Property* (`ἴδιον`; Top. V.1-9): seventeen divisions plus the plain `const`
+  catalogue of the ten property qualifications (`ἸδίουΔιορισμός::ΠΑΝΤΕΣ`, Top.
+  V.5, kept as a list with no invented differentiae), completing 9/9 chapters of
+  _Topics_ Book V. `ἸδίουΕἶδος` (Top. V.1) divides per-se, relative, permanent,
+  and temporary properties (`μάλιστα_λογικόν` excluding only `Ποτέ`), and
+  `ΠρὸςἝτερονἸδίουΠρόβλημα` (Top. V.1) counts 2 vs 4 dialectical problems for
+  relative properties (`πλῆθος_προβλημάτων`). `ΜὴΔιὰΓνωριμωτέρωνΤρόπος` and
+  `ΠλεονάκιςΕἰπεῖνΤρόπος` (Top. V.2) classify obscurity and repetition defects,
+  while `ΠρὸςΑὑτὸἸδίουΧρῆσις` and `ΑἰσθητοῦἸδίουΚρίσις` (Top. V.3) cover
+  self-use/posteriority and perceptible properties (`καλῶς_κεῖται`).
+  `ἸδίουΠρὸςὙποκείμενονΤάξις` and `ἸδίουΧρονικὴΤάξις` (Top. V.4) enforce
+  subject-vs-attribute direction (`ἐγχωρεῖ_ἴδιον`) and permanent temporal
+  coincidence (`ἐγχωρεῖ_ἀεὶ_ἴδιον`). `ὉμοιομεροῦςἸδίουΣχέσις` (Top. V.5)
+  requires homoeomerous properties to hold of both whole and part
+  (`ἀληθεύεται_κατὰ_σύμπαντος`, `ἀληθεύεται_κατὰ_μέρους`, `ἐγχωρεῖ_ἴδιον`).
+  `ΦάσεωςΚαὶἈποφάσεωςΤόπος` (Top. V.6) marks only the second contradiction
+  topos as constructively valid (`χρήσιμος_πρὸς_κατασκευήν`, recording that the
+  third's constructive form is explicitly false). `ὉμοίωςΚαὶὩσαύτωςἜχοντα`
+  (Top. V.7) separates proportional pairs from one-to-many comparisons
+  (`χρήσιμος_πρὸς_κατασκευήν`), and `ΕἶναιΓίνεσθαιΦθείρεσθαι` (Top. V.7) pairs
+  being, becoming, and perishing transfer. `ἘκΤοῦΜᾶλλονἸδίουΤόπος` and
+  `ἘκΤῶνὉμοίωςὙπαρχόντωνΤόπος` (Top. V.8) enumerate the four more-and-less and
+  three similarly-belonging topoi, each marking only the
+  one-predicate-across-subjects case as non-constructive
+  (`χρήσιμος_πρὸς_κατασκευήν`), alongside `ὉμοίωςἘχόντωνΚαὶὙπαρχόντωνΔιαφορά`
+  (Top. V.8). `ΔυνάμειἸδίουΚρίσις` and `ὙπερβολῇἸδίουΚρίσις` (Top. V.9) test
+  potentiality toward being/non-being and superlative formulations
+  (`ἐγχωρεῖ_ἴδιον`).
+* *The constitutions* (`Πολιτεία`; VIII.10 1160a31-b22, Pol. III.7
+  1279a22-b10): who is sovereign (one, few, many) and for whose advantage
+  (common, own). `Ὀρθή::βελτίων` ranks kingship over aristocracy over
+  timocracy (VIII.10 1160a35-36); `Παρέκβασις::χείρων` ranks tyranny worse than
+  oligarchy worse than democracy (VIII.10 1160b8-20; Pol. IV.2 1289a38-b5).
+  There is no comparison across the two kinds and no `Ord`. The deviations
+  are wholly mistaken, so one oligarchy is not rightly called better than
+  another, only less bad (Pol. IV.2 1289b5-11); the crate applies this to
+  every pair of deviations. The tests find that each ranking is the reverse
+  of the other under the pairing of each correct form with its deviation; the
+  text states only the extreme case (VIII.10 1160b9). `Κύριοι` carries the
+  refinement of Pol. III.8: wealth, not number, separates oligarchy from
+  democracy (Pol. III.8 1279b34-1280a3). Judged with `κρίνειν` over the four
+  sovereign bodies, "the few rule" is an accident of oligarchy defined by
+  wealth, and the many rich refute the definition by number.
+* *The kinds of rhetoric* (`ῬητορικῆςΕἶδος`; Rhet. I.3 1358a36-b29):
+  deliberative, forensic, epideictic, divided by the hearer (`Ἀκροατής`): a
+  spectator, or a judge of future or of past things. Each kind has its time
+  (`χρόνος`) and its end (`τέλος`), one to one.
+* *The table of virtues and vices* (`διαγραφή`; II.7 1107a28-1108b10, II.8
+  1108b11-1109a19, IV.1-8, V.5 1133b32-1134a12): `Διάθεσις` (`Μέσον`,
+  `Ὑπερβολή`, `Ἔλλειψις`) implements `Διαίρεσις` over `ΔιαφοραὶΔιαθέσεως`
+  (`Μεσότης` or `Κακία(Ἄκρον)`), checked by `ἐλέγχειν`. The table itself
+  (`ΔΙΑΓΡΑΦΗ`) is a `const` list of eleven rows in II.7 order: the ten triads
+  of character virtue (`ΤριαδικὴΣειρά`), each carrying its `Ὀνομασία` per
+  position and its more-opposed extreme (`μᾶλλον_ἐναντία: Option<Ἄκρον>`),
+  followed by justice as a dyad (`ΔυάδοςΣειρά`, `ΔυάδοςΘέσις::Μέσου` and
+  `ΤῶνἌκρων`). Unnamed states carry `Ὀνομασία::Ἀνώνυμος` with no invented
+  names: the unnamed small-honour mean (`ΠερὶΜικρὰνΤιμήν`, II.7 1107b29-30,
+  IV.4 1125b21-22) and courage's unnamed excess of fearlessness
+  (`ἨθικὴἝξις::ἈφοβίαςὙπερβολή`, II.7 1107b1). Coined or provisional names
+  (II.7 1107b7-8, 1108a5-9, 1108a16-20) are distinguished as
+  `Ὀνομασία::Ὀνοματοποιηθεῖσα`, and model-supplied abstract nouns absent from
+  the NE (`Ἀρέσκεια`, `Δυσκολία`, where II.7 1108a28-30 and IV.6 1127a7-10
+  name only the persons) carry `Ὀνομασία::ΤοῦΠαραδείγματος` (kept in `ὄνομα()`
+  for compatibility with `ethos`'s sealed labels, returning `None` from
+  `ἀριστοτελικὸν_ὄνομα()`). Passions (`αἰδώς`, `νέμεσις`, II.7 1108a30-b6)
+  are excluded as non-virtues (II.7 1108a31-32).
+* *Voluntariness, deliberation, actions vs states, and harms* (`ἑκούσιον`; III.1
+  1109b30-1111b3, III.2 1111b4-1112a17, III.5 1114b30-1115a3, V.8
+  1135a15-1136a9, VII.7 1150b19-21, VII.8 1151a6-10): three divisions. `ἙκουσίουΕἶδος` implements `Διαίρεσις` over `ΔιαφοραὶἙκουσίου`
+  into five kinds in III.1's exposition order: involuntary by force (`Βίαιον`,
+  external origin, III.1 1110a1-3), mixed (`Μικτόν`, voluntary at the time of
+  action yet involuntary in the abstract, III.1 1110a4-19, 1110b4-5),
+  involuntary through ignorance (`ΔιἌγνοιαν`, with pain and regret, III.1
+  1110b18-22), non-voluntary (`ΟὐχἙκούσιον`, through ignorance of particulars
+  without regret, III.1 1110b22-24), and unqualified voluntary (`Ἑκούσιον`,
+  III.1 1111a22-24). Ignorance here is ignorance of particulars (`τὰ καθʼ
+  ἕκαστα`), not universal ignorance or acting in ignorance through
+  intoxication or anger (III.1 1110b24-33). `Προβούλευσις`
+  (`Προβεβουλευμένον`, `Ἀπροβούλευτον`, III.2 1112a15, V.8 1135b10-11)
+  separates prior deliberation from sudden acts, and `Βλάβη` implements
+  `Διαίρεσις` over `ΔιαφοραὶΒλάβης` for V.8's three kinds of harm in four
+  cases: misfortune (`Ἀτύχημα`), mistake (`Ἁμάρτημα`), voluntary unjust act
+  without choice (`Ἀδίκημα`), and unjust act from choice (`ἘκΠροαιρέσεως`).
+  `Βλάβη::ἐξ_ἑκουσίου` requires voluntariness at the time of action (ruling
+  out forced knowing acts such as the grabbed-hand counterexample of V.8
+  1135a26-28) and an independent premise of abiding by choice (preserving the
+  weak-akratic counterexample of VII.7 1150b19-21 and VII.8 1151a6-10).
+  `ΠρᾶξιςΚαὶἝξις` (`Πράξεις`, `Ἕξεις`, in III.5 1114b30-1115a3 order)
+  implements `Διαίρεσις` over `ΚυριότητοςὍρος` (`ἈπἈρχῆςΜέχριΤέλους`,
+  `ΤῆςἈρχῆςΜόνον`), marking both as voluntary (`ἑκούσιον`) and in our control
+  at the beginning (`κύριοι_τῆς_ἀρχῆς`), while restricting control from start
+  to finish (`κύριοι_ἀπ_ἀρχῆς_μέχρι_τέλους`) and knowledge of particulars
+  (`καθ_ἕκαστα_γνώριμον`) to actions.
+* *Friendship vs justice in the polis, friendship species, conditions, likeness,
+  activity vs state, fondness vs friendship, secondary friendships, equality,
+  loving vs being loved, communities, kinship, utility exchanges, unequal
+  distribution, repayment, obligations, dissolution, self-relation, goodwill,
+  concord, benefactors, self-love, the blessed person's need for friends, number
+  of friends, fortune, and living together* (`φιλία`; VIII.1 1155a22-28, VIII.2
+  1155b17-1156a5, VIII.3 1156a6-b32, VIII.4 1157a16-b5, VIII.5 1157b5-32, VIII.6
+  1158a18-22, VIII.7 1158b29-33, VIII.8 1159a15-35, VIII.9 1160a8-30, VIII.12
+  1161b11-1162a33, VIII.13 1162b21-34, VIII.14 1163b1-18, IX.1 1164a33-b21,
+  IX.2 1164b30-1165a4, IX.3 1165a35-b36, IX.4 1166a10-b29, IX.5 1166b30-1167a21,
+  IX.6 1167a22-b16, IX.7 1167b17-1168a27, IX.8 1168b14-1169b1, IX.9
+  1169b22-1170b19, IX.10 1170b20-1171a20, IX.11 1171a21-b28, IX.12 1172a8-14):
+  twenty-nine divisions. `ΦιλίαςΕἶδος` (`Τελεία`, `ΔιἩδονήν`,
+  `ΔιὰΤὸΧρήσιμον`)
+  implements `Διαίρεσις` over `Φιλητόν` (`Ἀγαθόν`, `Ἡδύ`, `Χρήσιμον`, in
+  VIII.2 1155b18-19 order; VIII.3 treats them in reverse order). `Φιλητόν::ὡς_τέλος`
+  marks good and pleasure as ends and utility as an instrument (VIII.2
+  1155b19-21); `Τελεία` alone is per se (`καθ_αὑτό`), enduring (`μόνιμος`),
+  and necessarily includes all three lovables (`ὑπάρχει_φιλητόν`, VIII.3
+  1156a16-21, 1156b7-19). `ΣχέσιςΦιλίας` (`Φίλησις`, `Εὔνοια`,
+  `ΕὔνοιαΛανθάνουσα`, `Φιλία`) implements `Διαίρεσις` over `ΔιαφοραὶΣχέσεως`
+  in VIII.2 1155b27-1156a5 order (where `Φίλησις` covers affection without
+  goodwill for the other's sake, both toward inanimate things, VIII.2
+  1155b27-31, and self-interestedly toward persons, IX.5 1167a15-18),
+  requiring goodwill for the other's sake, reciprocity, and mutual
+  recognition (`μὴ_λανθάνουσα`). `ΧρησίμουΦιλία` (`Ἀγοραία`, `Ἐλευθεριωτέρα`,
+  `Ἠθική`), ordered by the three-way subdivision of VIII.13 1162b25-32,
+  implements `Διαίρεσις` over `ΔιαφοραὶΧρησίμου` (`ἘπὶῬητοῖς { εἰς_χρόνον }`
+  vs `ΟὐκἘπὶῬητοῖς`), linking all three to `ΦιλίαςΕἶδος::ΔιὰΤὸΧρήσιμον` and
+  marking `Ἐλευθεριωτέρα` as the legal utility form carrying friendly
+  deferral (`ἔχει_ἀναβολήν`). `ὉμογνωμοσύνηςΕἶδος` (`Ὁμοδοξία`,
+  `Ὁμογνωμοσύνη`, `Ὁμόνοια`, `Στάσις`) implements `Διαίρεσις` over
+  `ΔιαφοραὶὉμογνωμοσύνης` (`ΟὐΠρακτική` vs `ΠερὶΠρακτά(ΠρακτικὴΣχέσις)`),
+  keeping practical agreement in the same bearer without shared choice and
+  execution (`Ὁμογνωμοσύνη`) distinct from political concord (`Ὁμόνοια`,
+  `πολιτικὴ_φιλία` and `κοινὴ_προαίρεσις_καὶ_πρᾶξις`), alongside theoretical
+  shared belief and faction. `ΦιλαύτουΕἶδος` (`Ὀνειδιζόμενον`, `Σπουδαῖον`)
+  implements `Διαίρεσις` over `ΔιαφοραὶΦιλαύτου` (`ΠλεῖονΤῶνΠεριμαχήτων`,
+  allotting oneself the greater share of contested goods as best rather than
+  merely desiring them, vs `ΠλεῖονΤοῦΚαλοῦ`, allotting oneself the greater
+  share of the noble), linking Book IX.8 directly to Book I.13's `ΨυχῆςΜόριον`
+  via `χαρίζεται_μορίῳ` (`Ὀρεκτικόν` vs `ΛόγονἜχον`, excluding `Φυτικόν`), with
+  `ὀνειδίζεται`, `ἐπαινετόν`, and `ὠφελεῖ_καὶ_τοὺς_ἄλλους`. `ΦιλίαςΔιάψευσις`
+  (`ΑὐτοῦΔιάψευσις`, `ἈπάτηΔιὰΠροσποιήσεως`) implements `Διαίρεσις` over
+  `ΔιαψεύσεωςΑἰτία`, contrasting self-error (`ἑαυτὸν_αἰτιᾶται`) against
+  deception by pretence (`δίκαιον_ἐγκαλεῖν_τῷ_ἑτέρῳ`, IX.3 1165b4-12).
+  `ΦιλίαςΔιάλυσις` (`ἈπόλειψιςΧρησίμουἪἩδέος`, `ἈνίατοςΜοχθηρία`,
+  `ἘπανορθώσιμοςΜοχθηρία`, `ΜεγάληΔιάστασιςἈρετῆς`, in IX.3 1165b1-36 order)
+  implements `Διαίρεσις` over `ΦίλουΜεταβολή`, isolating curable badness as the
+  case requiring character aid rather than immediate dissolution
+  (`βοηθητέον_εἰς_τὸ_ἦθος`, `!εὔλογος_εὐθὺς_διάλυσις`) and using honest
+  three-valued `ἀπονεμητέον_διὰ_προγενομένην_φιλίαν` (`Some(true)` for virtue
+  divergence, `None` otherwise because incurability alone does not establish
+  the excessive-wickedness exception) (IX.3 1165b35-36).
+  `ΕὐνοίαςΤάξις` (`Εὔνοια`, `Φίλησις`, `Φιλία`) implements `Διαίρεσις` over
+  `ΕὐνοίαςΔιαφορά`, separating goodwill that does not require familiarity
+  (`!δεῖται_συνηθείας`, `ἐκ_προσπαίου_γίνεται`, `πρὸς_ἀγνῶτας`, `ἀρχὴ_φιλίας`)
+  from fondness and friendship that require familiarity (`δεῖται_συνηθείας`),
+  with honest three-valued
+  `ἔχει_διάτασιν_καὶ_ὄρεξιν` (`Some(false)` for goodwill, `Some(true)` for
+  fondness, `None` for friendship) (IX.5 1166b30-1167a21). `ἸσότητοςΤάξις`
+  (`Δίκαιον`, `Φιλία`) implements `Διαίρεσις` over `ἸσότητοςΜέτρον`
+  (`ΚατἈξίαν`, `ΚατὰΠοσόν`), recording the exact reversal between primary and
+  secondary equality (`πρώτως`, `δευτέρως`) in justice versus friendship
+  (VIII.7 1158b29-33). `ΦιλήσεωςΜέρος` (`ΤὸΦιλεῖν`, `ΤὸΦιλεῖσθαι`) implements
+  `Διαίρεσις` over `ΦιλήσεωςΤρόπος` (`ΠοιήσειἜοικεν`, `ΤῷΠάσχεινἜοικεν`),
+  contrasting active loving (`ἐν_τούτῳ_μᾶλλον_ἡ_φιλία`, `φίλων_ἀρετή`,
+  `ποιήσει_ἔοικεν`) against passive being loved (`ἐγγὺς_τοῦ_τιμᾶσθαι`, VIII.8
+  1159a15-35, IX.7 1168a19-20). `ΚοινωνίαςΕἶδος` (`ΔιὰΣυμφέρονΚατὰΜέρη`,
+  `ΔιἩδονήν`, `Πολιτική`, in VIII.9 1160a14-29 order) implements `Διαίρεσις`
+  over `ΚοινωνίαςΣκοπός` (`Μερικός(ΜερικῆςΚοινωνίαςΤέλος)`,
+  `ΕἰςἍπανταΤὸνΒίον`), placing both partial-advantage and pleasure communities
+  under the political community (`ὑπὸ_τὴν_πολιτικήν`) while reserving whole-life
+  scope (`εἰς_ἅπαντα_τὸν_βίον`) for `Πολιτική`. `ΕὐεργεσίαςΜέρος` (`Εὐεργέτης`,
+  `Εὐεργετηθείς`) implements `Διαίρεσις` over `ΕὐεργεσίαςΣχέσις` (`ΕὖΠοιήσας`,
+  `ΕὖΠαθών`), recording why benefactors love more (`μᾶλλον_φιλεῖ`,
+  `καλὸν_τὸ_κατὰ_τὴν_πρᾶξιν`, `μένει_τὸ_ἔργον`, `ἐργῶδες`, IX.7
+  1167b17-1168a27). `ἘνΚοινωνίᾳΦιλία` (`Συγγενική`, `Ἑταιρική`, `ΚαθὉμολογίαν`,
+  in VIII.12 1161b11-18 order) implements `Διαίρεσις` over `ΦιλίαςΔεσμός`,
+  separating kinship (`ἠρτημένη_ἐκ_τῆς_πατρικῆς`) and comrade friendship from
+  compact-like civic/voyage/guest friendships (`καθ_ὁμολογίαν_φαίνεται`).
+  `ΣυγγενείαςΣχέσις` (`ΓονεῖςΠρὸςΤέκνα`, `ΤέκναΠρὸςΓονεῖς`, `Ἀδελφοί`,
+  `ΛοιποὶΣυγγενεῖς`, in VIII.12 1161b18-1162a3 order) implements `Διαίρεσις`
+  over `ΣυγγενείαςΑἰτία`, recording immediate parental love of newborn offspring
+  (`εὐθὺς_τὰ_γενόμενα_τέκνα_στέργει`), filial regard toward a superior good
+  (`ὡς_πρὸς_ἀγαθὸν_καὶ_ὑπερέχον`), sibling likeness to comrades
+  (`τῇ_ἑταιρικῇ_ὁμοιοῦται`), and remote kin measured from the common founder
+  (`ἐκ_τοῦ_ἀρχηγοῦ_μετρεῖται`). `ἈμοιβῆςΜέτρον` (`ΚατὰΤὴνΠροαίρεσιν`,
+  `ΚατὰΤὴνὨφέλειαν`) implements `Διαίρεσις` over `ἈδιομολογήτουΔόσις` for
+  unstipulated services, contrasting complaint-free character return
+  (`ἀνέγκλητος`, `κατὰ_τὴν_προαίρεσιν`) against return on a conditional gift
+  where, absent agreement, the recipient sets pre-receipt value
+  (`τάττει_ὁ_προέχων_μὴ_συμφωνούντων`, `τιμητέον_πρὶν_ἔχειν`, IX.1
+  1164a33-b21). `ὈφειλήματοςΚρίσις` (`ἈποδοτέονΤὸὈφείλημα`,
+  `ΠρὸςΤὸΚαλὸνἪἈναγκαῖον`) implements `Διαίρεσις` over `ΔόσεωςΣτάθμησις`,
+  recording the general rule to repay debts first (`ὡς_ἐπὶ_τὸ_πολύ`) unless a
+  gift outweighs it in fineness or necessity
+  (`ἀποκλιτέον_πρὸς_τὸ_καλὸν_ἢ_ἀναγκαῖον`, IX.2 1164b30-1165a4). `ΦίλωνΠλῆθος`
+  (`ΠρὸςΧρῆσιν`, `ΠρὸςἩδονήν`, `Σπουδαῖοι`, `Πολιτικῶς`, in IX.10
+  1170b23-1171a20 order) implements `Διαίρεσις` over `ΠλήθουςΜέτρον`,
+  distinguishing burdensome reciprocation in utility
+  (`ἀνθυπηρετεῖν_πολλοῖς_ἐπίπονον`), few sufficing as seasoning in pleasure
+  (`ὡς_ἥδυσμα_ἀρκοῦσιν_ὀλίγοι`), living-together bounds for virtuous friends
+  (`εἰς_τὸ_συζῆν_ὁρίζεται`), and civic friendship open to many
+  (`πολιτικῶς_πρὸς_πολλούς`). `ΦίλωνΧρεία` (`ἘνἈτυχίαις`, `ἘνΕὐτυχίαις`, in
+  IX.11 1171a22-27 order) implements `Διαίρεσις` over `ΤύχηςΚατάστασις`,
+  recording `ἀναγκαιότερον`, `κάλλιον`, pleasant presence in both
+  (`παρουσία_ἡδεῖα`), eager invitation in good fortune (`προθύμως_καλεῖν`), and
+  uninvited eager arrival in misfortune (`ἄκλητον_καὶ_προθύμως_ἰέναι`).
+  `ΠρὸςΕὐτυχίανΠαρουσία` (`Συνεργῶν`, `ΠρὸςΕὐπάθειαν`) implements `Διαίρεσις`
+  over `ΕἰςΕὐτυχίανΣκοπός`, contrasting eager cooperation (`προθύμως_ἰτέον`)
+  against slowness to receive benefit (`σχολαίως_ἰτέον`, IX.11 1171b22-25).
+  `ἈνίσουΦιλίαςΜέρος` (`Ὑπερέχων`, `Ἐνδεής`, in VIII.14 1163b1-5 order)
+  implements `Διαίρεσις` over `ἈνίσουΝομή` (`ΤιμῆςΠλέον`, `ΚέρδουςΠλέον`),
+  pairing the superior with the greater share of honour (`τιμῆς_πλέον_νέμεται`)
+  and the needy party with the greater share of gain (`κέρδους_πλέον_νέμεται`)
+  and the duty to render honour in return according to capacity
+  (`τιμὴν_ἀνταποδοτέον`, VIII.14 1163b1-18). `ΣυζώντωνΦιλία` (`ΤῶνΦαύλων`,
+  `ΤῶνἘπιεικῶν`, in IX.12 1172a8-14 order) implements `Διαίρεσις` over
+  `ΣυζώντωνΠοιότης` (`Φαῦλοι`, `Ἐπιεικεῖς`), contrasting wicked friendship of
+  the base (`μοχθηρά`) against decent friendship (`ἐπιεικής`) in which friends
+  grow better by acting and correcting one another
+  (`βελτίους_γίνονται_διορθοῦντες_ἀλλήλους`). `ΠρὸςἙαυτὸνΔιάθεσις` (`Ἐπιεικής`,
+  `Φαῦλος`, in IX.4 1166a10-b26 order) implements `Διαίρεσις` over
+  `ΠρὸςἙαυτὸνΣχέσις`, separating the decent person's inner concord
+  (`ὁμογνωμονεῖ_ἑαυτῷ`, `συνδιάγειν_ἑαυτῷ_βούλεται`,
+  `συναλγεῖ_καὶ_συνήδεται_ἑαυτῷ`, `ἀμεταμέλητος`, `φιλικῶς_πρὸς_ἑαυτόν`) from
+  the base person's inner faction. `ΜακαρίουΦίλωνΧρεία` (`Χρήσιμοι`,
+  `ΔιὰΤὸἩδύ`, `Σπουδαῖοι`, in IX.9 1169b23-1170a4 order) implements `Διαίρεσις`
+  over `ΕὐδαίμονοςΔέησις`, mapping each to `ΦιλίαςΕἶδος` (`εἶδος_φιλίας`),
+  recording three-valued `δεῖται_ὁ_μακάριος` (`Some(false)` for useful, `None`
+  for pleasant given the chapter's qualification, `Some(true)` for virtuous), and
+  marking contemplation of fine kindred deeds
+  (`πράξεις_ἐπιεικεῖς_καὶ_οἰκείας_θεωρεῖ`). `ΤοῦΣυζῆνΤρόπος` (`Ἄνθρωποι`,
+  `Βοσκήματα`, in IX.9 1170b11-14 order) implements `Διαίρεσις` over
+  `ΤοῦΣυζῆνΚοινωνία`, contrasting sharing speeches and thought
+  (`κοινωνεῖ_λόγων_καὶ_διανοίας`) against grazing in the same place
+  (`ἐν_τῷ_αὐτῷ_νέμεται`). `ΠόλεωςΔεσμός` (`Φιλία`, `Δικαιοσύνη`, in VIII.1
+  1155a22-28 order) implements `Διαίρεσις` over `ΠολιτικὴΧρεία`, ranking
+  friendship above justice in lawmakers' care
+  (`μᾶλλον_σπουδάζουσιν_οἱ_νομοθέται`) and recording VIII.1's asymmetry
+  (`παρούσης_οὐδὲν_δεῖ_τῆς_ἑτέρας` vs `παρούσης_προσδεῖται_τῆς_ἑτέρας`).
+  `ΦιλίαςΛέξις` (`ΠρώτωςΚαὶΚυρίως`, `ΚαθὉμοιότητα`, in VIII.4 1157a16-b5 order)
+  implements `Διαίρεσις` over `ΦιλίαςΑἰτία`, separating primary, slander-proof
+  friendship (`ἁπλῶς_φίλοι`, `ἀδιάβλητος`) from incidental likeness friendships
+  open to base people (`καὶ_φαύλους_ἐνδέχεται`). `ΦιλίαςἘνέργεια` (`Συζῶντες`,
+  `ΚεχωρισμένοιἪΚαθεύδοντες`, in VIII.5 1157b5-13 order) implements
+  `Διαίρεσις` over `ΦιλίαςΤρόπος`, recording that separation by place dissolves
+  activity (`διαλύει_τὴν_ἐνέργειαν`) rather than friendship itself
+  (`!διαλύει_τὴν_φιλίαν_ἁπλῶς`). `ΦίλησιςΚαὶΦιλία` (`Φίλησις`, `Φιλία`, in
+  VIII.5 1157b28-32 order) implements `Διαίρεσις` over `ΦιλητικοῦΓένος`,
+  linking fondness and friendship to Book II.5's `ΨυχῆςΓινόμενον` (`Πάθος` vs
+  `Ἕξις`), with `μετὰ_προαιρέσεως` and `πρὸς_ἄψυχα_οὐχ_ἧττον`. `ἘλάττωνΦιλία`
+  (`ΔιὰΤὸἩδύ`, `ΔιὰΤὸΧρήσιμον`, in VIII.6 1158a18-22 order) implements
+  `Διαίρεσις` over `ἘλάττονοςἮθος`, linking to `ΦιλίαςΕἶδος` and ranking
+  reciprocal pleasure friendship closer to friendship and more liberal
+  (`μᾶλλον_ἔοικε_φιλίᾳ`, `μᾶλλον_ἐλευθέριον`) than commercial utility
+  (`ἀγοραίων`).
+* *Right reason standard, intellectual states, practical wisdom, good
+  deliberation, discerning faculties, cleverness, and natural vs proper virtue*
+  (`διάνοια`; VI.1 1138b18-34, VI.2 1139a3-17, VI.3-7 1139b14-1141b23, VI.8
+  1141b23-33, VI.9 1142a31-b33, VI.10-11 1143a6-35, VI.12
+  1144a1-b1, VI.13 1144b1-1145a2): eight divisions. `ΔιανοητικὴἝξις`
+  (`Τέχνη`, `Ἐπιστήμη`, `Φρόνησις`,
+  `Σοφία`, `Νοῦς`, in VI.3 1139b16-17 order) implements `Διαίρεσις` over
+  `ΔιαφοραὶΔιανοίας`, splitting the rational soul (`ΛόγονἜχονΜόριον`) into
+  `Ἐπιστημονικόν` (what cannot be otherwise: `Ἀποδεικτά`, `Ἀρχαί`,
+  `ἈρχαὶΚαὶἈποδεικτά`) and `Λογιστικόν` (what can be otherwise: `Ποίησις`,
+  `Πρᾶξις`). `Νοῦς` models VI.6's comprehension of undemonstrable first
+  principles of the demonstrable (not VI.11's practical comprehension of
+  ultimates), and `Σοφία` models unqualified wisdom (not VI.7's craft
+  excellence). `Σοφία` alone combines demonstration (`ἀποδεικτική`) and first
+  principles (`τῶν_ἀρχῶν`), and `ἀρετὴ_μορίου` identifies `Σοφία` and
+  `Φρόνησις` as the unique virtues of `Ἐπιστημονικόν` and `Λογιστικόν`
+  (VI.5 1140b24-28, VI.12 1144a1-3). `ΦρονήσεωςΕἶδος` (`ΠερὶΑὑτόν`,
+  `Οἰκονομία`, `Νομοθεσία`, `Βουλευτική`, `Δικαστική`, in VI.8 1141b29-33
+  order) implements `Διαίρεσις` over `ΦρονήσεωςΠεδίον`, keeping all five
+  the same state (`ἕξις() == ΔιανοητικὴἝξις::Φρόνησις`) while splitting
+  political wisdom (`περὶ_πόλιν`) into architectonic `Νομοθεσία` and
+  particular `Βουλευτική`/`Δικαστική`. `ΠρακτικὴΔύναμις` (`Φρόνησις`,
+  `Σύνεσις`, `Γνώμη`) implements `Διαίρεσις` over `ΠρακτικῆςἜργον`
+  (`Ἐπιτακτική` vs `ΚριτικὴΜόνον(ΚριτικῆςΠεδίον)`), contrasting imperative
+  practical wisdom against merely critical comprehension and judgement of the
+  equitable while all three concern ultimates (`τῶν_ἐσχάτων`).
+  `ΔοξαστικοῦΕἶδος` (`Δεινότης`, `Φρόνησις`, in VI.13 1144b14-15 order)
+  implements `Διαίρεσις` over `ΔοξαστικοῦὍρος`, contrasting cleverness (a
+  capacity that can exist without ethical virtue and becomes villainy toward a
+  bad mark) against practical wisdom (`ἕξις`, `!ἄνευ_ἀρετῆς_γίνεται`,
+  `διανοητικὴ_ἕξις() == Some(ΔιανοητικὴἝξις::Φρόνησις)`). `ἨθικῆςἈρετῆςΕἶδος`
+  (`Φυσική`, `Κυρία`, in VI.13 1144b15-16 order) implements `Διαίρεσις` over
+  `ἈρετῆςΚυριότης`, separating natural virtue (present in children and beasts,
+  separable across virtues) from proper virtue (`μετὰ_φρονήσεως`, inseparable
+  once `φρόνησις` is present), with `ἀνάλογον_δοξαστικῷ` recording VI.13's
+  exact proportion `Φυσική <-> Δεινότης`, `Κυρία <-> Φρόνησις`.
+  `ΕὐβουλίαςΔιάκρισις` (`Ἐπιστήμη`, `Εὐστοχία`, `Δόξα`, `Εὐβουλία`, in VI.9
+  1142a34-b16 examination order) implements `Διαίρεσις` over `ΖητήσεωςΤρόπος`, isolating
+  good deliberation as deliberative inquiry (`ζητεῖ_καὶ_λογίζεται`) with
+  three-valued `ἄνευ_λόγου_καὶ_ταχύ` and `ἤδη_φάσις`. `ΕὐβουλίαςΕἶδος`
+  (`Ἁπλῶς`, `Τίς`) implements `Διαίρεσις` over `ΕὐβουλίαςΤέλος`, distinguishing
+  unqualified good deliberation toward the unqualified end from deliberation
+  toward a particular end (VI.9 1142b28-33). `ΠερὶΜέσουΛόγος` (`ἈληθὴςΟὐΣαφής`,
+  `Διωρισμένος`) implements `Διαίρεσις` over `ΣαφηνείαςὍρος`, marking both
+  accounts as true (`ἀληθής`) while separating the merely true statement about
+  the mean from a clear, determined account of right reason and its standard
+  (`σαφὴς_καὶ_διωρισμένος`, `ὁρίζει_τὸν_ὀρθὸν_λόγον`, VI.1 1138b18-34).
+* *General vs particular justice, transactions, reciprocity, political vs
+  household-likeness justice, and suffering or doing injustice*
+  (`δικαιοσύνη`; V.1 1129a31-1130a13, V.2 1130a14-1131a9, V.3 1131a10-b24, V.4
+  1131b25-1132b20, V.5 1132b21-1133a25, V.6 1134a24-b18, V.9 1136a10-1137a30,
+  V.11 1138a28-b5): nine divisions.
+  `ΔικαιοσύνηςΤάξις` (`Ὅλη`, `ΚατὰΜέρος`, in V.1-2 order) implements `Διαίρεσις`
+  over `ΔικαίουΜέτρον` (`Νόμιμον`, `Ἴσον`), with both relational (`πρὸς_ἕτερον`)
+  while separating complete virtue toward another (`ὅλη_ἀρετή`) from particular
+  justice (`μέρος_τῆς_ὅλης`, whose contrary acts from gain/pleonexia,
+  `κατὰ_πλεονεξίαν_τὸ_ἐναντίον`). `ΔικαιοσύνηςΕἶδος` (`Διανεμητικόν`,
+  `Διορθωτικόν`) implements `Διαίρεσις` over `ΠεδίονΔικαίου` (`Διανομαί`,
+  `Συναλλάγματα`), pairing distributive justice with geometric proportion
+  (`Ἀναλογία::Γεωμετρική`) and worth (`κατ_ἀξίαν() == true`) and corrective
+  justice with arithmetic proportion (`Ἀναλογία::Ἀριθμητική`) treating persons
+  as equal (`κατ_ἀξίαν() == false`). `Συνάλλαγμα` (`Ἑκούσιον`, `Λαθραῖον`,
+  `Βίαιον`) implements `Διαίρεσις` over `ΔιαφοραὶΣυναλλάγματος` in V.2
+  1131a1-9 order. `ΚοινωνίαςΔίκαιον` (`Πολιτικόν`, `Δεσποτικόν`, `Πατρικόν`,
+  `Οἰκονομικόν`, in V.6 1134a24-b18 order) implements `Διαίρεσις` over
+  `ΚοινωνίαςΤύπος` (`ἘλεύθεροιΚαὶἼσοι` vs `ΚαθὉμοιότητα(ΟἰκίαςΣχέσις)`),
+  contrasting unqualified political justice (`ἁπλῶς_πολιτικόν`) against the
+  three household-likeness forms (`καθ_ὁμοιότητα`), marking master/parent
+  relations as part-of-self (`ὡς_μέρος_αὑτοῦ`, for property and unseparated
+  children), and giving the strict partial order `μᾶλλον_δίκαιον`
+  (`Πολιτικόν > Οἰκονομικόν > Δεσποτικόν, Πατρικόν`, leaving master vs father
+  incomparable). `ἈντιπεπονθότοςΕἶδος` (`Ἁπλῶς`, `ΚατἈναλογίαν`, in V.5
+  1132b21-1133a12 exposition order) implements `Διαίρεσις` over
+  `ἈντιπεπονθότοςΜέτρον` (`ΚατἸσότητα`, `ΚατὰΔιάμετρονΣύζευξις`), contrasting
+  simple equality reciprocity (`κατ_ἰσότητα`) against proportional reciprocity by
+  diagonal conjunction holding exchange communities together
+  (`συνέχει_ἀλλακτικὰς_κοινωνίας`, `κατὰ_διάμετρον_σύζευξιν`). `ἈδίκουΠάθος`
+  (`ἌδικαΠάσχειν`, `Ἀδικεῖσθαι`) implements `Διαίρεσις` over `ΠάθουςὍρος`,
+  separating merely suffering unjust things (`ἐνδέχεται_ἑκόντα`) from suffering
+  injustice (`ἀπαιτεῖ_ἀδικοῦντα`, `ἀπαιτεῖ_παρὰ_βούλησιν`, V.9 1136a23-b14).
+  `ΔιανομῆςΜέρος` (`Διανέμων`, `Λαμβάνων`) implements `Διαίρεσις` over
+  `ΔιανομῆςἈρχή` for knowing voluntary unjust distributions, pinning the origin
+  of action (`ἐν_τούτῳ_ἡ_ἀρχή`) and always committing injustice (`ἀεὶ_ἀδικεῖ`)
+  on the distributor rather than the recipient (V.9 1136b15-29).
+  `ΔικαίουΔεκτικόν` (`ἌνευὙπερβολῆς`, `ἈνιάτωςΚακοί`, `ΜέχριΤοῦ`, in V.9
+  1137a26-30 order) implements `Διαίρεσις` over `ΠρὸςἉπλῶςἈγαθὰΣχέσις`,
+  isolating beings for whom unqualified goods admit excess and deficiency as
+  the unique human sphere of justice (`ἐν_τούτοις_τὰ_δίκαια`,
+  `ἔχει_ὑπερβολὴν_καὶ_ἔλλειψιν`) while marking the incurably bad as harmed by
+  every share (`οὐδὲν_μόριον_ὠφέλιμον`). `ἈδικεῖσθαιΚαὶἈδικεῖν`
+  (`ΤὸἈδικεῖσθαι`, `ΤὸἈδικεῖν`, in V.11 1138a28-30 order) implements
+  `Διαίρεσις` over `ΠρὸςΜέσονΣχέσις` (`ἜλαττονΤοῦΜέσου`, `ΠλέονΤοῦΜέσου`),
+  marking both as bad (`φαῦλον`), separating doing injustice with vice and
+  blame (`μετὰ_κακίας_καὶ_ψεκτόν`) from suffering injustice without vice or
+  injustice (`ἄνευ_κακίας_καὶ_ἀδικίας`), and ranking doing injustice as worse
+  per se (`καθ_αὑτὸ_χεῖρον`, V.11 1138a28-b5). `γεωμετρικῶς_ἀνάλογον` checks V.3's four-term geometric
+  proportion overflow-free in `u128`, and `ἀριθμητικὴ_ἐπανίσωσις` computes
+  V.4's exact integer arithmetic bisection.
+* *Household analogies of constitutions* (`οἰκία`; VIII.7 1158b11-14, VIII.10
+  1160b22-1161a9, VIII.11 1161a10-b8): `ΟἰκιακὴΦιλία` (`ΠατρὸςΠρὸςΥἱεῖς`,
+  `ἈνδρὸςΚαὶΓυναικός`, `Ἀδελφῶν`) implements `Διαίρεσις` over `Ὀρθή`
+  (`Βασιλεία`, `Ἀριστοκρατία`, `Τιμοκρατία`), with `ἰσότης` separating
+  friendships in superiority (`ΦιλίαςἸσότης::ΚαθὙπεροχήν`) from sibling
+  equality (`ΦιλίαςἸσότης::ΚατἸσότητα`). `ΟἰκιακὸνὉμοίωμα` lists all nine
+  household likenesses in VIII.10 order (one per right constitution, two per
+  deviation), mapping each to its `Πολιτεία` (`πολιτεία`), marking
+  `ΔεσπότουΠρὸςΔούλους` as the sole tyrannical household form Aristotle calls
+  right in the household (`ὀρθὴ_ἐν_οἰκίᾳ`, VIII.10 1160b30-32, while VIII.11
+  1161b5-6 denies friendship with a slave qua slave), and mapping the three
+  right household associations via `οἰκιακὴ_φιλία`.
+* *Self-control, acrasia, aporiai, endurance, knowledge in acrasia, acratic vs
+  wicked, habituated vs natural acrasia, and the Book VII treatise on pleasure
+  and pain*
+  (`ἐγκράτεια`; VII.1 1145a15-27, VII.2 1145b21-1146a9, VII.3 1146b31-1147a24,
+  VII.4 1147b20-1148b14, VII.5 1148b15-1149a20, VII.6 1149a24-b30, VII.7
+  1150a9-b28, VII.8 1150b29-1151a28, VII.9 1151b23-1152a6, VII.10 1152a15-33,
+  VII.11 1152b8-12, VII.12 1152b26-1153a15, VII.13 1153b1-25, VII.14
+  1154b15-31):
+  twenty divisions.
+  `ΦευκτὸνἬθους` (`Κακία`, `Ἀκρασία`, `Θηριότης`) implements `Διαίρεσις` over
+  `ΑἱρετὸνἬθους` (`Ἀρετή`, `Ἐγκράτεια`, `ἩρωικὴΚαὶΘεία`) with `ἀνθρώπινον`
+  separating the human pairs from heroic virtue and brutishness (VII.1
+  1145a15-27). `ἘγκρατείαςἝξις` (`Ἐγκρατής`, `Σώφρων`, `Ἀκρατής`,
+  `Ἀκόλαστος`, in VII.9 1151b34-1152a6 order) implements `Διαίρεσις` over
+  `ΔιαφοραὶἘγκρατείας` (whether the
+  principle is preserved, whether bad appetites are present, and whether the
+  agent abides by reason; omitting VII.9 1151b23-32's rare deficiency of
+  pleasure), with `ἀρχὴ_σῴζεται`, `ἔχει_φαύλας_ἐπιθυμίας`,
+  `κατὰ_λόγον_πράττει`, and `κατὰ_προαίρεσιν_πράττει`. `ΚαρτερίαςἝξις`
+  (`Ἀκρατής`, `Ἐγκρατής`, `Μαλακός`, `Καρτερικός`, in VII.7 1150a13-15 order)
+  implements `Διαίρεσις` over `ΔιαφοραὶΚαρτερίας` (`ΠάθοςΚαρτερίας` x
+  `κρατεῖ`) with `ἐναντίον` as a fixed-point-free involution. `ἈκρασίαςΕἶδος`
+  (`Προπέτεια`, `Ἀσθένεια`, in VII.7 1150b19 order) implements `Διαίρεσις`
+  over `Προβούλευσις` (`Ἀπροβούλευτον` vs `Προβεβουλευμένον`), with
+  `βέλτιον` ranking impetuosity over weakness (VII.8 1151a1-5). `ἈκρασίαςΛέξις`
+  (`Ἁπλῶς`, `ΚατὰΠρόσθεσιν`) implements `Διαίρεσις` over `ἈκρασίαςΠεδίον`
+  (`ἈναγκαῖαΣωματικά`, `ΟὐκἈναγκαῖαἪΘυμός`), separating unqualified acrasia in
+  the sphere of temperance (`ἁπλῶς_ἀκρασία`, `περὶ_ταὐτὰ_τῇ_σωφροσύνῃ`,
+  `ψέγεται_ὡς_κακία_τις`) from qualified acrasia by likeness over victory,
+  honour, wealth, or anger (`καθ_ὁμοιότητα`, VII.4 1147b20-1148b14).
+  `ἩδέοςΓένος` (`ΚαλὰΚαὶΣπουδαῖα`, `Ἐναντία`, `Μεταξύ`, in VII.4 1148a22-26
+  order) implements `Διαίρεσις` over `ἩδέοςΦύσις`, with `τῷ_γένει_καλόν` and
+  three-valued `οὐ_τῷ_ἐπιθυμεῖν_ψέγεται -> Option<bool>` (`Some(true)` for
+  the noble and intermediate classes where blame attaches to manner or excess
+  rather than mere desire, `None` for the contrary class left unanalyzed in
+  that passage). `ΦυσικὸνἩδύ` (`ΦύσειἉπλῶς`, `ΦύσειΚατὰΓένη`, `ΔιὰΠηρώσεις`,
+  `ΔιἜθη`, `ΔιὰΜοχθηρὰςΦύσεις`, in VII.5 1148b15-18 order) implements
+  `Διαίρεσις` over `ἩδέοςΑἰτία` (`Φύσει(ΦυσικοῦΕὖρος)` vs
+  `ΟὐΦύσει(ΜὴΦύσειΑἰτία)`), with `φύσει` and `φύσει_ἁπλῶς`. `ἈκρασίαςΤάξις`
+  (`Ἀνθρωπίνη`, `Θηριώδης`, `Νοσηματώδης`, in VII.5 1149a16-18 / VII.6
+  1149b26-29 order) implements `Διαίρεσις` over `ΤάξεωςΠηγή`
+  (`ἈνθρωπίνηἈκολασία`, `Θηριότης`, `ΝόσοςΠήρωσιςἪἜθος`), isolating human
+  acrasia (`ἁπλῶς_ἀκρασία`) from brutish and morbid states (`κατὰ_πρόσθεσιν`,
+  `ἔξω_ὅρων_κακίας`). `ΘυμοῦΚαὶἘπιθυμίαςἈκρασία` (`Θυμοῦ`, `Ἐπιθυμίας`)
+  implements `Διαίρεσις` over `ΠρὸςΛόγονὉρμή`, contrasting anger's hasty
+  mishearing of reason (`ἀκολουθεῖ_λόγῳ_πως`) against plotting bodily appetite
+  (`ἐπίβουλος`, `αἰσχίων`, VII.6 1149a24-b26). `ἘπιστήμηςΤρόπος`
+  (`ἜχωνΟὐΘεωρῶν`, `ἜχωνΚαὶΘεωρῶν`, `ἜχωνΠωςΚαὶΜὴἜχων`, in VII.3
+  1146b31-1147a24 order) implements `Διαίρεσις` over `ἘπιστήμηςΧρῆσις`,
+  separating active contemplation (`χρῆται_καὶ_θεωρεῖ`,
+  `δεινὸν_παρὰ_ταύτην_πράττειν`) from having-without-using and the passion-bound
+  having-and-not-having mode (`ὡς_οἱ_ἐν_τοῖς_πάθεσιν`). `ΠερὶἩδονῆςἜνστασις`
+  (`ΟὐδεμίαἈγαθόν`, `ἜνιαιΜὲνΑἱΔὲΠολλαὶΦαῦλαι`, `ΟὐΤἄριστονΚἂνΠᾶσαιἈγαθόν`,
+  in VII.11 1152b8-12 order) implements `Διαίρεσις` over `ἩδονῆςἈγαθότης`,
+  recording the three anti-hedonist objections with three-valued
+  `ἀρνεῖται_τὸ_ἄριστον_εἶναι`: `Some(true)` on the first and third, and `None`
+  on the second, which does not exclude a pleasure being the best (VII.13
+  1153b7-14). `ἈκρασίαςἈπορία` (`ΣωκράτουςΛόγος`, `ἨρεμαίαΔόξα`,
+  `ἈντιτείνουσαΦρόνησις`, in VII.2 1145b21-1146a9 order) implements `Διαίρεσις`
+  over `ἈντιτείνουσαὙπόληψις`, contrasting Socrates's denial of acrasia
+  (`ἀναιρεῖ_ἀκρασίαν`), weak opinion's pardon against strong desires
+  (`ποιεῖ_συγγνωστόν`), and
+  opposing practical wisdom's absurdity (`ἅμα_φρόνιμος_καὶ_ἀκρατής`).
+  `ἈκρατὴςΚαὶΠονηρός` (`Ἀκρατής`, `Πονηρός`, in VII.10 1152a15-24 order)
+  implements `Διαίρεσις` over `ΠρὸςΝόμουςΣχέσις`, capturing Aristotle's city
+  analogy (`σπουδαίους_νόμους_ἔχει`, `χρῆται_τοῖς_νόμοις`), decent choice
+  (`προαίρεσις_ἐπιεικής`), and half-wickedness (`ἡμιπόνηρος`). `ἈκρασίαςΠηγή`
+  (`ΔιἘθισμοῦ`, `Φυσική`, in VII.10 1152a29 order) implements `Διαίρεσις` over
+  `ἈκρασίαςἈρχή`, ranking habituated acrasia strictly more curable and easier
+  to alter than natural acrasia (`εὐιατοτέρα`, `ῥᾷον_μετακινῆσαι`, VII.10
+  1152a27-33). `ΦαύληΔοκοῦσαἩδονή` (`ΑἱρετὴΤῷδε`, `ΠοτὲΑἱρετή`,
+  `ΦαινομένηΜόνον`, in VII.12 1152b28-33 order) implements `Διαίρεσις` over
+  `ΑἱρετοῦὍρος`, separating what is choiceworthy for a given subject
+  (`αἱρετὴ_τῷδε`), what is choiceworthy briefly, and painful remedial
+  appearances (`οὐδὲ_ἡδονὴ_ἀλλὰ_φαίνεται`) while none is unqualifiedly
+  choiceworthy (`!ἁπλῶς_αἱρετή`). `ἩδονῆςΚατάστασις` (`ἈναπληρουμένηςΦύσεως`,
+  `ΚαθεστηκυίαςΦύσεως`, in VII.12 1153a2-3 order) implements `Διαίρεσις` over
+  `ΦύσεωςΚατάστασις`, separating incidental restorative pleasure where subjects
+  even enjoy contraries (`κατὰ_συμβεβηκὸς_ἡδεῖα`, `καὶ_τοῖς_ἐναντίοις_χαίρει`)
+  from the settled, unneedy nature (`τῆς_φύσεως_οὐκ_ἐνδεοῦς`). `ΛύπηςΚακία`
+  (`ἉπλῶςΚακή`, `ΤῷΠῇἘμποδιστική`, in VII.13 1153b1-2 order) implements
+  `Διαίρεσις` over `ΛύπηςΤρόπος`, marking both forms of pain as bad and
+  avoidable (`κακὸν_καὶ_φευκτόν`) while separating unqualified badness from
+  impeding in some respect. `ΕὐδαιμονίαΚαὶΕὐτυχία` (`Εὐδαιμονία`, `Εὐτυχία`,
+  in VII.13 1153b16-25 order) implements `Διαίρεσις` over `ΠρὸςΤύχηνΤάξις`,
+  separating complete happiness (`τῶν_τελείων`) from good fortune that impedes
+  in excess (`ὑπερβάλλουσα_ἐμπόδιος`) and takes its standard from happiness
+  (`πρὸς_εὐδαιμονίαν_ὁ_ὅρος`). `ἩδονῆςΤρόπος` (`ΦύσειἩδεῖα`,
+  `ΚατὰΣυμβεβηκὸςἩδεῖα`, in VII.14 1154b15-20 order) implements `Διαίρεσις`
+  over `ΠρὸςΛύπηνΣχέσις`, contrasting natural painless pleasures
+  (`φύσει_καὶ_μὴ_κατὰ_συμβεβηκός`, three-valued `οὐκ_ἔχει_ὑπερβολήν`) against
+  incidental remedies (`ἰατρεύει`). `ἩδομένηΦύσις` (`ΜὴἉπλῆ`, `Ἁπλῆ`, in
+  VII.14 1154b20-26 order) implements `Διαίρεσις` over `ΦύσεωςΣύνθεσις`,
+  contrasting perishable composite nature needing change (`δεῖται_μεταβολῆς`)
+  against simple divine nature always enjoying one simple pleasure
+  (`ἀεὶ_τὸ_αὐτὸ_ἡδύ`, `μίαν_καὶ_ἁπλῆν_χαίρει_ἡδονήν`).
+* *Soul parts, virtue genera, ends, architectonic sciences, individual vs polis
+  good, listener of politics, known starting points, goods, happiness sources,
+  fortune, friends' fortunes for living vs dead, honour ranks, and lives*
+  (`ψυχή`; I.1 1094a3-16, I.2 1094b7-10, I.3 1095a2-11, I.4 1095a30-b4, I.5
+  1095b14-1096a10, I.6 1096b8-19, I.7 1097a25-b6, I.8 1098b12-16, I.9
+  1099b9-25, I.10 1100b22-1101a13, I.11 1101a22-b9, I.12 1101b10-1102a4, I.13
+  1102a27-1103a10, II.1 1103a14-18): fifteen divisions. `ΨυχῆςΜόριον` (`Φυτικόν`, `Ὀρεκτικόν`,
+  `ΛόγονἜχον`) implements `Διαίρεσις` over `ΛόγουΜέθεξις` (`Οὐδαμῶς`,
+  `Κατήκοον`, `Κυρίως`), with `ἄλογον`, `μετέχει_λόγου` (isolating `Ὀρεκτικόν`
+  as the boundary part that is both irrational and obedient to reason), and
+  `ἀρετῆς_γένος`. `ἈρετῆςΓένος` (`Διανοητική`, `Ἠθική`, in I.13/II.1 order)
+  implements `Διαίρεσις` over `ἈρετῆςΓένεσις` (`ἘκΔιδασκαλίας`, `ἘξἜθους`)
+  with `μόριον`. `ΤέλουςΕἶδος` (`ΔιἝτερονΜόνον`, `ΔιΑὑτὸΚαὶΔιἝτερον`,
+  `ἉπλῶςΤέλειον`) implements `Διαίρεσις` over `ΔιαφοραὶΤέλους` (making
+  neither-for-self-nor-for-other unrepresentable), with `καθ_αὑτὸ_αἱρετόν`,
+  `δι_ἄλλο_αἱρετόν`, `ἁπλῶς_τέλειον`, and strict total order `τελειότερον`.
+  `ἈγαθοῦΕἶδος` (`Ἐκτός`, `ΠερὶΨυχήν`, `ΠερὶΣῶμα`, in I.8 order) implements
+  `Διαίρεσις` over `ἈγαθοῦΧώρα` with `κυριώτατον`. `Βίος` (`Ἀπολαυστικός`,
+  `Πολιτικός`, `Θεωρητικός`) implements `Διαίρεσις` over `ΒίουΤέλος`
+  (`Ἡδονή`, `ΤιμὴἪἈρετή`, `Θεωρία`), excluding the forced money-maker's life
+  (I.5 1096a5-7). `ἈγαθοῦΤιμή` (`Ἐπαινετόν`, `Τίμιον`, `Δύναμις`, in I.12
+  1101b10-12 order) implements `Διαίρεσις` over `ΤιμῆςΛόγος`, separating things
+  praised by reference (`ἐπαινεῖται`), prized/blessed principles above praise
+  where happiness belongs (`μακαρίζεται`, `εὐδαιμονίας_τάξις`,
+  `κρεῖττον_ἐπαινετοῦ`), and mere capacities (`Δύναμις`). `ΕὐδαιμονίαςΠηγή`
+  (`ΜάθησιςΚαὶἌσκησις`, `ΘείαΜοῖρα`, `Τύχη`, in I.9 1099b9-11 order) implements
+  `Διαίρεσις` over `ΕὐδαιμονίαςΑἰτία`, with three-valued `εὔλογος_πηγή`
+  (`Some(true)` for learning and exercise, `None` for divine lot deferred to
+  another inquiry, `Some(false)` for chance), `πολύκοινον_δι_ἐπιμελείας`,
+  `ἄλλης_σκέψεως_οἰκειότερον`, and `λίαν_πλημμελές`. `ΤύχηςΣύμβαμα` (`Μικρά`,
+  `ΜεγάλαΕὐτυχήματα`, `ΜεγάλαἈτυχήματα`, in I.10 1100b22-30 order) implements
+  `Διαίρεσις` over `ΤύχηςΜέγεθος` (`Μικρά` vs
+  `ΜεγάλαΚαὶΠολλά(ΜεγάληςΤύχηςΦορά)`), recording `ποιεῖ_ῥοπὴν_τῆς_ζωῆς`,
+  `μακαριώτερον_ποιεῖ`, `θλίβει_καὶ_λυμαίνεται_τὸ_μακάριον`, and that no
+  stroke of fortune makes the blessed person wretched
+  (`!ποιεῖ_ἄθλιον_τὸν_μακάριον`, I.10 1100b33-35, 1101a6-8). `ΤέλουςΤρόπος`
+  (`Ἐνέργεια`, `ἜργονΠαρὰΤὴνΠρᾶξιν`) implements `Διαίρεσις` over
+  `ΠρὸςΠρᾶξινΣχέσις`, marking works beyond activities as naturally better than
+  the activities (`βέλτιον_τὸ_ἔργον_τῆς_ἐνεργείας`, I.1 1094a3-6).
+  `ἘπιστήμηςΤάξις` (`Ἀρχιτεκτονική`, `ὙπΑὐτήν`) implements `Διαίρεσις` over
+  `ΤάξεωςΣχέσις`, ranking architectonic ends strictly more choiceworthy
+  (`αἱρετώτερον_τὸ_τέλος`, I.1 1094a9-16). `ΓνωρίμουΕἶδος` (`ἩμῖνΓνώριμον`,
+  `ἉπλῶςΓνώριμον`) implements `Διαίρεσις` over `ΓνώσεωςΣχέσις`, marking what is
+  known to us as the starting point (`ἡμῖν_ἀρκτέον`, I.4 1095a30-b4).
+  `ἈγαθοῦΛέξις` (`ΚαθΑὑτά`, `ΔιὰΤαῦτα`) implements `Διαίρεσις` over
+  `ΔιώξεωςΤρόπος`, separating per-se goods pursued even alone
+  (`καὶ_μονούμενα_διώκεται`) from productive, preservative, or preventive goods
+  (`διὰ_τὰ_καθ_αὑτὰ_λέγεται`, I.6 1096b8-19). `ἈγαθοῦΕὖρος` (`ἙνὸςΜόνου`,
+  `ἜθνουςΚαὶΠόλεων`) implements `Διαίρεσις` over `ἈγαθοῦΚοινωνία`, marking
+  both as desirable (`ἀγαπητόν`) while ranking the good of nations and cities
+  as greater/more complete (`μεῖζον_καὶ_τελειότερον`) and nobler/more divine
+  (`κάλλιον_καὶ_θειότερον`, I.2 1094b7-10). `ΠολιτικῆςἈκροατής`
+  (`ΚατὰΠάθοςΖῶν`, `ΚατὰΛόγονΠράττων`) implements `Διαίρεσις` over
+  `ἈκροατοῦΒίος` (character/passion rather than chronological age), separating
+  the fitting listener (`οἰκεῖος_ἀκροατής`, `πολυωφελὲς_τὸ_εἰδέναι`) from the
+  passion-led listener for whom knowledge is profitless (`ἀνόνητος_ἡ_γνῶσις`,
+  I.3 1095a2-11). `ΦίλωνΤύχη` (`ΠερὶΖῶντας`, `ΠερὶΤελευτήσαντας`) implements
+  `Διαίρεσις` over `ΒίουΚατάστασις`, marking both as contributing something
+  (`συμβάλλεταί_τι`) and using three-valued `μεταβάλλει_τὸ_μακάριον`
+  (`Some(false)` for the dead, `None` for the living governed by
+  `ΤύχηςΣύμβαμα`) (I.11 1101a22-b9).
+* *Pleasure doctrines, activity, motion, proper pleasures, amusement vs virtue,
+  and contemplative happiness* (`ἐνέργεια`; X.1 1172a27-b7, X.2 1173a5-13, X.3
+  1173a29-b4, X.4 1174a13-b33, X.5 1175a21-b29, X.6 1176b2-1177a11, X.7
+  1177a12-1178a8, X.8 1178a9-b35): nine divisions.
+  `ἘνεργείαςΕἶδος` (`Ἐνέργεια`, `Κίνησις`) implements `Διαίρεσις` over
+  `ΧρονικὴΤελειότης` (`ἘνὉτῳοῦνΧρόνῳ`, `ἘνἍπαντιΜόνον`), with
+  `ἐν_τῷ_νῦν_ὅλον`, `δέχεται_τάχος`, and `ἀτελὲς_ἐν_μέρεσιν` separating
+  activity (and pleasure) from motion. `ΕὐδαιμονίαςΕἶδος` (`Τελεία`,
+  `Δευτέρως`) implements `Διαίρεσις` over `ΛόγονἜχονΜόριον`, uniting Book I
+  (`βίος` -> `Βίος::Θεωρητικός` / `Πολιτικός`), Book VI (`ἀρετή` -> `Σοφία` /
+  `Φρόνησις`), and Book X (`δεῖται_χορηγίας_πρὸς_ἐνέργειαν`, neuter `κρεῖττον`).
+  `ΘεωρίαςΜετέχον` (`Θεός`, `Ἄνθρωπος`, `ΛοιπὸνΖῷον`) implements `Διαίρεσις`
+  over `ΘεωρίαςΜέτρον` (`ἍπαςὉΒίος`, `ὉμοίωμάΤι`, `Οὐδαμῇ`) with
+  `μετέχει_θεωρίας` and `εὐδαιμονεῖ` (X.8 1178b24-29). `ἩδονῆςΣχέσις`
+  (`Οἰκεία`, `Ἀλλοτρία`) implements `Διαίρεσις` over `ἩδονῆςΠηγή`, contrasting
+  proper pleasure that intensifies its activity (`συναύξει_ἐνέργειαν`) against
+  alien pleasure that impedes it much like a proper pain (`ἐμποδίζει_ἐνέργειαν`,
+  `παραπλήσιον_οἰκείᾳ_λύπῃ`, X.5 1175a28-b24). `ἩδονῆςΠοιότης` (`Ἐπιεικής`,
+  `Μοχθηρά`, `Οὐδετέρα`, in X.5 1175b25-28 order) implements `Διαίρεσις` over
+  `ἘνεργείαςΠοιότης` (`Σπουδαία`, `Φαύλη`, `Οὐδετέρα`), deriving the ethical
+  valence (`αἱρετή`, `φευκτή`, `οὐδετέρα`) of a proper pleasure from the
+  activity it completes. `ἩδονῆςΔόξα` (`Τἀγαθόν`, `ΚομιδῇΦαῦλονΠεπεισμένοι`,
+  `ΚομιδῇΦαῦλονΠρὸςΤὸνΒίον`, in X.1 1172a27-33 order) implements `Διαίρεσις`
+  over `ΠερὶἩδονῆςΘέσις`, separating convinced anti-hedonism
+  (`πεπεισμένοι_οὕτως_ἔχειν`) from tactical anti-hedonism
+  (`καὶ_εἰ_μὴ_οὕτως_ἔχει`). `ἈντιθέσεωςΤρόπος`
+  (`ἌμφωΚακά`, `ἌμφωΜηδέτερα`, `ἈγαθὸνΚαὶΚακόν`, in X.2 1173a10-13 order)
+  implements `Διαίρεσις` over `ΑἱρέσεωςΦαινόμενον`, confirming
+  `ἀληθεύει_ἐπὶ_ἡδονῆς_καὶ_λύπης` from observed choice and avoidance.
+  `ἘνεργείαςΑἵρεσις` (`ἈναγκαῖαιΚαὶΔιἝτερα`, `ΚαθΑὑτὰςΑἱρεταί`) implements
+  `Διαίρεσις` over `ΑἱρέσεωςΛόγος`, placing happiness among per-se-chosen
+  activities (`τούτων_ἡ_εὐδαιμονία`, X.6 1176b2-7). `ΚαθΑὑτὴνἘνέργεια`
+  (`ΚατἈρετὴνΠράξεις`, `ἩδεῖαιΠαιδιαί`) implements `Διαίρεσις` over
+  `ΣπουδῆςΚρίσις`, separating serious virtuous actions
+  (`ἐν_τούτοις_ἡ_εὐδαιμονία`, `μετὰ_σπουδῆς`, `βελτίων`) from pleasant
+  amusements (`ἀναπαύσει_ἔοικεν`, X.6 1176b7-1177a11).
+* *Activity measure, objects of choice, virtuous-action conditions, soul
+  occurrences, kinds of mean, and steering from the worse extreme* (`ἕξις`;
+  II.2 1104a11-27, II.3 1104b30-1105a1, II.4 1105a26-b9, II.5 1105b19-1106a13,
+  II.6 1106a26-b7, II.6 1107a8-27, II.9 1109a30-35, VI.13 1144b8-9): eight divisions. `ΨυχῆςΓινόμενον`
+  (`Πάθος`, `Δύναμις`, `Ἕξις`, in II.5 1105b20 order) implements `Διαίρεσις` over
+  `ΔιαφοραὶΓινομένου` (`Ἀνεπαίνετον { κινεῖται }` vs `ΔιακεῖσθαίΠως`), with
+  `ἐπαινεῖται_ἢ_ψέγεται`, `κινεῖται`, `γένος_ἀρετῆς`, and honest three-valued
+  `φύσει -> Option<bool>` (`Δύναμις` is `Some(true)`, while `Πάθος` and the
+  unrestricted genus `Ἕξις` return `None` because moral goodness/badness is
+  not by nature while natural states exist).
+  `ΜέσουΕἶδος` (`ΤοῦΠράγματος`, `ΠρὸςἩμᾶς`) implements `Διαίρεσις` over
+  `ΜέσουὍρος` (`ἛνΚαὶΤὸΑὐτὸΠᾶσιν`, `ΜήτεΠλεονάζονΜήτἘλλεῖπον`), with
+  `ἓν_καὶ_ταὐτὸν_πᾶσιν`, `τῆς_ἀρετῆς`, and `ἀναλογία -> Option<Ἀναλογία>`
+  (`Some(Ἀναλογία::Ἀριθμητική)` for the mean of the thing, `None` for the
+  mean relative to us). `ΜεσότητοςΔεκτικόν` (`Ἐπιδεκτικόν`, `ΑὐτόθενΦαῦλον`)
+  implements `Διαίρεσις` over `ΠρὸςΜεσότητα` with `ἐπιδέχεται_μεσότητα` and
+  `ἀεὶ_ἁμαρτάνεται` for actions and feelings named directly with badness.
+  `ΤέχνηςΚαὶἈρετῆςΚριτήριον` (`Τέχνη`, `Ἀρετή`) implements `Διαίρεσις` over
+  `ΤοῦΕὖΤόπος` (`ἘνΑὐτῷΤῷΓινομένῳ`, `ΚαὶἘνΤῷΠράττοντι`), contrasting craft
+  products that carry their goodness in themselves (`τὸ_εὖ_ἐν_αὐτῷ_τῷ_γινομένῳ`)
+  against virtue's requirement of choice for its own sake and firmness
+  (`ἀπαιτεῖ_προαίρεσιν_καὶ_βεβαιότητα`, II.4 1105a26-b5). `ἈρετῆςὍρος`
+  (`Εἰδώς`, `ΠροαιρούμενοςΔιΑὐτά`, `ΒεβαίωςΚαὶἈμετακινήτως`, in II.4 1105a31-33
+  order) implements `Διαίρεσις` over `ΠράττοντοςΔιάθεσις`, separating knowing
+  (`συναριθμεῖται_τέχναις`) from the two habituated conditions
+  (`ἐκ_τοῦ_πολλάκις_πράττειν`), alongside `ἈρετῆςὍρος::κατὰ_τὴν_ἀρετὴν_πράττει`
+  taking a right-deed premise and `ΠράττοντοςὍροι` (all three agent conditions).
+  `ΑἱρέσεωςΕἶδος` (`Καλόν`, `Συμφέρον`, `Ἡδύ`, in II.3 1104b30-31 order)
+  implements `Διαίρεσις` over `ΦυγῆςἘναντίον` (`Αἰσχρόν`, `Βλαβερόν`,
+  `Λυπηρόν`), with three-valued `κοινὸν_τοῖς_ζῴοις` and `πᾶσι_παρακολουθεῖ`
+  giving `Some(true)` for pleasure and `None` for the noble and advantageous
+  where the passage does not pronounce (II.3 1104b34-1105a1). `ἘνεργείαςΜέτρον`
+  (`Ἐλλεῖπον`, `Ὑπερβάλλον`, `Σύμμετρον`, in II.2 1104a12-18 order) implements
+  `Διαίρεσις` over `ΠοσοῦΤάξις` (`Ἔνδεια`, `Ὑπερβολή`, `Συμμετρία`),
+  separating excess and deficiency that destroy states (`φθείρει`) from
+  proportionate activities that produce, increase, and preserve them
+  (`ποιεῖ_καὶ_αὔξει_καὶ_σῴζει`, II.2 1104a11-27). `ἌκρουΤάξις`
+  (`ΜᾶλλονἘναντίον`, `ἮττονἘναντίον`, in II.9 1109a30-35 order) implements
+  `Διαίρεσις` over `ἌκρουἉμάρτημα`, marking the more opposed extreme as first
+  to steer clear of (`ἀποχωρητέον_πρῶτον`) and strictly more erroneous
+  (`ἁμαρτωλότερον`), while taking the less opposed extreme as the least of
+  evils on the second-best tack (`κατὰ_δεύτερον_πλοῦν_ληπτέον`, II.9
+  1109a30-35).
+* *Political justice, enacted acts, equity, and moral education by law*
+  (`νόμος`; V.7 1134b18-1135a13, V.8 1135a15-28, V.10 1137b9-32, X.9
+  1179b20-1180b7): five divisions. `ΠολιτικὸνΔίκαιον`
+  (`Φυσικόν`, `Νομικόν`) implements `Διαίρεσις` over `ΔικαίουἸσχύς`
+  (`ΠανταχοῦἩΑὐτή`, `ΣυνθήκῃΚαὶΘέσει`), with `πανταχοῦ_ταὐτόν` separating
+  natural from legal justice while `παρ_ἡμῖν_κινητόν` holds for both among
+  humans. `ΔικαίουΠρᾶξις` (`Ἄδικον`, `Ἀδίκημα`, `Δίκαιον`, `Δικαιοπράγημα`),
+  ordered by the before-and-after explanation of V.7 1135a9-13, implements `Διαίρεσις`
+  over `ΔιαφοραὶΠράξεως` (`δίκαιον` x `ἑκουσίως_πραχθέν`), incorporating V.8's
+  voluntariness requirement: `ΔικαίουΠρᾶξις::ἐξ_ἑκουσίου` keeps forced or
+  ignorance acts, such as the grabbed hand at V.8 1135a26-28, as `Ἄδικον`/`Δίκαιον` rather than
+  `Ἀδίκημα`/`Δικαιοπράγημα`, aligning with `Βλάβη::ἐξ_ἑκουσίου`.
+  `ΝόμουΜέτρον` (`Νόμος`, `Ἐπιεικές`, `Ψήφισμα`) implements `Διαίρεσις` over
+  `ΚανόνοςΤύπος` (`Καθόλου` vs `ΠρὸςΤὰΠράγματα { ἐπανόρθωμα_νόμου }`), with
+  `καθόλου`, `ἐπανορθοῖ_νόμον`, and `κρεῖττον_νομίμου_δικαίου` isolating
+  equity as rectification of universal law where it falls short and decrees as
+  case-by-case measures where no universal law can be set. `ἈγαθοῦΓένεσις`
+  (`Φύσις`, `Ἔθος`, `Διδαχή`, in X.9 1179b20-21 order) implements `Διαίρεσις`
+  over `ΠαιδείαςΤρόπος`, with honest three-valued `ἐφ_ἡμῖν -> Option<bool>`
+  (`Some(false)` for nature, `None` for habit and teaching where early
+  upbringing depends on laws), `προδιεργάζεται_ψυχήν`, and
+  `δεῖται_προεθισμοῦ`. `ΠροστάξεωςΕἶδος` (`ΠατρικὴΠρόσταξις`, `Νόμος`)
+  implements `Διαίρεσις` over `ΤάξεωςἈρχή`, contrasting paternal household
+  command (`διὰ_συγγένειαν_καὶ_εὐεργεσίας`, excluding royal power) against
+  public law's coercive power (`ἔχει_ἀναγκαστικὴν_δύναμιν`, X.9 1180a18-24,
+  1180b3-7).
+* *Choice, desire, opinion, deliberation, and wish* (`βούλευσις`; III.2
+  1111b10-1112a13, III.3 1112a21-1113a14, III.4 1113a15-b2): four divisions. `ὈρέξεωςΕἶδος`
+  (`Ἐπιθυμία`, `Θυμός`, `Βούλησις`, `Προαίρεσις`) implements `Διαίρεσις` over
+  `ΔιαφοραὶὈρέξεως` (`ΚοινὸνἈλόγων(ἈλόγουὌρεξις)`, `ΤοῦΤέλουςΚαὶἈδυνάτων`,
+  `ΒουλευτικὴΤῶνἘφἩμῖν`), with `βουλευτικὴ_ὄρεξις` and honest three-valued
+  `κοινὸν_ἀλόγων -> Option<bool>` (`Some(true)` for appetite and spirit,
+  `Some(false)` for choice, `None` for wish where the text does not explicitly
+  pronounce) and `δέχεται_τὰ_ἀδύνατα -> Option<bool>` (`Some(true)` for wish,
+  `Some(false)` for choice, `None` for appetite and spirit).
+  `ΠροαίρεσιςΚαὶΔόξα` (`Δόξα`, `Προαίρεσις`) implements `Διαίρεσις` over
+  `ΔιαιρέσεωςΚριτήριον` (`ΤῷΨευδεῖΚαὶἈληθεῖ` vs `ΤῷΚακῷΚαὶἈγαθῷ`), separating
+  truth/falsity from character-forming choice (`ποιὸν_ποιεῖ_τὸ_ἦθος`).
+  `ΠρᾶγμαΒουλῆς` (`ΜὴΔιἩμῶν`, `ἈκριβὴςἘπιστήμη`, `Τέλος`, `Βουλευτόν`,
+  `ΚαθἝκαστονΑἰσθητόν`, in III.3 textual order) implements `Διαίρεσις` over
+  `ΔιαφοραὶΒουλευτοῦ`, isolating uncertain means within our power as the unique
+  deliberable class (`βουλευτόν`) and particular facts as matters of perception
+  (`αἰσθήσεως`). `ΒουλητοῦΕἶδος` (`Τἀγαθόν`, `ΦαινόμενονἈγαθόν`) implements
+  `Διαίρεσις` over `ΒουλήσεωςὍρος`, separating what is wished unqualifiedly and
+  in truth (`ἁπλῶς_καὶ_κατ_ἀλήθειαν`) from what appears good to each
+  (`ἑκάστῳ_τὸ_φαινόμενον`, III.4 1113a15-b2).
+* *Objects of fear, courage extremes, true courage, its five likenesses, and its
+  sphere and end* (`ἀνδρεία`; III.6 1115a10-35, III.7 1115b7-1116a9, III.8
+  1116a15-1117a28, III.9 1117a29-b16): seven divisions. `ἈνδρείαςΤρόπος` (`Ἀνδρεία`, `Πολιτική`,
+  `Ἐμπειρία`, `Θυμός`, `Εὐέλπιδες`, `Ἀγνοοῦντες`, in III.8 textual order)
+  implements `Διαίρεσις` over `ἈνδρείαςΑἰτία`, separating proper courage for
+  the sake of the noble (`κυρίως_ἀνδρεία`) from the five apparent modes, with
+  `μάλιστα_ὁμοία` marking citizen courage and `φυσικωτάτη` marking spirit.
+  `ΠολιτικῆςἈνδρείαςΕἶδος` (`ΔιΑἰδῶ`, `ΔιἈνάγκην`) implements `Διαίρεσις` over
+  `ΔιαφοραὶΠολιτικῆς` (`ΑἰδὼςΚαὶΤιμή`, `ΦόβοςΚαὶΛυπηρόν`), distinguishing
+  shame-and-honour citizen courage from soldiers compelled by rulers through
+  fear (`δι_αἰδῶ`, `μάλιστα_ὁμοία`, and `βέλτιον`, III.8 1116a17-b3).
+  `ΦοβεροῦΕἶδος` (`Ἀδοξία`, `ΠενίαΚαὶΝόσος`, `ΚαλὸςΘάνατοςἘνΠολέμῳ`, in III.6
+  1115a10-35 order) implements `Διαίρεσις` over `ΦοβεροῦΣχέσις`, separating
+  disgrace (`καλὸν_τὸ_φοβεῖσθαι_αἰσχρὸν_τὸ_μή`, `κατὰ_μεταφορὰν_ἀνδρεῖος`) and
+  poverty/disease (`καθ_ὁμοιότητα_ἀνδρεῖος`) from noble death in war
+  (`κυρίως_περὶ_τοῦτο_ὁ_ἀνδρεῖος`). `ΦοβεροῦΜέτρον` (`ὙπὲρἌνθρωπον`,
+  `ΚατἌνθρωπον`, in III.7 1115b7-11 order) implements `Διαίρεσις` over
+  `ΦοβεροῦΚλίμαξ`, contrasting terrors beyond human endurance
+  (`παντὶ_τῷ_νοῦν_ἔχοντι_φοβερόν`) against human-scale fears
+  (`διαφέρει_μεγέθει_καὶ_τῷ_μᾶλλον_καὶ_ἧττον`). `ΠερὶΦόβουςἝξις` (`Ἀνδρεῖος`,
+  `ἈνώνυμοςἈφοβίᾳ`, `Θρασύς`, `Δειλός`, in III.7 1115b17-1116a9 order)
+  implements `Διαίρεσις` over `ΠρὸςΦόβουςΚαὶΘάρρη`, separating noble courage
+  (`καλοῦ_ἕνεκα`), unnamed fearlessness (`ἀνώνυμος`, cohering with II.7's
+  `Ἀνδρεία` row), precipitate rashness (`προπετὴς_πρὸ_κινδύνων`), and
+  despondent cowardice (`δύσελπις`). `ἈνδρείαςΠεδίον` (`Θαρραλέα`, `Φοβερά`, in
+  III.9 1117a29-32 order) implements `Διαίρεσις` over `ΠρὸςἈνδρείανΒάρος`,
+  ranking fearful things over confidence as the proper sphere of courage
+  (`ἐν_τούτοις_μᾶλλον_ἡ_ἀνδρεία`, `μᾶλλον_ἀνδρεῖος`). `ἈνδρείαςΜέρος`
+  (`ΤὸΤέλος`, `ΤὰΚύκλῳ`, in III.9 1117b1-16 order) implements `Διαίρεσις` over
+  `ἈνδρείαςΠάθος`, separating the pleasant end of courage (`ἡδύ`) from the
+  painful surrounding wounds and toil (`λυπηρόν`) that obscure it
+  (`ἀφανίζει_τὸ_τέλος`).
+* *Temperance, the five senses, common vs peculiar appetites, and intemperance
+  vs cowardice* (`σωφροσύνη`; III.10 1117b23-1118b8, III.11 1118b8-27, III.12
+  1119a21-33): four divisions.
+  `ἩδονῆςΧώρα` (`Ψυχική`, `Σωματική`) implements `Διαίρεσις` over
+  `ἩδονῆςΠάθος`, excluding soul pleasures from temperance and intemperance
+  while allowing bodily pleasures (`περὶ_σωφροσύνην_ἐνδέχεται`, not all of
+  them). `ΑἰσθήσεωςἩδονή` (`Ὄψις`, `Ἀκοή`, `Ὄσφρησις`, `Ἁφή`, `Γεῦσις`, in
+  III.10 1118a2-26 order) implements `Διαίρεσις` over `ΑἰσθήσεωςΠεδίον`,
+  isolating touch and taste as the senses shared per se with other animals and
+  the sphere of temperance/intemperance (`περὶ_ταύτην_σωφροσύνη`,
+  `κοινὴ_τοῖς_λοιποῖς_ζῴοις_καθ_αὑτήν`, noting the gymnasium exclusion within
+  touch at III.10 1118b4-8) and touch alone as the primary sense of
+  intemperance (`κυριωτάτη_ἀκολασίας`, III.10 1118a30-b2). `ἘπιθυμίαςΕἶδος`
+  (`ΚοινὴΚαὶΦυσική`, `ἼδιοςΚαὶἘπίθετος`) implements `Διαίρεσις` over
+  `ἘπιθυμίαςΦύσις` (`ΚοινὴἈναπλήρωσις` vs `ΤοιᾶσδεΚαὶἘπίθετος`, preserving
+  III.11 1118b13-15's remark that peculiar appetites still have something
+  natural), contrasting common need-replenishing appetites (`κοινὴ_πᾶσιν`,
+  `ἁμαρτάνουσιν_ἐφ_ἓν_μόνον`) against acquired particular appetites where many
+  err in many ways (`πολλοὶ_καὶ_πολλαχῶς_ἁμαρτάνουσιν`). `ἈκολασίαΚαὶΔειλία`
+  (`Ἀκολασία`, `Δειλία`) implements `Διαίρεσις` over `ΠάθουςΚίνησις`, ranking
+  intemperance as more voluntary (`μᾶλλον_ἑκουσίῳ_ἔοικεν`), marking pain in
+  cowardice as distorting nature (`ἐξίστησι_τὴν_φύσιν`), and recording the
+  particular-vs-whole voluntariness reversal (`καθ_ἕκαστα_ἑκούσια_μᾶλλον_τοῦ_ὅλου`,
+  `τὸ_ὅλον_ἑκούσιον_μᾶλλον_τῶν_καθ_ἕκαστα`, III.12 1119a21-33).
+* *Liberality, wealth vices, parts of illiberality, and shame*
+  (`ἐλευθεριότης`; IV.1 1119b22-1122a17, IV.9 1128b10-35): five divisions.
+  `ΧρημάτωνΠρᾶξις` (`Δόσις`, `Λῆψις`) implements `Διαίρεσις` over
+  `ΧρημάτωνΣχέσις` (`Χρῆσις`, `Κτῆσις`), recording that giving/spending is use
+  of wealth, primary for liberality, and linked to doing well (`χρῆσις`,
+  `μᾶλλον_ἐλευθεριότητος`, `εὖ_ποιεῖν_ἕπεται`, IV.1 1119b25-1120a23).
+  `ΧρημάτωνΚακία` (`Ἀσωτία`, `Ἀνελευθερία`, scoping `Ἀσωτία` to proper
+  prodigality rather than the compound prodigal-illiberal-intemperate of IV.1
+  1121a30-b10) implements `Διαίρεσις` over `ΧρημάτωνἉμάρτημα`, pairing
+  `ἄκρον` (on the giving axis) with II.7's `Ἐλευθεριότης` row and contrasting
+  curability, benefiting many, being more congenital, greater opposition to
+  liberality, and `μεῖζον_κακόν` (IV.1 1121a10-b16, 1122a13-16).
+  `ἈνελευθερίαςΜέρος` (`ἜλλειψιςΔόσεως`, `ὙπερβολὴΛήψεως`) implements
+  `Διαίρεσις` over `ΧρημάτωνΠρᾶξις` for the two separable parts of illiberality
+  (which may also combine in the complete vice, IV.1 1121b17-21), assigning
+  each its `ἄκρον` and marking `ὙπερβολὴΛήψεως` with `αἰσχροκέρδεια` (noting
+  the exclusion of city-sacking tyrants at IV.1 1122a3-7). `ΑἰδοῦςἩλικία`
+  (`Νέα`, `Πρεσβυτέρα`) implements `Διαίρεσις` over `ΠρὸςΑἰδῶΣχέσις`
+  (`ἁρμόζει_αἰδώς`, `ἐπαινεῖται_αἰδήμων`, IV.9 1128b15-21). `ΑἰδὼςΚαὶἈρετή`
+  (`Αἰδώς`, `Ἀρετή`) implements `Διαίρεσις` over `ΑἰδοῦςΚρίσις`, linking back
+  to II.5's `ΨυχῆςΓινόμενον` (`Πάθος` vs `Ἕξις`), contrasting `ἀρετή` and
+  `προσήκει_τῷ_ἐπιεικεῖ` against shame's conditional decency
+  (`ἐξ_ὑποθέσεως_ἐπιεικές`, IV.9 1128b10-33, noting IV.9 1128b33-34's remark on
+  `ἐγκράτεια`).
+* *Magnificence vs liberality and possession vs work* (`μεγαλοπρέπεια`; IV.2
+  1122a18-1123a33): two divisions. `ΠερὶΧρήματαἈρετή` (`Ἐλευθεριότης`,
+  `Μεγαλοπρέπεια`) implements `Διαίρεσις` over `ΧρημάτωνἈρετῆςΠεδίον`,
+  recording magnificence's restriction to large fitting expenditures
+  (`περὶ_δαπάνας_μόνον`, `ἐν_μεγέθει`, `!ἐνδέχεται_πένητι`) and one-way
+  entailment (`προϋποτίθησι_τὴν_ἑτέραν`, IV.2 1122a20-29, 1122b10-27).
+  `ΚτῆμαΚαὶἜργον` (`Κτῆμα`, `Ἔργον`) implements `Διαίρεσις` over
+  `ΤιμιότητοςΜέτρον`, contrasting a possession's worth in price
+  (`τιμιώτατον_τῷ_πλείστου_ἀξίῳ`) against a work's greatness and admirable
+  contemplation (`θεωρία_θαυμαστή`, `μεγαλοπρέπεια_ἀρετή`, IV.2 1122b14-18).
+* *Magnanimity, self-estimation, its extremes, and small-honour virtue*
+  (`μεγαλοψυχία`; IV.3 1123a34-1125a35, IV.4 1125b1-25): three divisions. `ἈξιώματοςἝξις` (`Μεγαλόψυχος`, `Σώφρων`,
+  `Χαῦνος`, `Μικρόψυχος`, in IV.3 1123b1-15 order) implements `Διαίρεσις` over
+  `ἈξιώματοςΣχέσις` (`ΚατἈξίαν(ΚατἈξίανΜέγεθος)`, `ΜεγάλωνἈνάξιοςὬν`,
+  `ἘλαττόνωνἪἌξιος`), separating accurate self-estimation (`κατ_ἀξίαν`),
+  greatness-in-mean (`τῷ_μεγέθει_ἄκρος_καὶ_μέσος`), self-ignorance
+  (`ἀγνοεῖ_ἑαυτόν`), and foolishness (`ἠλίθιος`, unique to `Χαῦνος`).
+  `ΜεγαλοψυχίαςΚακία` (`Μικροψυχία`, `Χαυνότης`, in IV.3 1125a17-34 order)
+  implements `Διαίρεσις` over `Ἄκρον`, noting neither is evildoing
+  (`!κακοποιός`) while ranking pusillanimity worse and more opposed to
+  magnanimity (`χεῖρον`, `μᾶλλον_ἀντιτίθεται`, cohering with II.7's
+  `Μεγαλοψυχία` row). `ΠερὶΤιμὴνἈρετή` (`ἈνώνυμοςΠερὶΜικρὰνΤιμήν`,
+  `Μεγαλοψυχία`, in IV.4 1125b1-5 order) implements `Διαίρεσις` over
+  `ΤιμῆςΜέγεθος`, marking the unnamed moderate-honour mean (`ἀνώνυμος`,
+  `περὶ_τὰ_μέτρια_καὶ_μικρά`) and recording IV.4's exact proportion
+  `ἀνάλογον_χρημάτων` against `ΠερὶΧρήματαἈρετή`
+  (`ἈνώνυμοςΠερὶΜικρὰνΤιμήν <-> Ἐλευθεριότης`, `Μεγαλοψυχία <-> Μεγαλοπρέπεια`).
+* *Irascible excesses of anger* (`πρᾳότης`; IV.5 1126a8-31): `ὈργιλότητοςΕἶδος`
+  (`Ὀργίλοι`, `Ἀκρόχολοι`, `Πικροί`, `Χαλεποί`, in IV.5 1126a13-31 order)
+  implements `Διαίρεσις` over `ὈργιλότητοςΤρόπος` (`Ὀξεῖα(ὈξείαςὈργῆςΤρόπος)`
+  vs `Χρονία(ΧρονίαςὈργῆςΤρόπος)`), with honest three-valued `ταχέως_παύεται`
+  and `πολὺν_χρόνον_ὀργίζεται` (`None` for `Ἀκρόχολοι`, where the text notes
+  only extreme sharpness), plus `πρὸς_πᾶν_ὀξύς`, `ἑαυτοῖς_ὀχληρότατοι`, and
+  `πρὸς_τὸ_συμβιοῦν_χείρους`.
+* *Boastfulness and self-deprecation* (`ἀλήθεια`; IV.7 1127a20-b32): two
+  divisions. `ἈλαζόνοςΕἶδος` (`ΜηδενὸςἝνεκα`, `ΔόξηςἪΤιμῆς`, `Ἀργυρίου`, in
+  IV.7 1127b9-14 order) implements `Διαίρεσις` over `ἈλαζονείαςΑἰτία`
+  (`ΜηδενὸςἝνεκα` vs `ἝνεκάΤινος(ἈλαζονείαςΤέλος)`), separating aimless
+  boasters (`μάταιος_μᾶλλον_ἢ_κακός`) from purposeful boasters (`ἕνεκά_τινος`)
+  and recording the strict comparison `ἀσχημονέστερος` (`Ἀργυρίου` over
+  `ΔόξηςἪΤιμῆς`, leaving `ΜηδενὸςἝνεκα` unranked on disgracefulness).
+  `ΕἴρωνοςΕἶδος` (`ΜετρίωςΕἰρωνευόμενος`, `Βαυκοπανοῦργος`) implements
+  `Διαίρεσις` over `ΕἰρωνείαςΤρόπος` (`ΜετρίωςΠερὶΜὴΦανερά`,
+  `ΠερὶΜικρὰΚαὶΦανερά`), contrasting graceful Socratic irony (`χαρίεις`) against
+  mock-humility over small obvious things (`εὐκαταφρονητότερος`,
+  `ἐνίοτε_ἀλαζονεία_φαίνεται`, IV.7 1127b22-31).
+* *Social intercourse, flattery, comedy, and the three social means* (`ὁμιλία`;
+  IV.6 1126b11-1127a12, IV.8 1127b33-1128b9): four divisions. `ὉμιλίαΚαὶΦιλία`
+  (`ΜέσηὉμιλίαςἝξις`, `Φιλία`) implements `Διαίρεσις` over `ΤοῦΣτέργεινΠαρουσία`
+  (`ἌνευΠάθουςΚαὶΤοῦΣτέργειν`, `ΜετὰΤοῦΣτέργειν`), contrasting the unnamed
+  social mean (`!μετὰ_πάθους_καὶ_τοῦ_στέργειν`,
+  `ὁμοίως_πρὸς_ἀγνῶτας_καὶ_γνωρίμους`, `ἀνώνυμος_ἐν_τῷ_δ6`) against friendship
+  (IV.6 1126b19-28). `ΣυνηδύνοντοςΕἶδος` (`Ἄρεσκος`, `Κόλαξ`) implements
+  `Διαίρεσις` over `ΣυνηδύνοντοςΤέλος` (`ΤοῦἩδὺςΕἶναιΜόνον`,
+  `ὨφελείαςΕἰςΧρήματα`), separating obsequiousness for no further end
+  (`μὴ_διά_τι_ἄλλο`) from flattery aimed at monetary advantage
+  (`διὰ_χρήματα_καὶ_ὠφέλειαν`, IV.6 1127a7-10). `ΚωμῳδίαςΕἶδος` (`Παλαιά`,
+  `Καινή`) implements `Διαίρεσις` over `ΓελοίουΤρόπος` (`Αἰσχρολογία`,
+  `Ὑπόνοια`, IV.8 1128a22-25), recording `αἰσχρολογία_γελοῖον`,
+  `μᾶλλον_ὑπόνοια`, and the strict decorum ranking `εὐσχημονέστερον`.
+  `ὉμιλίαςΜεσότης` (`Ἀλήθεια`, `Εὐτραπελία`, `ΦιλίαἘνὉμιλίαις`, in IV.8
+  1128b4-9 order) implements `Διαίρεσις` over `ὉμιλίαςΠεδίον` (`ΠερὶἈλήθειαν`,
+  `ΠερὶΤὸἩδύ(ἩδέοςΧώρα)`), recording `περὶ_τὸ_ἡδύ` and `ἐν_παιδιαῖς` and
+  mapping each via `τριάς` to its II.7 `ΤριαδικὴΣειρά` (`Ἀλήθεια`,
+  `Εὐτραπελία`, `Φιλία`).
+
+== Bekker locators
+
+Editorial mechanics carry English names: `Work` (`EN`, `Pol`, `Rhet`, `Top`,
+`Poet`, `AthPol`, `Phys`), `Column` (`Left` for `a`, `Right` for `b`),
+`Bekker` (2-to-4-digit page, column, optional line `1..=99`), `BekkerRange`
+(single point or ascending range, including contracted line, column, page, and
+page-only forms), `Division` (`BookChapter`, bookless `Chapter`, or
+`Section`), `Locus` (work, optional division, optional Bekker range), `Style` (`Greek` for Rust/Lean comments, `Latin` for docs), and `ParseError`
+(`Malformed`, `BadRange`, `ChapterForm`, `TagContradictsPage`, `UnknownPage`,
+`RangeCrossesWork`).
+
+`Bekker::Ord` and `Bekker::offset_from` mirror `proofs/citations.py`'s
+absolute position (`((page - first) * 2 + col) * 100 + line_or_0`).
+`BekkerRange::overlaps` and `contains`, `Division::overlaps`, and
+`Locus::overlaps -> Option<bool>` decide overlap without inventing a
+chapter-to-page table (`None` when one locus cites only a division and the
+other only a Bekker range within the same work). `Locus`
+enforces at construction and parse time that at least one of division or
+Bekker range is present, that the division form fits the work (booked works
+take `book.chapter`, `Poet` takes bookless `chapter`, `AthPol` takes bookless
+`chapter` or `chapter.section` and no Bekker pages), and that both endpoints
+of any Bekker range lie within the work's page span. `Locus::parse_with_carried`
+models carried work tags across chapter lists. Every valid `Locus` round-trips
+through `Display` and `parse` in `Style::Latin`; in `Style::Greek`, every
+valid `Locus` round-trips except a page-only `EN` locus without a division
+(`EN` has no Greek work tag, and bare page-only Bekker coordinates require a
+tag or division). `Locus::parse`, `Locus::parse_with_carried`, `Bekker::parse`,
+`BekkerRange::parse`, `Book::parse`, and `Work::from_tag` are all `const fn`,
+so callers can validate and bake typed Bekker locators at compile time without
+`alloc`. No cached Greek text is embedded: only the page ranges,
+division rules, and tag tables live in `ethica`.
+
+== Division catalogue
+
+`ΔΙΑΙΡΕΣΕΙΣ` is a `const` slice of all 228 `Διαίρεσις` entries (`ΔιαιρέσεωςἘγγραφή`)
+across all 26 thematic modules (`Ἑνότης`). Each entry binds its Greek type
+name, module, species count (`Δ::ΕΙΔΗ.len()`), law checker (`ἐλέγχειν::<Δ>`),
+and compile-time-validated primary and secondary Bekker loci (`Locus`).
+`ἐλέγχειν_πάσας()` checks every division in one `no_std` call,
+`εὑρίσκειν_διαίρεσιν(name)` resolves by exact name in `const` context,
+`διαιρέσεις_ἑνότητος(module)` filters by module, and
+`ΔιαιρέσεωςἘγγραφή::σύμπτωσις(locus)` classifies overlap (`Συμπίπτει`,
+`Ἄδηλος`, `ΟὐΣυμπίπτει`) in `const` context across all loci of an entry.
+Together with `ΔΙΑΓΡΑΦΗ` for II.7, `ΔΙΑΙΡΕΣΕΙΣ` covers all 116 chapters across
+all ten books of the _Nicomachean Ethics_, all 18 chapters of _Topics_ Book I
+(Top. I.1-18), all 6 chapters of _Topics_ Book III (Top. III.1-6), all 6
+chapters of _Topics_ Book IV (Top. IV.1-6), all 9 chapters of _Topics_ Book V
+(Top. V.1-9), all 5 chapters of _Topics_ Book VII (Top. VII.1-5), and all 14
+chapters of _Topics_ Book VIII (Top. VIII.1-14), plus _Politics_ III.7 and
+_Rhetoric_ I.3.
+
+== Documentation search
+
+The public Rust API uses Aristotle's own Greek terms (keeping editorial
+mechanics such as `Locus` and `Bekker` in English). To keep rustdoc and
+`docs.rs` discoverable without a Greek keyboard, the core trait, catalogue
+entry points, all 26 `Ἑνότης` module variants, and flagship types across every
+thematic module carry `#[doc(alias = "...")]` entries for both English terms
+(`constitution`, `predicable`, `friendship`, `justice`, `equity`, `syllogism`,
+`homonym`, `virtue_or_vice`, `DIVISIONS`, `TABLE_OF_VIRTUES`) and common
+transliterations (`eudaimonia`, `phronesis`, `akrasia`, `hexis`, `prohairesis`,
+`epieikeia`, `politeia`, `endoxa`, `organon`).
+
+== Text policy
+
+The crate quotes only the _Nicomachean Ethics_ (Bywater, Oxford 1894) and the
+_Topics_ (Bekker, Oxford 1837), whose printed texts are in the public domain,
+a few words to a clause per claim. The _Politics_ (Ross, Oxford 1957) and the
+_Rhetoric_ (Ross, Oxford 1959) are modern editions: they enter by locator
+alone, with at most a short unquoted Greek paraphrase. Every quoted claim is
+checked against the repository's cached text in `docs/citations/` (CC BY-SA
+4.0 as digital editions, not part of this crate) by `proofs/citations.py`.
+
+== Licence
+
+`ethica` is available under the link:LICENSE-APACHE[Apache License 2.0] or the
+link:LICENSE-MIT[MIT License], at your option (`MIT OR Apache-2.0`). The
+repository's other crates, `ethos` included, are AGPL-3.0-only (commercial
+dual-licensing available via `licensing@lupum.io`); the cached texts under
+`docs/citations/` keep their own licence (CC BY-SA 4.0).

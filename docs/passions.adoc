@@ -1,0 +1,232 @@
+= Ethos: hedonic evidence and the πάθη boundary
+:toc: macro
+:toclevels: 3
+
+Status: *R-18 rules the narrow semantic boundary; R-19 lands one-shot private
+admission; R-22 requires independently warranted context before interpretation.
+R-45 supersedes the accepted-advice/polarity proposal and records a possible
+conditional local pleasure evaluation. No evidential interpreter or formative
+behavior has landed*.
+This record states the implemented contract and the remaining semantic
+consumers. It does not choose a differentiated affect taxonomy, diagnostic
+algorithm, habituation rule, correction, or retention policy.
+
+Read this with link:avenues.adoc[avenues.adoc] A-5, the hidden-state boundary
+in link:architecture.adoc[architecture.adoc], and rulings R-10, R-14, R-18, R-19,
+R-22, and R-45 in link:../owner-comments.adoc[owner-comments.adoc].
+
+toc::[]
+
+== Why this is a separate boundary
+
+The current model habituates from a completed deed alone. That is an honest
+subset of the account in NE II.1-4, but not the whole account: virtue concerns
+both passions and actions (II.5 1105b19-1106a13), and pleasure or pain in acting
+is evidence about disposition and participates in motivation, education, and
+activity (II.3 1104b3-1105a16; X.4-5 1174b31-1175b24). R-14 therefore
+substitutes public aim-and-realisation pairs where II.9 asks the learner to
+notice pleasure and pain.
+
+R-18 keeps hedonic evidence outside the public deed. A deed is an attestable act
+among stations; an experienced pleasure or pain is agent-owned evidence.
+Conflating them would let peers claim knowledge of another agent's interior and
+would silently widen the signed wire contract. This is an Ethos capability
+boundary, not an Aristotelian privacy theorem.
+
+== Research boundary
+
+The research separates two possible scopes. R-18 selects the narrow scope: an
+occurrent pleasure or pain associated with an identified activity. It is not by
+itself a representation of a differentiated `πάθος`. The broad scope, deferred,
+would represent fear, anger, desire, pity, confidence, or another passion with
+the intentional and circumstantial content needed to distinguish it.
+
+For the narrow scope, the least committal semantic contract is:
+
+[quote]
+____
+An agent-attributed pleasure or pain associated with an identified activity is
+an occurrent hedonic feature. In sufficient practical context, an authorised
+interpreter may treat it as defeasible episodic evidence concerning affective
+orientation or directional susceptibility. It does not by itself represent a
+determinate `πάθος`, desire, choice, deed, or stable `ἕξις`, and carries no
+intrinsic moral valence, corrective direction, motivational history, formative
+effect, or numeric disposition delta.
+____
+
+"Defeasible" is a project epistemic policy, not a confidence calculus supplied
+by `σημεῖον`. Aristotle gives no observation strength, aggregation threshold,
+or conflict rule. Susceptibility already extends beyond the occurrence and
+requires grounds for that projection; it is not a routine intermediate stage
+between an episodic reading and stable character attribution.
+
+The landed sign supplies a deed and a report, not the two judgements needed to
+interpret their relation. It does not establish that the deed was right or
+base under II.6's relevant circumstances, nor that the pleasure or pain was
+related to the ethically relevant activity rather than incidental or attached
+to a competing activity. X.5's distinction between proper (`οἰκεῖαι`) and
+alien (`ἀλλότριαι`) pleasures blocks interpretation from mere co-occurrence;
+it does not prescribe an intentional-object field, a symmetric taxonomy for
+both report variants, or a classifier. R-22 therefore requires any future
+interpreter to receive a separately authorised,
+independently warranted contextual assessment or return insufficient context.
+Those premises do not automatically determine the interpretation. The consumer
+must also expose why its particular conclusion follows, with its qualifications
+and relevant alternatives. This obligation need not be a separate assessor.
+The link:judgment-revision.adoc[judgement contract] keeps that inference distinct
+from reception by the actor and from formation through action.
+
+The same occurrence may participate in more than one relation, but recording
+it establishes none automatically. Diagnostic interpretation, II.9
+self-correction, prospective motivation, educational formation, and the X.4-5
+effect on activity are distinct consumers or claims. In particular, correction
+is a practical response to a diagnosis; it is not a second property of the raw
+evidence. A future representation should not encode those meanings as freely
+combinable flags on the observation.
+
+== Ruled capability consequences
+
+=== Interior, not attested
+
+*Ruled by R-18.* An affect observation belongs to the acting agent. It does not
+enter `Περί`, `Βούλευμα`, the committed fields of `Πρᾶξις`,
+`κανονικὸν_μήνυμα`, `Πεπραγμένον`, or any codec, seal, feed, ledger, proposal,
+decree, or standing-law value. Changing a private observation associated with
+a fixed completed deed could not change its canonical bytes or verification
+result.
+
+The value does not acquire a public accessor through `Πράττων` or `Ἕξις`.
+`Debug`, errors, tracing fields, and CLI output expose neither raw affect nor a
+derived projection that would recreate an interior-state getter.
+
+=== Agent-owned authority
+
+*Ruled by R-18.* Only the acting agent admits an observation at its private
+boundary. A peer, `Κοινωνός`, `Κανών`, `ΚανὼνΦιλίας`, or `Σωφρονιστής` would
+not manufacture it from public deeds. A future sensor or model would be an
+adapter supplying an observation to the agent boundary, not an authority over
+the sealed record.
+
+II.9 makes first-person use textually salient but does not establish exclusive
+access, incorrigibility, or a metaphysical privacy rule. Agent-owned admission
+is an Ethos capability and least-authority decision.
+
+The first concrete source is an explicit qualitative self-report supplied by
+the host on behalf of the actor. The domain does not introduce a source trait:
+I/O, timeout, cancellation, and retries stay in the host, while the admitted
+domain input is already total. A capability interface remains unjustified
+until a second implementation or independently evolving boundary exists.
+
+The actor retains no pending state, observations, or episodic history. A caller
+may own one individual sign. Any aggregate or history requires a concrete
+consumer, explicit capacity, and separate visibility ruling.
+
+== Landed one-shot admission
+
+=== Closed value and explicit absence
+
+*Ruled by R-19; clarified by R-45.* `Ἐπιγινομένη` has exactly two cases,
+`Ἡδονή` and `Λύπη`. It represents one supplied report, not all affect in the
+episode: pleasure does not deny pain in another respect, or conversely, and
+neither case gives a net balance. It has no numeric coordinate, neutral
+midpoint, mixed state, intensity, confidence, or invalid representation.
+No report, including host
+collection failure, timeout, or cancellation, means that no `ΣημεῖονἝξεως`
+is constructed. Absence is therefore not encoded as a third hedonic value and
+does not claim that the actor felt nothing.
+
+=== Exact context and structural single use
+
+`Πράττων::πράττειν_πρὸς_σκέψιν` performs the same action and
+deed-only habituation as `πράττειν`, then returns an owned
+`ΠρᾶξιςΠρὸςΣκέψιν<T>`. The wrapper contains the exact unsealed deed and
+borrows neither actor nor host resource. Consuming `εἰς_πρᾶξιν` releases it
+without evidence; consuming `σημεῖον_ποιεῖσθαι` produces one
+`ΣημεῖονἝξεως<T>` which owns that deed and report. The sign itself
+consumes back into the unchanged deed before sealing.
+
+Wrapper and sign have private constructors and implement neither `Clone`,
+`Copy`, `Debug`, nor a codec. One wrapper can therefore admit at most one sign;
+a loose deed/report association, replay flag, retained actor borrow, or hidden
+pending state is not representable. Dropping either value drops the unsealed
+deed but does not undo the habituation already performed, matching the prior
+behavior when a caller dropped an ordinary returned deed.
+
+Ordinary `πράττειν` remains the no-observation convenience path. It delegates to
+the same implementation and immediately releases the deed, so the two action
+paths cannot drift.
+
+=== Consumers remain separate
+
+The landed sign is possible episodic evidence, not a diagnosis. It does not enter
+`Ἑκτικόν`, change habituation, motivate the completed action, prescribe a
+correction, or carry ethical valence. `Κανών`, `ΚανὼνΦιλίας`, and R-14's
+`Σωφρονιστής` remain deed-only. A future evidential interpreter must consume
+the sign behind another implementation ruling; raw pleasure or pain cannot
+silently enter the existing public adviser.
+
+R-22 further rules out an interpreter whose only input is the landed sign.
+A contextual relation can be described without projecting a tendency beyond
+the episode. Any II.9 susceptibility inference would need its own grounds;
+none is adopted by R-45's next possible consumer, and no stable virtue or vice
+follows. No result type lands until its source and concrete consumer exist.
+
+R-45 supersedes P-9's accepted-advice/polarity reader. A mean-model disclosure
+is not the contextual ethical assessment required by II.6 1106b18-24;
+acceptance does not make it so. A broad activity relation still does not
+identify proper pleasure. Pain may concern bodily cost while the actor enjoys
+the noble end (III.9 1117b7-16), and analogous differences of aspect defeat
+a generic adverse pain reading outside courage too.
+
+A possible pre-seal episode would receive independent simulator-supplied
+assessments of ethically good activity and pleasure proper to that activity
+under the same description. X.5 1175b24-28 supports evaluating that pleasure
+as good in that respect, conditionally on both premises and report accuracy.
+The result must retain their grounds and limits; it is no state attribution.
+No third assessment merely asserting the pleasure's goodness is needed for
+that transfer. An independently assessed relation may remain available without
+an activity-quality conclusion. The source, description identity, result
+shape, and concrete consumer remain open; this is not an implemented reader.
+
+== What remains owner-gated
+
+Aristotle does not settle the software decisions still required for any later
+consumer:
+
+* which authority supplies and validates the ethical assessment of the deed and
+  the pleasure-or-pain relation to its relevant activity;
+* how an evidential interpreter represents insufficient context, episodic or
+  directional evidence, conflicts, uncertainty, and any stronger result;
+* whether repeated evidence ever warrants a stable-disposition conclusion, and
+  if so by what explicit modern policy rather than an invented Aristotelian
+  threshold;
+* whether mixed, graded, neutral, indeterminate, or later-admitted reports need
+  a wider value and lifecycle;
+* whether a formative consumer changes `Ἕξις`, which transition owns that
+  input, and what absence does to the established recurrence;
+* whether a first-person corrective consumes a diagnosis, how it coexists with
+  the public-deed `Σωφρονιστής`, and who may see its result; and
+* whether any retention is necessary, with what bound, erasure behavior, and
+  capability boundary.
+
+link:open-questions.adoc#p-9[P-9] preserves the superseded advice-based
+proposal as history and records the conditional pre-seal direction above.
+R-45 adopts the research constraints, not every policy in the advisory
+report. This is a simulation-fidelity question; no human deployment consent
+or safety machinery is a prerequisite. Existing private ownership and
+opaque-hexis boundaries continue to govern the simulation.
+
+The phenomenological occurrence remains associated with the activity. Its
+pre-seal admission point is transaction ordering, not a claim that pleasure or
+pain begins only after the action finishes. No later role may be inferred from
+that ordering.
+
+== Verified contract
+
+The focused tests exercise both report values and explicit absence. They prove
+that the sign retains the exact action context, can be consumed back into a
+verifiable deed, and that absence, pleasure, and pain yield byte-for-byte
+identical `Πεπραγμένον` values for the same action. Single admission follows
+from ownership: both exits consume the non-cloneable wrapper. The `ethos`
+no-default wasm build protects the `no_std + alloc` boundary. No dependency,
+wire field, codec, public fold, log, or state-transition rule is added.

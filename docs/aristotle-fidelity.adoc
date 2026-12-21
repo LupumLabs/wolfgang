@@ -1,0 +1,1950 @@
+= Fidelity to the Nicomachean Ethics
+:toc: macro
+:toclevels: 2
+
+This records how the code maps to Aristotle's _Nicomachean Ethics_ (NE), and,
+just as importantly, where it deliberately diverges to make the ethics
+computable. Citations use Bekker numbers. The reader is assumed to read Greek;
+glosses are for disambiguation, not translation.
+
+Every load-bearing citation on the current executable surface has been checked
+against the primary text. For the _Nicomachean Ethics_ and institutional loci,
+the current sources are
+link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg010/[Bywater's _Nicomachean Ethics_],
+link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg035/[Ross's _Politics_],
+and
+link:https://scaife.perseus.org/library/urn%3Acts%3AgreekLit%3Atlg0086.tlg003.perseus-grc2/[Kenyon's _Athenaion Politeia_]
+in Scaife Viewer.
+The durable crosswalk is
+link:peristyle-coverage.adoc[peristyle-coverage.adoc], which records the source
+scope and verdicts; completed passes are recorded in
+link:../todos.adoc[todos.adoc]. A new citation is part of its change: `proofs/citations.py`
+passes before landing; state plainly when the passage supplies only a name,
+analogy, or qualitative constraint rather than the computational mechanism.
+
+Citation fidelity does not establish coverage of the whole argument of EN.
+The link:en-book-review.adoc[2026-09-29 review across all ten books] examines
+that broader question, distinguishing implemented structures, declared scope
+limits, and missing relations that constrain current verdicts.
+
+toc::[]
+
+== Glossary
+
+Domain concepts (crate `ethos`, module `ἦθος`):
+
+[cols="2,2,4",options="header"]
+|===
+| Identifier | NE locus | Computational role
+
+| `ἦθος` (character)
+| II.1, 1103a17
+| The domain crate. Character as the seat of the moral virtues.
+
+| `Βουλευτικόν` (the deliberative faculty)
+| III.3, 1112a18; VI.1, 1139a1-17
+| Port trait: deliberate about means, refine the ἔνθεσις. `Βουλευτικόν` is the
+  project's operational name; VI.1 calls this rational part `λογιστικόν` and
+  identifies deliberating with calculating, but prescribes no port trait. The
+  faculty serves a given aim, as VI.12's δεινότης does (1144a23-27), and
+  «ἔστι δʼ ἡ φρόνησις οὐχ ἡ δύναμις, ἀλλʼ οὐκ ἄνευ τῆς δυνάμεως ταύτης» (VI.12
+  1144a28-29).
+
+| φρόνησις (practical wisdom)
+| VI.5, 1140a24-b30; VI.9, 1142b1-33; VI.13, 1144b30-1145a6
+| Not represented by a type. `Βουλευτικόν` models deliberative operations, but
+  φρόνησις is the wider true rational practical disposition; VI.9 names
+  correctness of deliberation εὐβουλία. A `Πράττων` may be vicious and is not
+  thereby a φρόνιμος.
+
+| `Περί` ("concerning")
+| III.3, 1112b11 (βουλευόμεθα περὶ τῶν…); II.6, 1106b21 (πρὸς οὕς)
+| The matter deliberated about; carrier of the ἔνθεσις (embedding), the system,
+  and the deed's addressees (`πρὸς_οὕς`, public keys; a given of the situation,
+  sealed with it — see the circumstances adaptation). `περί` is the ordinary
+  preposition in Aristotle's sentence, not his name for a structured matter
+  value; the fields and validation are model concerns.
+
+| `Πρᾶξις` (action)
+| II.4, 1105a28-b5; III.2-3, 1111b5-1113a12; VI.2, 1139a31-b5;
+  V.5, 1133a3-4 (ἀνταπόδοσις); IX.5, 1167a14 (ἀνθʼ ὧν πέπονθεν)
+| A completed model action: a declared aim (`βουλητόν`, kept typed), a
+  deliberated leading virtue (`ἡγεμονικόν`), co-engaged catalogue positions,
+  accumulated γνῶμαι, an optional response-link (`ἀνθ_οὗ`, the seal of the
+  deed it reciprocates; `None` if no antecedent is declared, treated as
+  initiating; see the response-link adaptation), and an optional corrective
+  pull (`ἕλξις`, II.9 1109b4-6), allowed only when the aim is a triad's mean.
+  It carries the modelled result of deliberation but is not itself προαίρεσις,
+  which VI.2 calls the origin of action.
+
+| `Βούλευμα` (the deliberated composite)
+| III.3, 1112b11 (βουλευόμεθα); Pol. V.11, 1314a25-26 (τὰ βουλεύματα);
+  VI.2; II.6, 1106b21 (ὅτε δεῖ)
+| What a `Βουλευτικόν` returns when it undertakes: the composite deed as a
+  leading virtue (`ἡγεμονικόν`) plus co-engaged catalogue positions (`φάσματα`), with the model-assigned
+  faculty judgement of the moment (`καιρικόν`, sealed into the deed's stamp;
+  0 = no judgement). II.6 supplies the circumstance, not its computational
+  carrier. The leader is deliberated and may differ from the aim (see
+  adaptations). The lemma is Aristotle's -μα noun for what deliberation
+  produces, «τὰ βουλεύματα τῶν τυράννων» (Pol. V.11 1314a25-26); the act is
+  βούλευσις and the port's verb is `βουλεύεσθαι`, «βουλευόμεθα δʼ οὐ περὶ τῶν
+  τελῶν» (III.3 1112b11). It replaces a δια- compound that the NE
+  never uses (checked on Scaife; renamed 2026-10-16).
+
+| `Βουλευθέν` (the deliberated outcome); `Ἄπρακτον` (the undone)
+| III.3, 1112b24-26; VI.9, 1142b4-5 (τὰ βουλευθέντα); I.5, 1095b32-33
+  (ἀπρακτεῖν)
+| Deliberation's two terminations: undertake (`Ἐγχειρεῖν`, carrying the
+  `Βούλευμα` or the deed) or desist (`Ἀφίστασθαι`, carrying a
+  `ΑἰτίαΤοῦἈφίστασθαι` at the port and, at the agent, an `Ἄπρακτον` that
+  returns the caller's aim and matter unchanged). The two reasons and their
+  placement are model choices (R-33).
+
+| `Γνώμη` (the apparent good, recorded)
+| III.4, 1113a15-16 (τοῖς δὲ τοῦ φαινομένου ἀγαθοῦ), 1113a23-b2 (ἑκάστῳ δὲ
+  τὸ φαινόμενον)
+| A timestamped record of the apparent end and catalogue positions contributing to an
+  action; nobody judges in it. The lemma stays (R-6). Note: VI.11's γνώμη is
+  the equitable person's correct κρίσις (1143a19-24) and, with σύνεσις,
+  critical (1143a29-31), so γνώμη and σύνεσις are reserved for the
+  assessment vocabulary; this type is not an assessment (R-36, S-7).
+
+| `Ἕξις` (stable disposition)
+| II.1, 1103a26-b25; II.4, 1105a28-b5; II.5, 1105b19-1106a13;
+  De An. II.1, 412a10-28 (analogy)
+| The agent's character as an opaque, capability-gated recurrent hidden state:
+  written by the deed (habituation), read only as a projection. The texts ground
+  formation, stable agency, and disposition; opacity and representation are model
+  choices. See adaptations.
+
+| `Ἑκτικόν` (the retentive faculty)
+| II.1, 1103a26-b25 (qualitative constraint; adapted name from ἕξις)
+| Port for the disposition: steps the `Ἕξις` (habituation) and projects the ἦθος.
+  Triadic projection takes `Τριάς`; justice has a separate method returning
+  `ῬοπὴΔικαιοσύνης`, either no lean or a lean toward injustice (R-29).
+  Aristotle names no such faculty there. Deterministic now, a recurrent (LSTM)
+  hidden state later, behind one trait.
+
+| `Σύμβολον` (capability token)
+| —
+| The tally-token gating reads of a private `Ἕξις`; only `Πράττων` mints one (not
+  Aristotelian; serves the deed-before-doer access asymmetry, below).
+
+| `Πράττων` (the agent)
+| II.1, 1103a26-b25; II.4, 1105a28-b5; III.1
+| `Πράττων` (ὁ πράττων) owns a private `Ἕξις` and acts via `πράττειν`: read ἦθος
+  from character, deliberate, act, habituate. The feedback loop joins II.1's
+  formation with II.4's conditions of virtuous agency; neither passage specifies
+  this software lifecycle.
+
+| `Κανών` / `Κρίσις` (the standard / the verdict)
+| III.4, 1113a29-34 (ὥσπερ κανὼν καὶ μέτρον); I.7, 1098a17-20
+| The `Κανών` checks one named key's signature-verified deeds against tunable
+  thresholds, reading each deed's `ἡγεμονικόν` (never the `Ἕξις`). Its `Κρίσις`
+  retains the subject, exact rule, and aggregate evidence; `πληροῖ_τὸν_κανόνα()`
+  derives satisfaction of that rule, without certifying the agent's virtue.
+  `ΒεβαιωμένονΠεπραγμένον` enforces the public-evidence boundary. Deterministic
+  and weight-free. `κρίνειν_μετὰ_τεκμηρίων` returns the same verdict beside
+  the counted deeds (R-36) and, apart, the deeds it set aside (P-11). See
+  adaptations and R-30.
+
+| `Ἀπαρίθμησις` (the counting rule); `παραλελειμμένα` (the set aside)
+| II.4, 1105a31-32 (ἔπειτʼ ἐὰν προαιρούμενος); V.8, 1135b25, 1136a3-4;
+  III.1, 1109b30-31 (ἐπὶ μὲν τοῖς ἑκουσίοις ἐπαίνων καὶ ψόγων); III.8,
+  1117a17-22 (τὰ δʼ ἐξαίφνης κατὰ τὴν ἕξιν); Thuc. V.20.2 (ἀπαρίθμησις); X.9,
+  1181b12-13 (παραλιπόντων)
+| The `Κανών`'s fourth retained field: which declared deeds count toward
+  character. `ΜόναΠροβεβουλευμένα`, the default, counts only deeds declared
+  deliberated beforehand; `ΠάνταἙκούσια` counts every sealed deed, the
+  pre-R-39 count and III.8's reading of sudden acts. The `Κρίσις` reports how
+  many deeds were set aside, never as a condition of satisfaction, and the
+  carrier keeps them apart from the counted ones; a delivered character
+  verdict states the part `ΠερὶἈπροβουλεύτων` about them. Attic name;
+  ἀρίθμησις is not in Aristotle on Scaife. See adaptations and R-39.
+
+| `Ἑκούσιον` (the declared kind): `Προβεβουλευμένον` / `Ἀπροβούλευτον`
+| III.1, 1111a22-24 (οὗ ἡ ἀρχὴ ἐν αὐτῷ εἰδότι); III.2, 1111b7-10, 1112a14-15
+  (τὸ δʼ ἑκούσιον οὐ πᾶν προαιρετόν. ἀλλʼ ἆρά γε τὸ προβεβουλευμένον;); V.8,
+  1135b8-11 (ἀπροαίρετα δὲ ὅσʼ ἀπροβούλευτα); VI.2, 1139b6; X.8, 1178a30-32
+| Every sealed deed declares whether deliberation preceded it. Admission
+  assumes non-compulsion, not knowledge of particulars or established
+  Aristotelian voluntariness (R-45). The kernel seals `Προβεβουλευμένον`
+  after its deliberative procedure; a station
+  declares either through the builder, which requires it with no default.
+  Sealed and on the wire; declared, never warranted. In III.2 1112a15-16
+  and V.8 1135b10-11 the deliberated is the chosen; only the weak akratic
+  parts them, deliberating and not abiding (VII.7 1150b19-21). The label
+  rests on that wedge: it declares prior deliberation, not abiding by it nor
+  a choice (R-20's audit), and stays true of the akratic-like arm (VII.8
+  1151a6). See adaptations and R-39.
+
+| `Ἐπικύρωσις`: `Πρότασις` / `Μαρτυρία` / `Ἀναίρεσις` / `Κατάλογος` /
+  `ΚανὼνΚυρώσεως` / `Ἔνδοξον`
+| Top. I.1, 100b21-23 (ἔνδοξα); III.4, 1113a29-34 & VI.11, 1143b11-14
+  (epistemic standing); V.3, 1131a22-29 (κατ' ἀξίαν); Rhet. I.15,
+  1375b26-1376a10 (μάρτυρες)
+| Conventional ratification: a station publishes a sealed deed as a `Πρότασις`;
+  `κυρία` means that distinct catalogue-eligible endorsers satisfy the configured
+  participation rule. One endorsement is ἔνδοξον ὡρισμένως, to its party
+  (Top. VIII.5: «ὡρισμένως, οἷον τῷδί τινι»); whether a `κυρία` outcome
+  reaches Topics' ἁπλῶς ἔνδοξον (Top. I.1 100b21-23) depends on the
+  catalogue and is the owner's question. It establishes neither practical
+  truth nor institutional permission.
+  The `Κατάλογος` examines signed `Μαρτυρία` records at the trust boundary into verified
+  `Ἔνδοξον` inputs (verify Ed25519, recognise the party, assign its tier κατ' ἀξίαν; no
+  other public path mints an `Ἔνδοξον`), and
+  signed `Ἀναίρεσις` records into authenticated latest stances; the `ΚανὼνΚυρώσεως`
+  weighted-threshold fold renders the `Κύρωσις`. Under `ἀριστοτελικός` two
+  wise endorsers suffice, so the rule is not joint endorsement by the wise
+  and the many (RQ47: "It is therefore inaccurate to describe the default as
+  joint endorsement by the wise and the many."). minerva's PRD 0009 participation gate,
+  consumed as a fold. The weighting and trust mechanics are adaptations. See adaptations.
+
+| `ΚανὼνΦιλίας` / `ΚρίσιςΦιλίας` / `Φιλικά` (the standard of friendship / its
+  verdict / goodwill)
+| VIII.1, 1155a22-24 (φιλία holds πόλεις together); VIII.2, 1155b33-1156a5
+  (εὔνοια ἐν ἀντιπεπονθόσι μὴ λανθάνουσα); VIII.3, 1156b7-32 (the τελεία
+  conditions; the salt); VIII.9, 1159b29-32 (ἐν κοινωνίᾳ γὰρ ἡ φιλία);
+  VIII.12, 1161b11 (ἐν κοινωνίᾳ μὲν οὖν πᾶσα φιλία ἐστίν)
+| The pair-judgement fold checks mutual public deeds (`σταθμός` = doer,
+  `πρὸς_οὕς` = direction): per-direction `Φιλικά` counts, reciprocal-link
+  evidence, tunable ἅλες and mean-led συνέπεια, and both parties' deeds under
+  the inner `Κανών`. `ΚρίσιςΦιλίας` retains the exact outer and inner rules;
+  their satisfaction does not establish complete friendship. The third member
+  of the judgement family (agent, deed, pair). `κρίνειν_μετὰ_τεκμηρίων`
+  returns the same verdict beside the pair's sealed deeds (R-36). See
+  adaptations and R-30.
+
+| `ΤεκμηριωμένηΚρίσις` / `ΤεκμηριωμένηΚρίσιςΦιλίας` (the verdict with its
+  evidence)
+| Rhet. I.2, 1357b4-9 (τὸ μὲν ἀναγκαῖον τεκμήριον; the noun); Thuc. I.3.3,
+  I.9.4 (τεκμηριόω, the Attic verb)
+| A verdict beside exactly the deeds its fold counted: the subject's,
+  deduplicated, in stamp-then-seal order; for a pair, the deeds sealed by
+  either party, in seal order, never a third party's. Built only by the
+  fold, borrowed, never cloned; the verdict types are unchanged. The deeds
+  are τεκμήρια of the verdict, which follows from them and the rule, not of
+  the ἕξις; their completeness is not certified. See R-36.
+
+| `Σωφρονιστής` (the corrector)
+| II.9, 1109b1-7 (the warped-wood rule); V.5, 1133b32-1134a1 (justice's
+  dyad); Ath. Pol. 42.2 (the ephebic σωφρονισταί)
+| The corrective adviser: infers a model lean (ῥοπή) about one virtue
+  (`Ἠθική`) by inverting the R-10 composition on the (aim, realised) pairs of
+  that agent's verified deeds, and prescribes the mean as the end with the
+  lean's contrary as a separate pull (`Ἕλξις`), so the deed realises the mean
+  while declaring no vice as its end, or justice itself on its dyad; advice
+  only, never compulsion,
+  never a read of the `Ἕξις`. Ath. Pol. supplies the office name, not these
+  mechanics. The inverse assumes the requested row is the aim's row and the
+  justice projection type excludes deficiency. `None` covers both
+  impossible and ambiguous pairs. One tunable memory knob. See adaptations.
+
+| `Ἕλξις` (the pull)
+| II.9, 1109b4-6 (εἰς τοὐναντίον δʼ ἑαυτοὺς ἀφέλκειν δεῖ· πολὺ γὰρ ἀπάγοντες
+  τοῦ ἁμαρτάνειν εἰς τὸ μέσον ἥξομεν); Phys. VII.2 (the noun)
+| The drag toward the contrary extreme, carried apart from the deed's end,
+  which is then the triad's mean. Two cases; no pull is `None`. The agent
+  drags its own projected lean before deliberating, and the sealed deed
+  carries the pull so the adviser reads the effective aim. EN has only the
+  verb; the noun comes from the Physics. See adaptations and R-31.
+
+| `Νουθέτησις` (admonition); `Παραδοθεῖσα` / `Κριθεῖσα` (delivered /
+  considered); `Ἐρώτημα` (the practical question)
+| I.13, 1102b31-34 (τοῦ πατρὸς καὶ τῶν φίλων φαμὲν ἔχειν λόγον; μηνύει καὶ ἡ
+  νουθέτησις); VI.10, 1143a10, 1143a13-15 (κριτικὴ μόνον; ἄλλου λέγοντος);
+  Pol. I.13, 1260b5-7; Top. VIII.2 (ἐρώτημα)
+| Another's assessment delivered to the agent as a reason to answer, not a
+  command: the adviser's `Συμβουλή`, a verdict with its counted deeds
+  (R-36), or a released decree with its counted endorsements (R-37). The
+  speaker is a declared key (anyone, the agent included).
+  Delivery and consideration are typestates; `κρίνειν` checks per kind
+  (advice: subject and row; a verdict: subject; a friendship verdict: one of
+  the pair; a decree: row only), and the considered state keeps the
+  question. "Considered" is
+  declared by the host, not observed. `Νουθέτησις` stays the umbrella, since
+  I.13 names admonition, reproof, and exhortation together; ἔπαινος and ψόγος
+  (I.12 1101b31-33; III.1 1109b30-32) would assert a state. See adaptations,
+  R-34, R-36, and R-37.
+
+| `Λεχθέν` (what is said)
+| VI.10, 1143a13-15 (ἄλλου λέγοντος); I.10, 1101a20 (τὰ λεχθέντα); V.10,
+  1137b27-32 (τὸ ψήφισμα πρὸς τὰ πράγματα); I.8, 1098b27-29 (οὐδετέρους δὲ
+  τούτων εὔλογον διαμαρτάνειν τοῖς ὅλοις)
+| What the speaker delivers, of the three kinds P-1 names: advice, a
+  verdict (of character or of friendship), or ratified ἔνδοξα as the
+  released decree (`Λεχθέν::Ψήφισμα`), each borrowed. Only advice has a
+  practical conclusion; a verdict or a decree proposes nothing and is
+  recorded, and a decree moves no stamp and is answered only in a
+  deliberation about its own matter (R-38). The variant names the decree, not
+  `Ἔνδοξον`, which is one examined endorsement. See R-36, R-37, and R-38.
+
+| `Ἀπόκρισις` (the answer); `Μέρος` (the part); `Ἀπόφανσις` (the
+  declaration); `Λόγος` (the grounds)
+| Top. I.1, 100a20 (λόγον ὑπέχοντες), VIII.5 (τὸν ἀποκρινόμενον ὑπέχειν
+  λόγον); IV.6, 1126b18-19 (ἀποδέξεται ἃ δεῖ … δυσχερανεῖ); De Int. 5,
+  17a17-21 (ἀπόφανσις); I.1, 1094a2-3 (ἀπεφήναντο)
+| The agent's answer to one part of a considered admonition (the disclosed
+  lean, or the proposed pull with its mean end): accept, object, or be at a
+  loss, with borrowed verified deeds as grounds or a visible absence. Not
+  `Clone`. A part the assessment did not state cannot be answered. Grounds
+  may cite deeds a verdict did not count (H6). In De Int. 6 an
+  ἀπόφανσις is an affirmation or a denial; being at a loss widens the term.
+
+| `ΠερὶΠληρώσεως` / `ΠερὶΤεκμηρίων` / `ΠερὶἈπροβουλεύτων` (the parts of a
+  verdict or a decree)
+| V.8, 1135b11 (ἀπροβούλευτα), 1135b25-26 (διὸ καλῶς τὰ ἐκ θυμοῦ οὐκ ἐκ
+  προνοίας κρίνεται)
+| The parts a verdict states: whether its retained rule is satisfied
+  (`πληροῖ_τὸν_κανόνα`), and the counted deeds (stated only when there are
+  some); a character verdict also states the deeds its rule set aside as
+  declared undeliberated, only when there are some (P-11). A decree states
+  its ratification, true for a released decree, and its counted
+  endorsements, again only when there are some. No part per condition or per
+  tier, since none takes precedence (R-30), and no part on the decree's
+  prescription; advice states none of them. A modern division. See R-36,
+  R-37, and R-39.
+
+| `Φάσεις` (the brief)
+| VI.11, 1143b11-14 (ταῖς ἀναποδείκτοις φάσεσι καὶ δόξαις οὐχ ἧττον τῶν
+  ἀποδείξεων); III.3, 1112b27-28 (τὰ διὰ τῶν φίλων διʼ ἡμῶν πως)
+| The agent's answers about one question, each considered for that
+  subject (one friendship partner's answer is not the other's), carried
+  into one deliberation and dropped there. Only an accepted pull is put forward (`προτεινόμενα`),
+  beside the agent's own aim, never in its place; a verdict answer proposes
+  nothing, and the deed is stamped after every deed the verdict's carrier
+  keeps, counted or set aside (R-39); a decree
+  answer proposes nothing and moves no stamp. The brief is never sealed
+  (only a pull the faculty applies, as on the corrective path), and no
+  history is kept. See adaptations and R-34.
+
+| `Ἀνάγνωσις` (the reading); `Φάσεις::ἀναγινώσκειν`
+| II.9, 1109b4-5 (εἰς τοὐναντίον δʼ ἑαυτοὺς ἀφέλκειν δεῖ); III.3,
+  1112b24-28 (ἀφίστανται; τὰ γὰρ διὰ τῶν φίλων διʼ ἡμῶν πως ἐστίν); Poet. 26,
+  1462a12 (διὰ γὰρ τοῦ ἀναγινώσκειν, the verb), 1462a17-18 (ἐν τῇ
+  ἀναγνώσει, the noun)
+| The weight-free rule by which a faculty reads the agent's brief for its
+  aim: nothing proposed for the row (`ἌνευΠροτεινομένου`), one accepted pull
+  fitting the aim, adopted as the agent's own drag (`Ἀφέλκειν`), or desist
+  (`Ἀφίστασθαι`). Each direction counts once; nothing is tallied. It reads
+  only declared answers, never the situation or the `Ἕξις`. The candidate
+  projection and reader share a finite set of accepted directions, preventing
+  multiplicity from becoming weight or opposition from cancelling to no
+  proposal. The conflict rule is a modern choice (R-35): III.3 1112b24-25
+  describes desisting from an impossible course, not from opposed advice.
+  The inline citation now makes that limit explicit. The interim
+  adapter uses it. The verb keeps the γιν- stem Kassel's _Poetics_ and
+  Bywater's NE print, as `Ἐπιγινομένη` does. See adaptations and R-35.
+
+| `Πεπραγμένον` (the done deed)
+| VI.2, 1139b9-11 (Agathon: ἀγένητα ποιεῖν ἅσσ' ἂν ᾖ πεπραγμένα)
+| The committed deed's public, self-verifying, type-erased record — what
+  crosses stations. Carries exactly the sealed commitment plus seal and sealer
+  key; never the γνῶμαι, never the `Ἕξις`. Agathon supplies the word and the
+  fixity of what has happened, not a record format or disclosure rule. See
+  adaptations.
+
+| `Χάριτες::ἀναπόδοτα` (the not given back); `Χάριτες::ἀσύναπτοι` (the
+  unattached)
+| Top. IV.4 (ἡ γὰρ δωρεὰ δόσις ἐστὶν ἀναπόδοτος); IX.7, 1167b20, 1167b29-30;
+  IX.2, 1165a5-6 (τὸ τὴν προϋπαρχὴν ἀμείψασθαι); V.11, 1138a22-23; VIII.13,
+  1163a10-11 (τοῦ παθόντος); HA III.7 (αὗται μὲν συνάπτουσιν, αἱ δʼ ἄλλαι
+  ἀσύναπτοι)
+| Two readers over the verified exchange graph. `ἀναπόδοτα` takes the
+  recipient's key (ὁ παθών, VIII.13's word for the one who received) and lists
+  the deeds others sealed toward it that its own sealed deeds do not answer,
+  in seal order: requital candidates, never ranked, none called owed (R-40).
+  Its one use in Aristotle on Scaife defines a gift. `ἀσύναπτοι` (formerly
+  `ἐκκρεμεῖς`) lists the response edges whose answered deed is not in the
+  set, the counterpart of `συνημμέναι`. See the response-link adaptation.
+
+| `κοινωνία` / `Κοινωνός` (the community / a member)
+| VIII.9, 1159b25-1160a9 (ἐν κοινωνίᾳ γὰρ ἡ φιλία, 1159b31-32; αἱ δὲ
+  κοινωνίαι πᾶσαι μορίοις ἐοίκασι τῆς πολιτικῆς, 1160a8-9); VIII.12, 1161b11
+  (ἐν κοινωνίᾳ μὲν οὖν πᾶσα φιλία ἐστίν)
+| The deed feed across stations: a `Κοινωνός` shares its station's sealed deeds
+  (`κοινοῦν`) and receives peers' (`δέχεσθαι`), delivering them causally
+  (`παραλαμβάνειν`, no effect before its cause). minerva's `metis` substrate,
+  consumed at the provider boundary. VIII.9 grounds association around shared
+  ends; the network feed and causal protocol are model machinery. See
+  adaptations.
+
+| `Πολίτευμα` (the participation register)
+| Pol. III.1, 1275a22 (πολίτης… τῷ μετέχειν κρίσεως καὶ ἀρχῆς); Pol. III.6,
+  1278b8-10 (the constitution's ruling element)
+| The participation register of the deed feed: recognised station keys, each
+  bound to its clock identity (`Ταὐτότης`). Opt-in on `Κοινωνός` (reception
+  restricted to citizens; the carried station ids checked against the
+  registered binding); also the caller-side citizen check for proposal
+  admission. Endorsement authority stays the separate `Κατάλογος`. Open by
+  default. The sources ground participation and the ruling political element,
+  not a key registry; `Πολίτευμα` is an adapted model name. See adaptations.
+
+| `Ἐκκλησία` / `ΠύληΚυρώσεως` / `Εἰσφερόμενον` (the assembly / the
+  ratification gate / what is brought in)
+| Ath. Pol. 43.4 (ἐκκλησία κυρία); Pol. IV.14, 1298a3-9
+  (τὸ βουλευόμενον κύριον)
+| Once-only enactment of ratified proposals: μαρτυρίαι are examined and brought
+  in (εἰσφέρειν, the assembly verb for votes and motions alike), each proposal
+  is held until κυρία, then released exactly once in `Kairos` order — minerva's
+  `Ideal` machine over an ethos-owned `Gate`. The passages name one scheduled
+  meeting `κυρία` and the authoritative deliberative organ; the gate, order,
+  and exactly-once semantics are model machinery. See adaptations.
+
+| `Ψήφισμα` / `Νομοθεσία` (the decree / the prevailing decree per matter, as the model's standing law)
+| V.10, 1137b27-32 (τὸ ψήφισμα πρὸς τὰ πράγματα, the Lesbian rule); X.9,
+  1180a19-24 (νόμος as λόγος with ἀναγκαστικὴ δύναμις); Pol. II.8,
+  1269a14-24; V.7, 1134b18-24 (τὰ ψηφισματώδη in the νομικὸν δίκαιον)
+| The enactment consumer: a released proposal joined at the trust boundary to
+  its verified deed record and its κύρωσις is a `Ψήφισμα` (one particular
+  enactment); `Νομοθεσία` keeps, per matter, the decree that prevails
+  (`κρατεῖ`: weight κατ' ἀξίαν first, `Kairos` lex-posterior tiebreak).
+  Aristotle keeps decree and law apart: Pol. IV.4 1292a32-37 condemns the
+  state run by decrees, where laws do not rule, «οὐθὲν γὰρ ἐνδέχεται ψήφισμα
+  εἶναι καθόλου», and V.10 and X.9 ground the distinction and law's
+  compulsory force. The model, by R-8 and R-43, promotes each prevailing
+  decree to the standing standard for its matter: the decree-to-law
+  adaptation recorded below. The lemma carries that departure as
+  `παρέκβασις`; whether the public name should say decree is a proposal to
+  the owner. Under P-21 after RQ47, the entry is "a decree selected by the
+  model and given a standing, general use". The ordering is a model choice.
+  V.7 gives such enactments a textual place inside political justice: «τοῦ δὲ
+  πολιτικοῦ δικαίου τὸ μὲν φυσικόν ἐστι τὸ δὲ νομικόν» (V.7 1134b18-19), and
+  the νομικόν includes «ὅσα ἐπὶ τῶν καθʼ ἕκαστα νομοθετοῦσιν, οἷον τὸ θύειν
+  Βρασίδᾳ, καὶ τὰ ψηφισματώδη» (V.7 1134b23-24). An entry thus answers to
+  νομικὸν δίκαιον in V.7's sense without being a νόμος in Aristotle's; its
+  standing use as law remains the adaptation. The νομικόν is indifferent at
+  first, «ὅταν δὲ θῶνται, διαφέρει» (V.7 1134b21), the verb of
+  `Νομοθεσία::τιθέναι`.
+  See adaptations.
+
+| `ΚρίσιςὉμονοίας` / `ΔιαφορὰΝόμου` (political-concord
+  judgement / conflicting laws)
+| IX.6, 1167a22-b16
+| A canonical comparison of two `Νομοθεσία` registers. Concord requires
+  non-empty exact agreement on every matter present in either register; the
+  verdict exposes common matters, one-sided decrees, and paired conflicts.
+  IX.6 grounds concord in shared decisions about important common action, not
+  register equality; this is a bounded public-evidence proxy. See adaptations.
+
+| `ἨθικὸνΦάσμα` (ethical spectrum)
+| II.6-7 (order: II.7, 1107a33-1108b10); V.1, 1129a31-b11; V.5, 1133b30-1134a13
+| Enum of the model's 29 spectrum positions: nine named means selected from
+  II.7, each with its two named vices, plus justice with its single contrary
+  ἀδικία. The Greek type name is a model coinage, not an Aristotelian
+  category; see adaptations.
+
+| `Ἠθική` (ethical virtue: the catalogue row)
+| II.7, 1107a33-1108b10; V.5, 1133b32-1134a1
+| One variant per row, named by its virtue. Every API that asks "which virtue's
+  axis" takes it: the `Ἑκτικόν` projection, the `Σωφρονιστής`, and the adapter's
+  state index (`catalogue_index`, `ΑΡΙΘΜΟΣ_ΑΡΕΤΩΝ`). `Ἠθική::τριάς` is `None`
+  exactly for justice.
+
+| `Διαγραφή` (outline), `Διαφορά` (distinction), `ΠρὸςΤὸΔέον` (relative to what is called for)
+| II.6 1106b18-24, II.7 1107a29-b15
+| One description in a passage, indexed by row and optionally by one or
+  more positions. The name follows «ληπτέον οὖν ταῦτα ἐκ τῆς διαγραφῆς»
+  (II.7 1107a32-33). The grouping and the cross-references are editorial.
+  Each distinction concerns a particular respect. Only some have the form
+  of excess, deficiency or acting as one should. See R-46.
+
+| `Λεγόμενον` (what is said)
+| II.7 1107b25-1108a3, IV.4 1125b5-25
+| A passage with its own distinctions. It may be read without any
+  catalogue row. The same description of a person as φιλότιμος can
+  express praise or blame on different occasions. See R-47.
+
+| `Τριάς` (triad)
+| II.8, 1108b11-15 and 1108b35-1109a19
+| The nine rows with a mean between two vices. Only a triad carries the II.6-9
+  algebra's positions (`κατὰ_κατάστασιν`, `ἄκραι_κακίαι`) and the per-row II.8
+  datum `μᾶλλον_ἐναντία`, so no caller can obtain a contrary vice for justice
+  without handling its absence.
+
+| `ἨθικὸνΦάντασμα` (ethical appearance)
+| _De Anima_ III.3, 428a1-2; III.7, 431a14-17 and 431b2-10; NE III.4,
+  1113a15-b2; III.5, 1114a31-b3
+| Trait grouping model positions that present an ethical aspect. φάντασμα is
+  borrowed from Aristotle, but the ethical trait and catalogue are adaptations.
+  Every implementor maps to one closed-catalogue `ἨθικὸνΦάσμα`; name, state,
+  and row (`Ἠθική`) are derived rather than independently asserted. The trait is sealed;
+  it provides polymorphism over the catalogue, not an extension point.
+
+| `ἨθικὴΚατάστασις` (ethical state)
+| II.6, 1106b36-1107a2
+| `Μέσον` / `Ὑπερβολή` / `Ἔλλειψις`: mean, excess, deficiency. The labels
+  are placed by the object's mean, «μέσον τὸ ἴσον ἀπέχον ἀφʼ ἑκατέρου τῶν
+  ἄκρων» (II.6 1106a29-30). The virtue's mean is relative to us and
+  determined by reason as the prudent person would determine it (1106b7,
+  1106b36-1107a2); that mean is not represented. Three labels are the model's
+  discretisation. As a projected lean,
+  `Μέσον` means no lean, not virtue. The labels classify; the fitting
+  response relative to us is not one of them (see the discretisation
+  adaptation). Ἀδικία's state is `Ὑπερβολή` (see
+  adaptations).
+
+| `τέλος` / `φάσματα` (aim / co-engaged catalogue positions)
+| III.3, 1112b11-20 (distinction, not a type prescription)
+| The posited act-kind and further catalogue labels. The latter do not encode
+  how an end is achieved; practical means remain unrepresented (R-44).
+
+| `σφραγίς` (seal)
+| —
+| Ed25519 signature on a πρᾶξις attesting authorship (not Aristotelian).
+
+| `Kairos` / `ταὐτότης` (right time / identity)
+| II.6, 1106b21 (ὅτε δεῖ)
+| Hybrid logical timestamp (from `minerva`) with a kairotic tag; `Ταὐτότης` is
+  the station identity (`NonZeroU32`), carried per-provider, not a process global.
+  The kairotic is live on the deed axis (deliberation's ὅτε-judgement, via
+  `Βούλευμα::καιρικόν`); ledger stamps mint it 0 by pinax's posture, so it is
+  value-inert in the νόμος prevail order (see the circumstances adaptation).
+|===
+
+Adapter concepts (crate `ethos-infer`, module `μηχανή`): `ΜηχανικὸνΒουλευτικόν`
+(a machine βουλευτικόν) and `ΜηχανικὸνἙκτικόν` (a machine ἑκτικόν: the deterministic
+ἐθισμός recurrence behind the disposition, II.1-4). Their burn internals
+(`EthicalClassifier`, `EmbeddingAutoencoder`) and the habituation-dynamics knobs
+(`HabituationCurve`) are English by the naming convention, having no Aristotelian
+referent.
+
+== The doctrine of the mean as types
+
+Virtue is a mean (μεσότης) between excess (ὑπερβολή) and deficiency
+(ἔλλειψις) (II.6, 1106b27). The `ἠθικὰ_φαντάσματα!` macro is the single
+declaration of the catalogue and admits two row shapes: a triad
+`(ἀρετή, ὑπερβολή, ἔλλειψις) => μᾶλλον_ἐναντία`, and a dyad `(ἀρετή; κακία)`.
+It generates a zero-sized type per position, the `Copy` position enum
+(`ἨθικὸνΦάσμα`), the row enum (`Ἠθική`), the triad enum (`Τριάς`), the counts,
+and the tables. This is compiler-checked catalogue structure. It is not a claim
+that every Aristotelian mean fits the catalogue.
+
+The nine triads select the represented means from II.7
+(1107a33-1108b10), and their declaration order in `ἠθικὰ_φαντάσματα!` follows
+that passage. This declaration also generates the canonical ordinals used by
+deterministic evidence ordering and the adapter's per-virtue slots. The nameless
+mean concerning small honours and the non-virtue affective means are excluded.
+δικαιοσύνη comes last because II.7 defers its equivocal means to Book V, where
+V.5 (1133b32-1134a1) says it is a mean not in the same way as the other
+virtues, and that ἀδικία belongs to both extremes. It is declared as the text's
+own dyad:
+
+[cols="2,2,2,2,3",options="header"]
+|===
+| ἀρετή (mean) | ὑπερβολή (excess) | ἔλλειψις (deficiency) | more opposed (II.8) | NE locus
+
+| Ἀνδρεία | Θρασύτης | Δειλία | Δειλία (II.8, 1109a2-3) | III.6-9, 1115a-1117b
+| Σωφροσύνη | Ἀκολασία | Ἀναισθησία | Ἀκολασία (II.8, 1109a3-5, 1109a14-19) | III.10-12, 1117b-1119b
+| Ἐλευθεριότης | Ἀσωτία | Ἀνελευθερία | Ἀνελευθερία (IV.1, 1122a13-16) | IV.1, 1119b-1122a
+| Μεγαλοπρέπεια | Βαναυσία | Μικροπρέπεια | not stated | IV.2, 1122a-1123a
+| Μεγαλοψυχία | Χαυνότης | Μικροψυχία | Μικροψυχία (IV.3, 1125a32-34) | IV.3, 1123a-1125a
+| Πρᾳότης | Ὀργιλότης | Ἀοργησία | Ὀργιλότης (IV.5, 1126a29-31) | IV.5, 1125b-1126b
+| Ἀλήθεια | Ἀλαζονεία | Εἰρωνεία | Ἀλαζονεία (IV.7, 1127b31-32) | IV.7, 1127a-1127b
+| Εὐτραπελία | Βωμολοχία | Ἀγροικία | not stated | IV.8, 1127b-1128b
+| Φιλία | Ἀρέσκεια | Δυσκολία | not stated (IV.6, 1127a11-12) | IV.6, 1126b-1127a
+| Δικαιοσύνη 2+| Ἀδικία (both extremes) | no triad | V.1, 1129a31-b11; V.5, 1133b30-1134a13
+|===
+
+II.8 (1108b35-1109a19) says that for some virtues the deficiency, for others
+the excess, is more opposed to the mean, from two causes: one from the thing
+itself (1109a5-12), one from ourselves (1109a12-19). The catalogue records this
+as `Τριάς::μᾶλλον_ἐναντία`, declared beside each triad with its locus: six rows
+are attested, and for magnificence, wit, and the social mean the text names no
+side (IV.6 says only that the extremes appear opposed to each other because the
+mean is nameless). II.9 1109a30-35 makes retreating from the more opposed
+extreme the first corrective rule; the adviser deliberately does not use it
+(ruling R-23).
+
+The detailed accounts qualify this uniform shape. III.6-9 treats courage over
+both fear and confidence: `Θρασύτης` selects excess confidence, while cowardice
+combines excessive fear with deficient confidence. III.10-12 expressly leaves
+the rare temperance deficiency unnamed; `Ἀναισθησία` normalises the passage's
+`ἀναισθησία` as a catalogue label. IV.1 makes liberality two-dimensional too:
+prodigality exceeds in giving and lacks in taking, while illiberality reverses
+those relations. IV.2 gives both `ἀπειροκαλία` and `βαναυσία` for magnificence's
+excess; the enum selects `Βαναυσία`. IV.3 makes magnanimity a mean relative to
+worth in honour, despite being extreme in scale. The enum triads are therefore
+total catalogue positions, not a claim that every virtue is one scalar axis.
+
+Three rows presuppose means for their exercise. Liberality is relative to the
+giver's means (IV.1 1120b7-11), and the same lines compare persons: «οὐθὲν
+δὴ κωλύει ἐλευθεριώτερον εἶναι τὸν τὰ ἐλάττω διδόντα, ἐὰν ἀπʼ ἐλαττόνων
+διδῷ». The comparative is public in principle, from resources, recipients,
+reasons, and manner, but the text gives no gift-to-wealth ratio, and a
+comparison needs those premises stated (RQ20 §6.2, §9.6; P-15); magnificence concerns great expenditure and
+magnanimity great honours; and I.8 1099a31-b8 makes external goods the
+instruments of many fine acts. Realisation reads only aim and lean, so any
+agent can realise `Ἐλευθεριότης`, `Μεγαλοπρέπεια`, or `Μεγαλοψυχία`;
+resources and opportunity are not modelled. The rows are flagged, not
+restricted: R-41 rules that such givens, once a consumer needs them, ride on
+`Περί` and never enter a verdict, and this flag stays documentation.
+
+II.7 itself marks several labels as stipulations or approximations: the rare
+temperance deficiency is called `ἀναίσθητοι`; the anger terms are assigned
+around mostly nameless states; `φιλία` names the social mean by resemblance;
+and magnificence's excess is given as both ἀπειροκαλία and βαναυσία, of which
+the catalogue selects `Βαναυσία`. These are text-attested choices, not an
+exhaustive taxonomy.
+
+=== Reading the descriptions behind a position
+
+Calling `Δειλία` a deficiency answers only half the question. In what
+respect? «ὁ δʼ ἐν τῷ μὲν φοβεῖσθαι ὑπερβάλλων τῷ δὲ θαρρεῖν ἐλλείπων
+δειλός» (II.7 1107b3-4). One and the same description pairs too much fear
+with too little confidence. The rash person exceeds in confidence. The
+passage leaves that person's fear unspecified and gives excessive
+fearlessness its own unnamed case. III.7 1115b17-24 also asks what the
+courageous person endures and for what end.
+
+Use `Ἠθική::διαγραφαί()` to read a whole row, including gaps in the
+catalogue. Use `ἨθικὸνΦάσμα::διαγραφαί()` for the passages indexed under
+one label. To ask what is said together, test the distinctions inside one
+record. For example, the following selects the joint description of
+illiberality while leaving its two partial forms separate.
+
+[source,rust]
+----
+use ethos::ἦθος::{Διαφορά::{Δόσις, Λῆψις}, ΠρὸςΤὸΔέον::*, ἨθικὸνΦάσμα};
+
+let both = [Δόσις(Ἔλλειψις), Λῆψις(Ὑπερβολή)];
+let mut paired = ἨθικὸνΦάσμα::Ἀνελευθερία.διαγραφαί()
+    .filter(|δ| δ.λεγόμενον().περιέχει(&both));
+let passage = paired.next().unwrap().χωρίον();
+----
+
+`cargo run -p ethos-cli -- inspect --text Ἐλευθεριότης` prints the row
+with its catalogue labels in brackets. Omit the row to read all ten.
+The descriptions preserve several differences the table above obscures.
+
+* II.7 1107b9-15 pairs giving and taking in opposite directions and calls
+  the sketch provisional. IV.1 1121b15-21 separates the two faults of
+  illiberality. Many prodigal people also take from the wrong sources
+  and are illiberal in that respect (IV.1 1121a30-31). Both labels lead to
+  that one passage. Source and quantity of a receipt are different questions.
+* The vulgar spender can spend too little where much is called for and too
+  much where little is called for (IV.2 1123a19-27). The great-souled
+  person is extreme in scale and mean in relation to worth. Someone of
+  modest worth claiming just that much also gets the relation right, yet
+  falls outside magnanimity (IV.3 1123b5-15).
+* The quick-tempered can stop quickly. The bitter stay angry a long time
+  (IV.5 1126a8-20). `Ὀργιλότης` indexes both under the tentative broad
+  name for excess (IV.5 1125b26-30). Pooling them would manufacture a
+  single contradictory description.
+* The social mean resembles friendship without requiring affection
+  (IV.6 1126b19-24). The desire to please for one's own advantage
+  distinguishes the flatterer from the ἄρεσκος (II.7 1108a26-30).
+  The flatterer has a name and no dedicated position. An empty
+  `φάσματα()` says only that the catalogue lacks a corresponding label.
+* In a distribution to oneself V.5 1134a1-12 gives both sides of
+  injustice, more of the beneficial and less of the harmful. In a
+  distribution between others the deviation can go either way. The
+  catalogue's single excess code cannot convey whose share is at issue.
+
+The distinctions are selected readings of the cited excerpts. An omitted
+respect remains open. In particular, `ὩςΔεῖ` records what the text says
+about a type of response. It supplies no test of the fitting response in
+a particular situation (II.6 1106b36-1107a2). The simulation still uses
+the catalogue for action, formation, correction and judgement.
+
+=== A mean without a catalogue row
+
+Aristotle first distinguishes great honour from small (II.7 1107b25-27).
+He calls the person who goes too far φιλότιμος and the one who falls short
+ἀφιλότιμος. Then he says we sometimes use either name of the person at the
+mean (II.7 1107b28-1108a3). The two occasions have separate entries.
+Neither name uniquely identifies a position.
+
+IV.4 1125b9-17 explains the change of standard. In praise, the comparison
+is «μᾶλλον ἢ οἱ πολλοί» (IV.4 1125b16). In blame it is «μᾶλλον ἢ δεῖ»
+(IV.4 1125b17). More than most people desire can still be fitting.
+The earlier rebuke also names the source from which honour is sought.
+The praised disposition itself remains «μεσότης οὖσα περὶ τιμὴν ἀνώνυμος»
+(IV.4 1125b21-22). Giving it the name of either extreme would lose the
+point of the example.
+
+[source,rust]
+----
+use ethos::ἦθος::{Διαφορά::*, Λεγόμενον};
+
+for reading in Λεγόμενον::ζητεῖν(&[Φιλότιμος, Ἐπαινεῖσθαι]) {
+    println!("{}", reading.χωρίον());
+}
+----
+
+The query visits each row description once, including those with several
+labels or none, then the readings on lesser honours. It keeps one excerpt
+as the unit of support. Repetitions and order of the requested distinctions
+do not matter. An empty request returns all readings. A missing match
+means only that this selection offers no single witness.
+
+Five readings, including both separate faults in IV.1 1121b19-21,
+could disappear without changing a single yes-or-no answer. Returning
+the passages keeps that distinction visible. See the
+link:../proofs/README.adoc#_passage_search[analysis of existence and counts].
+
+To compare uses in the CLI, run the following from the repository root.
+Omit the final word to see all uses of that name, or both final words to
+read the whole selection on lesser honours.
+
+[source,sh]
+----
+cargo run -p ethos-cli -- inspect --text 'μικρὰ τιμή' φιλότιμος ἔπαινος
+cargo run -p ethos-cli -- inspect --text 'μικρὰ τιμή' φιλότιμος ψόγος
+----
+
+== Apparent end, choice, and action
+
+The end of wish appears good according to the agent's character (III.4
+1113a15-b2; III.5 1114a31-b3). Choice, προαίρεσις, is distinct from wish and
+concerns what is toward the end (III.2 1111b19-30); it is deliberative desire
+for what is in our power (III.3 1113a9-12) and the origin of action (VI.2
+1139a31-33). The code turns these relations into an ownership boundary without
+claiming to represent the interior choice itself:
+
+* `Γνώμη` carries `φαινόμενον_τέλος` and `φαινόμενα_φάσματα`: the merely apparent.
+* `Πρᾶξις` carries `βουλητόν` (the typed aim), `ἡγεμονικόν` (the deliberated
+  leading virtue), and `φάσματα` (the co-engaged catalogue positions): the declared
+  action content. Aristotle has the word of a people's way of life, «ἡγεμονικὸν
+  καὶ πολιτικὸν ζήσεται βίον» (Pol. VII.6 1327b5), not of a virtue leading a deed;
+  his nearest term for the deliberating agent, «εἰς τὸ ἡγούμενον» (III.3 1113a6),
+  names the agent's ruling part. The aim keeps its type `T`; the leader and positions are type-erased to
+  `ἨθικὸνΦάσμα`, since deliberation may reassign the leader to any virtue and the
+  positions span triads (see the composite-leading-virtue adaptation).
+
+The asymmetry is type-level and deliberate. `Γνώμη` type-erases the apparent end
+to `ἨθικὸνΦάσμα` (a mere φαινόμενον recorded as a spectrum position, now readable
+via `φαινόμενον_τέλος()` / `φαινόμενα_φάσματα()`), whereas only `Πρᾶξις<T>` keeps
+the concrete end-type `T`: the model commits to a determinate declared aim,
+while an appearance does not. Both ends are apparent: for each agent the
+wished end is τὸ φαινόμενον (III.4 1113a23-24), so the contrast is recorded
+versus committed, not apparent versus choiceworthy. This is not a claim that Aristotle makes
+προαίρεσις choose the end. Whether a deed was κατὰ προαίρεσιν is likewise
+not carried: the deed declares only whether deliberation preceded it
+(`Ἑκούσιον`, R-39/R-45; see the declared-kind adaptation). `Γνώμη` therefore
+is not generic over an end-type at all (its sole inhabitant had always been
+`Γνώμη<ἨθικὸνΦάσμα>`).
+
+An unsealed `Πρᾶξις` may carry many `Γνῶμαι`. Builder insertion checks that
+an independently constructed opinion has the deed's `Περί`; `νέα_γνώμη`
+inherits that matter without a caller override. This shared-matter invariant
+is a model boundary, not identity of an action or warranted ethical agreement.
+Removing the optional matter argument is an intentional pre-release API break.
+The collection is not an implemented procedure for resolving choice. _De Anima_
+III.7 431a14-17 and 431b2-10 places phantasmata in practical thought and
+deliberation; NE III.3 1113a2-12 makes the object of choice the determinate
+result of deliberation and defines choice as deliberative desire. Neither
+passage specifies the
+record collection or identifies `Γνώμη` records with phantasmata.
+
+`Πράττων::πράττειν` takes a caller-supplied aim (`τέλος: T`) and matter (`Περί`),
+deliberates through `Βουλευτικόν`, and preserves that aim in `Πρᾶξις<T>`.
+III.3 1112b11-16 distinguishes the posited end from deliberation about how and
+through what it can be achieved. VI.12 1144a7-9 says virtue makes the aim
+*right*, while practical wisdom concerns what is toward it. The API preserves
+the declared aim; it does not establish its rightness or the agent's virtue,
+and it deliberately admits vicious aims. Likewise, returning a `Βούλευμα`
+does not certify εὐβουλία: VI.9 1142b17-22 distinguishes attaining a bad aim
+from deliberating well.
+
+Deliberation may also end without a deed. III.3 gives the one search two
+terminations, «κἂν μὲν ἀδυνάτῳ ἐντύχωσιν, ἀφίστανται … ἐὰν δὲ δυνατὸν
+φαίνηται, ἐγχειροῦσι πράττειν» (1112b24-26), and the port and the agent
+return either (`Βουλευθέν`, R-33). The end stays posited: III.5 1114b16-21
+leaves open whether it appears by nature or partly through us, so the model
+generates no wish, and the re-test reason (`ΤέλοςἈνασκεπτέον`) carries no
+new end. A desist is not certified as right, since the coward also desists
+(IX.4 1166b10-11).
+
+The required `ἡγεμονικόν` and possibly empty co-engaged catalogue positions are the
+model's representation of the faculty's result. The port supplies no endoxic
+revision protocol, and the action core does not consume a `Γνώμη` trail.
+After successful deed construction, the core habituates once from its leader
+and co-engaged positions; a desist constructs nothing and habituates nothing. II.1 1103b21-25 grounds formation through like activities; the
+post-construction update, error ordering, and field selection are model
+invariants, not an Aristotelian algorithm. This private formation precedes
+sealing and remains if the caller drops the unsealed deed (R-19); public
+judgement still requires verified sealed evidence.
+
+R-20 gives the same action core a distinct requital verb:
+`Πράττων::ἀνθυπηρετεῖν` requires one caller-chosen deed seal and commits it
+as `ἀνθ_οὗ`; ordinary `πράττειν` commits none. The name follows V.5's
+`ἀνθυπηρετῆσαι`, but caller selection, an owned seal, and the split
+methods are model/API decisions. The target need not be locally present, and
+the actor neither validates nor retains a response graph.
+
+== Kairos, hexis, and habituation
+
+Virtue acts at the right time, toward the right people, for the right end, in the
+right way (II.6, 1106b21). Timestamps therefore use `minerva`'s hybrid logical
+clock with a 16-bit "kairotic" tag, approximating qualitative καιρός on top of
+causal order rather than wall-clock χρόνος. `Ἕξις` is the disposition formed by
+habituation (ἐθισμός, II.1, 1103a26-b25), now modelled as an opaque recurrent hidden
+state (below). The text supplies formation through like activities; the hidden-state
+representation, deed update, and projection-only read are model boundaries.
+
+This is distinct from training the μηχανή, and NE II.1 1103a14 draws the line for us:
+moral virtue comes from ἔθος (habit), intellectual virtue from teaching and ἐμπειρία.
+`ethos-train` trains the _faculty's_ contextual judgement (the classifier and
+autoencoder behind `Βουλευτικόν`), the intellectual side, which needs experience (data)
+and is years out. The agent's `Ἕξις` loop, the moral side, forms through repeated
+`Πρᾶξις` and is pure deterministic domain work: its structure (the `Ἑκτικόν` recurrence
+and the `Πράττων` agent) is built now, gated behind the port so a trained recurrence
+drops in later. The two must not be conflated.
+
+== Documented adaptations
+
+Where Aristotle is continuous, informal, or self-qualifying, we adapt for
+discrete computation. Where the text itself leaves the model open, the
+2026-10-09 architectural audit and the proposed resolution policy are in
+link:open-questions.adoc[]. Each divergence is intentional:
+
+. *Discretisation of the mean.* The mean is "relative to us" and continuous
+  (1106a36-b7). We collapse each virtue to three discrete states
+  (`ἨθικὴΚατάστασις`). The 29-position spectrum is a quantisation of a continuum.
+  The catalogue is a classification of responses, not a scale of virtue: a
+  position labels a deed or aim, never a possession grade, and continence has
+  no position (RQ20 §10, R-44). The hidden recurrence aims its lean at the
+  object mean (`μεταβολή.rs`: «τὸ τοῦ πράγματος μέσον … οὐ τὸ πρὸς ἡμᾶς»,
+  1106a29-32), while the skilled seek «μέσον δὲ οὐ τὸ τοῦ πράγματος ἀλλὰ τὸ
+  πρὸς ἡμᾶς» (1106b7). The two are compatible readings: the object mean
+  places the classification labels, and the mean relative to us is the
+  fitting response, which no label measures.
+
+. *Justice as the text's own dyad.* NE V treats δικαιοσύνη as special: universal
+  justice is "complete virtue" (1129b30), and the catalogue row is the
+  particular justice V.2 seeks, «τὴν ἐν μέρει ἀρετῆς δικαιοσύνην» (V.2
+  1130a14). V.5 (1133b32-1134a1) says justice
+  is a mean not in the same way as the other virtues but because it is of the
+  mean, while ἀδικία is of the extremes. ἀδικία is excess and deficiency at once:
+  for oneself, excess of the simply beneficial and deficiency of the harmful
+  (1134a6-12). V.1 (1129a31-b11) makes the πλεονέκτης one kind of the ἄδικος,
+  not a second vice. The catalogue therefore declares justice as the dyad
+  `(Δικαιοσύνη; Ἀδικία)`, with no deficiency position and no triad algebra
+  (`Ἠθική::τριάς` is `None`). V.10 affirms that the ἐπιεικής takes less, even
+  with the law on his side, and calls equity a kind of justice: «ὁ μὴ
+  ἀκριβοδίκαιος ἐπὶ τὸ χεῖρον ἀλλʼ ἐλαττωτικός, καίπερ ἔχων τὸν νόμον βοηθόν,
+  ἐπιεικής ἐστι, καὶ ἡ ἕξις αὕτη ἐπιείκεια, δικαιοσύνη τις οὖσα» (V.10
+  1138a1-3). Giving equity no position in the catalogue R-23 shapes is a
+  model choice, not a consequence of the passage. R-43 rules on personal
+  equity, "a person's state, exercised in a deed with an account", and holds
+  its institutional form; the catalogue position is not its subject. The one
+  model choice inside the
+  dyad is the reduction of ἀδικία's `ἨθικὴΚατάστασις` to `Ὑπερβολή`. The label
+  matches how the unjust man seems, «διὰ τοῦτο δοκεῖ πλεονέκτης εἶναι» (V.1
+  1129b9-10), not V.1's own name for him, the common term: «ἔστι δʼ ἄνισος·
+  τοῦτο γὰρ περιέχει καὶ κοινόν» (V.1 1129b10-11; παρέκβασις).
+  Consequences, each pinned by a test: realisation on the justice row is total
+  but cancels nothing (justice is realised only from a mean aim with no lean;
+  every other aim and lean realise ἀδικία); appearance on the justice row is
+  `None`; the faculty's justice return type cannot express deficiency; and the
+  `Σωφρονιστής` prescribes justice itself, never ἀδικία, because no contrary
+  exists to pull toward. A settled lean toward ἀδικία is therefore incurable by
+  any aim in this model (cf. III.5 1114a13-21, by analogy). Acts that admit no
+  mean at all (II.6 1107a8-17) remain unrepresentable (ruling R-23). The
+  justice branch of `ἨθικὸνΦάσμα::πραγματοῦσθαι_κατὰ_ἦθος` does not use the
+  three-state `συντιθέναι` (which would return `Μέσον` for `Ὑπερβολή` with
+  `Ἔλλειψις`): on a `Δικαιοσύνη` aim it returns `Ἀδικία` for either extreme
+  lean, so `Ἔλλειψις` passed directly also realises ἀδικία, an input the
+  justice projection (`ῬοπὴΔικαιοσύνης`) never supplies. Read as taking
+  less, that lean is not V.5's deficiency of the harmful, and V.10 makes
+  taking less the equitable man's mark.
+
+. *Φιλία names a virtue Aristotle leaves nameless.* The ninth triad's mean,
+  `Φιλία` (friendliness in social intercourse), is named only by resemblance.
+  II.7 calls it φιλία for convenience, but IV.6 (1126b19) says the state is
+  strictly ἀνώνυμος and "most resembles φιλία" (ἔοικε μάλιστα φιλίᾳ). We adopt
+  `Φιλία` as the spectrum label so the row has a name, which is exactly the
+  resemblance Aristotle draws; it is _not_ the φιλία of Books VIII-IX
+  (friendship proper), which now has a separate judgement module. Its
+  contraries name his persons, not his nouns: II.7 1108a26-30 has the
+  ἄρεσκος (pleasing with no end in view; the κόλαξ, flatterer, pleases for
+  his own advantage) and the δύσκολος/δύσερις (surly and quarrelsome). The
+  abstract nouns Ἀρέσκεια and Δυσκολία are not in the NE; the labels are the
+  model's (renaming them would change sealed bytes).
+
+. *φάντασμα as the trait name.* _De Anima_ III.3 428a1-2 calls a φάντασμα
+  what occurs according to φαντασία; III.7 431a14-17 and 431b2-10 places
+  phantasmata in practical thought and deliberation. NE III.4 1113a15-b2 and
+  III.5 1114a31-b3 separately ground the apparent good and the character-shaped
+  appearance of the end. `ἨθικὸνΦάντασμα` combines those loci as an evocation,
+  not as Aristotle's own taxonomic label. The name is neuter singular
+  (ἠθικὸν φάντασμα, "an ethical appearance"), agreeing in
+  number and gender with the sibling enum `ἨθικὸνΦάσμα`; it was briefly written
+  `ἨθικὰΦάντασμα` (a neuter *plural* adjective on a singular noun), corrected
+  since the public surface is meant to read as grammatical Greek to a fluent
+  reader. The sibling enum
+  `ἨθικὸνΦάσμα` is the same evocation under the same root: φάσμα (apparition,
+  manifestation) is cognate with φάντασμα (both from φαίνομαι, _to appear_), so the
+  enum names the twenty-nine *manifestations* of character. "Spectrum" is only the
+  English gloss for the range of positions; it is not an Aristotelian category
+  or an optical claim. The trait shape and the closed enum remain model machinery.
+  The trait requires conversion into that enum and derives all descriptive
+  metadata from it, so a custom appearance cannot contradict the catalogue.
+
+. *Seal and identity.* `σφραγίς` and `ταὐτότης` are distributed-systems
+  machinery (integrity, station identity) with no NE counterpart. They serve the
+  event-sourced substrate, not the ethics. Identity is per-provider: `Ταὐτότης`
+  (`NonZeroU32`) is handed to `ΠερὶΠάροχος::νέος`, retiring the former process
+  global whose unset state panicked construction. The seal is minted at the
+  provider's commit boundary (which holds that identity), not in deliberation, so
+  a freshly deliberated πρᾶξις is unsealed by design. "Unsealed" is type-enforced:
+  `Πρᾶξις<T, Σ>` carries a sealing typestate (`Ἀσφράγιστος` → `Ἐσφραγισμένη`), and
+  `ΠερὶΠάροχος::σφραγίζειν` performs the transition; the σφραγίς is readable only
+  on the sealed state, so an unsealed πρᾶξις cannot be mistaken for a verifiable
+  one. The seal is a real Ed25519 signature over the committed content (end, leading
+  virtue, co-engaged positions, the `Περί`, the `Kairos`), minted with the provider's injected
+  `ἸδίαΚλείς` and
+  checked by `Πρᾶξις::ἐπαληθεύειν` against the `ΔημοσίαΚλείς`. The public key is the
+  cryptographic identity; `Ταὐτότης` remains the clock's station id (bound into the
+  seal through the `Kairos`). Verification is asymmetric, so a verifier can check
+  authorship without being able to forge it. The γνῶμαι trail is deliberately not
+  part of the sealed commitment: the seal attests authorship and integrity of the
+  declared deed content, not the interior choice or deliberation path.
+
+. *φρόνησις is not collapsed into the deliberative port.* `Πράττων::πράττειν`
+  deliberates through the provider's single `Βουλευτικόν`, reading the agent's
+  projected ἦθος rather than substituting the τέλος for character. This models
+  deliberative operations, not practical wisdom in full. VI.5 defines φρόνησις as
+  a true rational practical disposition concerning human goods (1140b4-6), while
+  VI.9 calls correctness of deliberation εὐβουλία (1142b6-33); VI.13 makes full
+  practical wisdom inseparable from moral virtue (1144b30-1145a6). A `Πράττων`
+  may be vicious, so it is not by construction a φρόνιμος. The earlier `Φρόνησις`
+  port and characterless `Φρόνιμος` adapter were retired because their types proved
+  neither claim. The interim μηχανή composes the deed's `ἡγεμονικόν` from the aim
+  and the agent's projected ἦθος (the character-conditioned realisation derived
+  from the apparent-good premise, below) until the Slice 4 classifier discerns
+  the per-situation leader from the ἔνθεσις.
+
+. *Ἕξις as a private, recurrent hidden state.* Aristotle says dispositions arise
+  from like activities (II.1 1103b21-25), defines ἕξις by how one is disposed
+  toward passions (II.5 1105b19-1106a13), and requires firm agency for virtuous
+  action (II.4 1105a28-b5). De Anima II.1 412a10-28 distinguishes first actuality,
+  like possessing knowledge, from its exercise in contemplation; it does not impose
+  public opacity or deed-only evidence. We model ἕξις as a hidden state stepped
+  recurrently by each deed, behind the `Ἑκτικόν` port, so it is a deterministic
+  hand-rolled recurrence today and a recurrent-neural (LSTM) hidden state once a
+  model exists, with no change to the domain. Two adaptations sit inside this.
+  *(a) A joint carrier with per-row updates in this adapter.* Aristotle's
+  plural ἕξεις share one hidden vector behind the port, and the per-virtue ἦθος
+  is read as a projection of it. The deterministic adapter moves only the
+  deed's own row (inclination and firmness), and co-engaged catalogue positions are empty
+  (R-10), so the rows are separable today. Firmness grows only from like deeds,
+  whose realised kind equals the row's projected kind before the update, since
+  II.1 1103b21-22 forms states from like activities; an unlike deed moves the
+  inclination and leaves the firmness. "Like" is judged at the dead zone's
+  resolution (R-32). Beside the ruling, under P-21 after RQ46: the absence of
+  decay is "a scope decision", not a reading of the text; II.4 1105a32-33's
+  βεβαίως names the sense βεβαιότης borrows and is no warrant for no decay;
+  and the firmness a row keeps after cure is an adaptation, since "No
+  examined passage supports that conservation rule as such."
+  Separable rows are natural-virtue bookkeeping: VI.13 1144b35-1145a2 lets the
+  natural virtues be had apart, but not those by which one is good simply,
+  which arrive with the one φρόνησις. No κυρία ἀρετή is claimed (R-32,
+  promoting P-3). Beside the ruling stands a textual fact: VI.13 1144b4-6
+  and 1144b16-17 make natural virtue innate, while II.1 1103a17-19 makes the
+  rows' states habituated, ἐξ ἔθους; the ruling's wording is under a pending
+  proposal to the owner. *(b) Deed before doer.*
+  The disposition
+  is opaque and gated by a `Σύμβολον` that only the acting `Πράττων` mints: the deed
+  writes the character, the character is read only as a projection into the agent's
+  own deliberation (the faculty never sees the raw `Ἕξις`), and the public
+  `Κανών`/`Κρίσις` fold sees only verified sealed πράξεις, never the disposition.
+  It reports satisfaction of its retained numerical rule (R-30); it does not
+  establish virtue. The evidence boundary is structural, not conventional.
+  This also brackets the data problem twice over: the
+  recurrence runs on the typed πρᾶξις sequence, needing neither semantic embeddings
+  nor the classifier.
+
+. *Aim and leading virtue are distinct (the composite deed).* The model represents
+  a deed with one required catalogue position leading and zero or more
+  co-engaged catalogue positions (`φάσματα`). *(a) The aim* (`βουλητόν: T`) is supplied by the caller and preserved
+  through deliberation. VI.12 1144a7-9 concerns the rightness of the aim; retaining
+  `T` proves neither that rightness nor possession of virtue. *(b) The leader*
+  (`ἡγεμονικόν: ἨθικὸνΦάσμα`) is declared by the sealing station. On the
+  `Πράττων` path it is the position the faculty realised, which may differ
+  from the aim. The builder is public, so any provider, or the CLI `community`
+  command, may seal a declared leader that no faculty realised; the seal
+  attests authorship, not deliberation, and judges read declarations. Neither
+  field is restricted to virtuous positions.
+  *Catalogue positions are not practical means (S-6, R-44).* III.3 1112b15-20
+  asks how and through what the end can be achieved. `φάσματα` supplies no
+  action, instrument, dependency, or end-directed relation. The list's order
+  is retained, duplicates within it are rejected at deed construction, and
+  the leader may also occur in it. `Γνώμη::φαινόμενα_φάσματα` carries the
+  corresponding apparent labels. This descriptive naming claims no new
+  Aristotelian category; the signature authenticates declared labels, not
+  their practical adequacy.
+  *Habituation uses the realised leader and co-engaged catalogue positions.* II.1 1103b21-25
+  grounds formation through like activities. Selecting those fields, excluding
+  the declared aim from the update, and assigning primary/support weights are
+  model decisions. Thus a mean aim whose deeds repeatedly realise an excess can
+  settle the model toward that excess. The interim faculty supplies the R-10
+  composition; contextual catalogue selection remains the Slice 4
+  classifier's job. Practical means need their own representation (R-44). No endoxic revision of the leader is implemented by this port.
+
+. *Deliberation may desist (III.3's two terminations).* «Κἂν μὲν ἀδυνάτῳ
+  ἐντύχωσιν, ἀφίστανται, οἷον εἰ χρημάτων δεῖ, ταῦτα δὲ μὴ οἷόν τε
+  πορισθῆναι· ἐὰν δὲ δυνατὸν φαίνηται, ἐγχειροῦσι πράττειν» (III.3
+  1112b24-26). The model makes the pair one outcome type,
+  `Βουλευθέν { Ἐγχειρεῖν, Ἀφίστασθαι }`, at the port and at the agent (R-33,
+  promoting P-2). Desisting is a completed deliberation, not a procedure fault, so it
+  is an `Ok` outcome. It builds no deed, mints no stamp, and does not
+  habituate, and `Ἄπρακτον` hands the aim and matter back unchanged. The
+  port's reasons are `Ἀδύνατον`, the only ground III.3 names, and
+  `ΤέλοςἈνασκεπτέον`: the given end is re-examined as a means to a further
+  end, since «αἱ δὲ πράξεις ἄλλων ἕνεκα» (1112b32-33) and one may
+  deliberate well «πρός τι τέλος» (VI.9 1142b28-29). It carries no new end,
+  because ends are posited (1112b15) and III.5 1114b16-21 leaves their source
+  open. Four limits stay honest. *(a)* Abstaining also habituates (II.2
+  1104a33-35); a desist forms nothing here. *(b)* The type does not judge
+  whether desisting was right: the same verb names the coward's and the
+  small-souled man's desisting (IX.4 1166b10-11; IV.3 1125a25-27). *(c)* A
+  desist leaves no record and is invisible to every judge; under law it is
+  neither equity (R-43) nor disobedience. *(d)* The interim faculty desists
+  only on the brief path, when the agent's accepted pulls are contrary or do
+  not fit the aim (R-35); `Ἀδύνατον` needs the Slice 4 classifier, which
+  reads the situation.
+
+. *Admonition is a reason to answer (I.13, VI.10, IV.6, VI.11).* I.13
+  takes admonition as evidence that the non-rational part is persuaded by
+  reason, «μηνύει καὶ ἡ νουθέτησις καὶ πᾶσα ἐπιτίμησίς τε καὶ παράκλησις»
+  (1102b33-34), as one «has λόγος» of a father and friends (1102b31-32).
+  There admonition reaches the non-rational part, which listens «ὥσπερ τοῦ
+  πατρὸς ἀκουστικόν τι» (I.13 1103a3); here it reaches the deliberative
+  route only, and the non-rational part only through the deed and
+  habituation. The model renders this as a `Νουθέτησις` the agent must answer, not a
+  command, since σύνεσις judges what another says and is «κριτικὴ μόνον»
+  (VI.10 1143a10, 1143a13-15). The answer's stances are IV.6's two verbs,
+  «ἀποδέξεται ἃ δεῖ καὶ ὡς δεῖ, ὁμοίως δὲ καὶ δυσχερανεῖ» (1126b18-19), plus
+  being at a loss. IV.6 concerns pleasures and pains «τὰς ἐν ταῖς ὁμιλίαις
+  γινομένας» (1126b30-31); the verbs are borrowed for a stance toward a
+  stated reason. Because IV.6 makes the extremes the one who accepts
+  everything and the one who objects to everything (1126b12-17), no stance
+  is preset. VI.11 asks for heed to the undemonstrated φάσεις of the
+  experienced «οὐχ ἧττον τῶν ἀποδείξεων» (1143b11-14), which names the
+  brief, `Φάσεις`; heed is not obedience. Only an accepted pull is put
+  forward, beside the agent's aim: «τὰ γὰρ διὰ τῶν φίλων διʼ ἡμῶν πως
+  ἐστίν· ἡ γὰρ ἀρχὴ ἐν ἡμῖν» (III.3 1112b27-28). The distributed measure is
+  MacIntyre's relocation of the φρόνιμος of II.6 1106b36-1107a2 and III.4
+  1113a29-33 (AV pp. 216-218; DRA pp. 96-97, 105, 148-150; the φρόνιμος row
+  of the relocation table in link:open-questions.adoc[]), not Aristotle's
+  text: II.6 and III.4 point at a person, and no person, fold, or tier here
+  is the φρόνιμος (R-34, promoting P-1 and P-4). Four limits stay honest.
+  *(a)* The speaker is declared, not signed. *(b)* Corrective advice, both
+  verdicts, and ratified ἔνδοξα can be delivered; a verdict comes with the
+  deeds it counted and is recorded, never operative (R-36); ratified ἔνδοξα
+  come as the released decree with its counted endorsements, recorded,
+  never operative, and with no stamp witness (R-37), kept to its own matter
+  (R-38).
+  *(c)* Consideration is
+  declared by the host. *(d)* Since R-35 an accepted pull is operative in
+  the interim faculty (next adaptation); nothing answered writes the
+  `Ἕξις`.
+
+. *The accepted pull is the agent's own drag (II.9, III.3).* II.9 gives the
+  corrective to the agent himself, «εἰς τοὐναντίον δʼ ἑαυτοὺς ἀφέλκειν δεῖ»
+  (1109b4-5), and III.3 counts what comes through friends as ours, «τὰ γὰρ
+  διὰ τῶν φίλων διʼ ἡμῶν πως ἐστίν· ἡ γὰρ ἀρχὴ ἐν ἡμῖν» (1112b27-28). The
+  model lets the agent's acceptance of an admonition's pull move its
+  deliberation by one rule, `Φάσεις::ἀναγινώσκειν` (R-35). No candidate
+  for the aim's row leaves deliberation as it was. Exactly one accepted
+  direction whose mean is the aim is adopted: the interim faculty drags the
+  projected lean, `ῥοπή ⊕ ε`, as on the corrective path, and the pull is
+  sealed beside the mean aim, so adoption and correction leave the same
+  deed and draw the same next advice. Contrary accepted pulls, or an aim off
+  the mean, desist with `ΤέλοςἈνασκεπτέον`, «ἀφίστανται» (1112b24-25),
+  rather than cancel or substitute the mean for the aim. The texts give
+  the direction, not the procedure: the three outcomes, the refusal to
+  tally, and both desist cases are modern choices. Two limits stay honest.
+  *(a)* "Accepted" is declared by the host; the rule cannot tell acceptance
+  «ὡς δεῖ» (IV.6 1126b18-19) from the ἄρεσκος's. *(b)* Nothing outlives the
+  episode, and H1, H3, and H6 remain unrepresentable.
+
+. *Public deed criteria under a retained tunable standard.* Aristotle's σπουδαῖος is
+  himself «ὥσπερ κανὼν καὶ μέτρον» of what is good (III.4 1113a33). This motivates
+  inquiry into public evidence without supplying a numerical test for virtue.
+  The current result reports satisfaction of its retained rule (R-30).
+  Here `ἐκ τῶν ἔργων` names the project's public-evidence policy, not a quotation
+  from I.7: I.7 1098a16-18 identifies the human
+  good with activity of soul according to virtue, while II.1 1103a31-b25 supplies
+  formation through actions. `Κανών::κρίνειν` accepts only a `ΒεβαιωμένονΠεπραγμένον` and
+  reads its leading virtue (`ἡγεμονικόν`, ἐκ τῶν ἔργων, not the aim, and never the
+  `Ἕξις`, so deed-before-doer holds) and renders a `Κρίσις`. Two adaptations sit
+  inside. Signature verification proves the deed's authorship and integrity, not the
+  agent's knowledge, choice of the act for itself, or firm condition. II.4 1105a28-b9
+  requires all three for acting as the virtuous person acts and expressly distinguishes
+  such agency from merely doing a just or temperate thing. `Κανών` is therefore a bounded
+  public-evidence attribution, not proof of the hidden disposition. Each seal counts once,
+  so replay cannot supply the repeated activity on which the
+  attribution rests. The input is the verified record of one agent: `κρίνειν` takes the
+  judged agent's key with the deeds, keeps only deeds that key sealed, deduplicates them by
+  seal, and orders them by sealed `Kairos` with seal bytes breaking ties; the `Κρίσις`
+  names the agent. II.4 1105a28-b5 asks how the doer stands when he acts (ὁ πράττων πῶς
+  ἔχων πράττῃ); I.7 1098a16-20 supplies the complete-life constraint. The model's
+  key identifies the sealer, not a unique person: multiple actors sharing one provider
+  remain indistinguishable. Filtering by key and ordering by stamp are computational
+  choices, not conclusions about Aristotle's theory of personal identity (R-24).
+  Every sealed deed declares whether it was deliberated beforehand; by
+  default the standard counts only those so declared and reports how many it
+  set aside (R-39/R-45, the declared-kind adaptation below). Non-compulsion
+  is an admission assumption, not a proof of action-time knowledge or
+  voluntariness. Later assessments remain separate; automatic ignorance
+  exclusion is superseded (link:open-questions.adoc#p-10[P-10] (3)).
+  *(a) The standard is
+  three discrete, tunable thresholds* where the text speaks qualitatively: a minimum body
+  of deeds (I.7 1098a17-20, one swallow and one day do not suffice), a mean-consistency
+  fraction (repeated like activities form dispositions at II.1 1103b21-25, while virtue
+  aims at the mean at II.6 1106b14-28), and a breadth across virtues (VI.13
+  1144b30-1145a2 denies that the virtues can be separated when prudence is present).
+  That passage concerns full virtue, all had at once with the one φρόνησις, so
+  the breadth threshold borrows its direction only and certifies no κυρία ἀρετή.
+  None supplies the values 3, 80 percent, or 2. The `ἀριστοτελικός` defaults are
+  NE-grounded model choices; a caller sets others via `νέος`. A fixed rule is
+  the case V.10 sets against the Lesbian lead rule, which «πρὸς γὰρ τὸ σχῆμα
+  τοῦ λίθου μετακινεῖται καὶ οὐ μένει» (V.10 1137b30-31): the thresholds do
+  not fit themselves to the matter. *(b) The contextual
+  judgement sits upstream.* Each deed's `Μέσον` label is fixed when the deed is
+  constructed (its declared `ἡγεμονικόν`). That the deed hit the mean is not claimed,
+  since II.6's δεῖ is not carried (see the circumstances adaptation). The attribution
+  is a deterministic, weight-free aggregate over those committed labels: a structural
+  `Κανών`, not a learned
+  judge. A learned holistic judge, if ever wanted, extracts to a port behind which this is
+  the default, exactly as `Βουλευτικόν`/`Ἑκτικόν` do. The `Κρίσις` carries its exact
+  `Κανών` and aggregate evidence (deed count, mean-led count, and distinct virtue
+  rows with mean-led deeds). `πληροῖ_τὸν_κανόνα()` derives the same conjunction
+  from those retained values; each condition is separately inspectable. The
+  old `σπουδαῖος()` predicate is removed in this intentional pre-release API
+  change, and CLI wording is scoped to the rule. Failure need not establish
+  vice; success does not supply II.4's agency conditions. Zero minimum count
+  and breadth still admit an empty record, even at 100 percent consistency:
+  the existing integer comparison is then zero against zero. This is a
+  configured rule outcome, not evidence of virtue. No thresholds, classification,
+  attribution, deduplication, or privacy policy changed.
+  `Κρίσις::σειραὶ_μέσων` exposes `Ἠθική` rows, so it cannot contain a vice position;
+  it does not certify mastery of those virtues (II.4 1105a28-b9; R-23/R-24).
+
+. *The deed's non-compulsion scope and declared kind (III.1-3, V.8;
+  R-39/R-45).* The text
+  puts praise and blame on the voluntary and pardon on the involuntary,
+  «ἐπὶ μὲν τοῖς ἑκουσίοις ἐπαίνων καὶ ψόγων γινομένων, ἐπὶ δὲ τοῖς ἀκουσίοις
+  συγγνώμης» (III.1 1109b30-32), and divides the voluntary by forethought:
+  «τῶν δὲ ἑκουσίων τὰ μὲν προελόμενοι πράττομεν τὰ δʼ οὐ προελόμενοι,
+  προελόμενοι μὲν ὅσα προβουλευσάμενοι, ἀπροαίρετα δὲ ὅσʼ ἀπροβούλευτα» (V.8
+  1135b8-11). The model makes three moves. *(a) Complete external compulsion
+  is outside the current admission scope.* The simulation assumes an origin
+  in the actor and does not represent the βίαιον, «οὗ ἡ ἀρχὴ ἔξωθεν»
+  (III.1 1110a1); mixed acts under necessity remain in scope. This establishes
+  no actual knowledge of particulars, which the positive account requires
+  (1111a22-24). Declaring an aim, matter, addressees, or time cannot supply
+  that knowledge. R-45 supersedes the former inference that every sealed
+  deed was therefore voluntary. *(b) The deed declares
+  whether deliberation preceded it.* `Ἑκούσιον { Προβεβουλευμένον,
+  Ἀπροβούλευτον }` is sealed on the deed and on the wire (version 4). The
+  kernel sets `Προβεβουλευμένον` after its deliberative procedure;
+  this records the path taken, not informed choice. No `Βούλευμα`
+  field can say otherwise, and a desist builds no deed. A station declares
+  either through `ΠρᾶξιςΟἰκοδόμος::νέος`, which requires it with no default.
+  The name is III.2's «τὸ προβεβουλευμένον» (1112a15) and V.8's
+  «ἀπροβούλευτα» (1135b11), not προαιρετόν, since «οὐκ ἔστι δὲ προαιρετὸν
+  οὐδὲν γεγονός» (VI.2 1139b6): the label says deliberation preceded, not
+  that the deed was chosen, nor chosen for itself, nor firm (II.4 1105a31-33).
+  *(c) The standard counts the deliberated by default and shows the rest.*
+  `Κανών` retains `Ἀπαρίθμησις`: `ΜόναΠροβεβουλευμένα`, since choice seems
+  «μᾶλλον τὰ ἤθη κρίνειν τῶν πράξεων» (III.2 1111b5-6) and the unjust or
+  just man is named from choice (V.8 1135b25, 1136a3-4); or `ΠάνταἙκούσια`,
+  since III.8 reads sudden acts as more from the state, «τὰ δʼ ἐξαίφνης κατὰ
+  τὴν ἕξιν» (1117a17-22). These passages motivate alternatives; the
+  declaration-based selector is a model choice, not either passage's
+  character test. A host picks. What the rule sets aside stays visible: the verdict states the
+  count and the carrier keeps the deeds, so an admonisher can put the agent's
+  own declarations to the question, since «αἱ γὰρ βουλήσεις ἄδηλοι,
+  προσποιοῦνται δὲ καὶ οἱ μὴ δίκαιοι βούλεσθαι δικαιοπραγεῖν» (X.8
+  1178a30-32) (P-11). `Σωφρονιστής` reads every deed, since II.9's
+  susceptibility may show in a sudden one; `ΚανὼνΦιλίας`'s inner verdicts
+  follow the inner rule while its pair measures read every pair deed.
+  Limits: the kind is declared, never warranted, and only the account
+  channel questions it; the kernel never seals an `Ἀπροβούλευτον` deed, so the
+  agent's own sudden act awaits a faculty that can act without deliberating;
+  ignorance of a particular, misadventure, regret, and V.8's grading by harm
+  stay unobserved. A later ignorance assessment does not negate declared
+  deliberation; P-10 (3)/S-17's automatic exclusion is superseded (R-45).
+  Within III.1's ignorance route, broad not-voluntary differs from the
+  narrower unregretted case, and missing response evidence leaves the latter
+  unresolved (1110b18-24). There are no weights or sanctions. The byte, the
+  rule, the count, and the part are modern choices.
+
+. *κυρία: ratification as a configured participation watermark.* A sealed deed
+  records its agent's declared commitment. `κυρία` reports satisfaction of a
+  conventional participation rule. The comparison with τὰ ἔνδοξα concerns the
+  standing attributed to opinions; it supplies no institutional authority.
+  Top. I.1 100b21-23 gives alternative grounds involving all, most, or the wise,
+  with further alternatives among the wise. It does not prescribe a weighted
+  threshold conjoined with a minimum-wise floor. NE VII.1 1145b2-7 concerns
+  inquiry through difficulties, not vote-based authorization.
+  We model ratification as a monotone threshold fold over distinct
+  catalogue-eligible endorsers, the *transpose* of the
+  individual public-deed standard above: `Κανών` checks one *agent's record*
+  across many deeds (one party, many ἔργα), while `Ἐπικύρωσις` counts support for
+  one *deed* across many parties (many parties, one object). Both report
+  satisfaction of configured numerical criteria, without certifying ethical truth.
+  Ratification is monotone within a session; character judgement can reverse. This is exactly minerva's PRD 0009 participation
+  gate, consumed as a fold (per R6 minerva ships only the counting kernel's shape; ethos owns
+  the gate). Three adaptations sit inside. *(a) Tiered weight, by analogy with κατ' ἀξίαν.*
+  _Topics_ distinguishes grounds of an opinion's standing (I.1 100b21-23). The
+  σπουδαῖος is «ὥσπερ κανὼν καὶ μέτρον» (NE III.4 1113a29-34), and one heeds
+  the φρόνιμοι «οὐχ ἧττον τῶν ἀποδείξεων» (VI.11 1143b11-14). These passages
+  distinguish epistemic standing; they do not prescribe endorsement arithmetic.
+  VI.11 gives experienced judgement substantive weight without demonstration;
+  a catalogue entry does not establish that perceptive competence. `Σοφός`
+  is a local tier designation, not verified practical wisdom.
+  The model gives endorsers a tiered weight (`Τάξις ::= Σοφός | ΕἷςΤῶνΠολλῶν`, σοφοί
+  3×), adapting V.3's separate κατ' ἀξίαν distribution (1131a22-29), and adds a
+  finite quorum-of-the-wise floor. The values and floor are tunable model choices,
+  exactly as `Κανών`'s. *(b) ethos verifies, the kernel only counts.* An endorsement arrives
+  as a `Μαρτυρία`, a party's Ed25519-signed testimony over a committed deed's seal (under a
+  distinct `ethos/endorse/...` domain tag, so a deed seal can never be replayed as an
+  endorsement). The `Κατάλογος` *examines* it at the trust boundary: verify the
+  signature (authenticity), recognise the party in the roster (local eligibility),
+  assign its declared tier, yielding a
+  verified `Ἔνδοξον` retaining the examined proposal's seal and the immutable
+  catalogue that assigned its tier. The `ΚανὼνΚυρώσεως` fold takes both
+  contexts explicitly, skips foreign evidence before deduplication, and
+  returns a subject-bound `Κύρωσις` even for empty evidence (R-25/R-26).
+  V.3 1131a25-29 says that the competing constitutions do not agree on the
+  criterion of worth. That supports keeping the chosen classification visible,
+  not any particular catalogue identity algorithm. The model identifies
+  catalogues by their normalized key/tier maps and keeps their gate progress
+  separate; equal maps need not belong to one actual polis. No tier is an
+  intrinsic property proved by a signature, and a numerical `Κύρωσις` does
+  not certify its constitutional provenance or actual release. It counts distinct verified endorsers, the division PRD 0009 wants (ethos bears trust and crypto;
+  minerva would count opaque distinct ids). Rhet. I.15 1375b26-1376a10 supplies
+  the witness vocabulary and taxonomy, not this cryptographic admission rule.
+  *(c) Monotone gate, revisable fold — Agathon's ledger, Solon's verdict.* «Has
+  endorsed» never un-happens, so the weighted count is monotone and the watermark is a legal
+  `Gate` (R1); but an endorser may *retract*. The split between an immutable record and a
+  revisable verdict is a systems design illustrated by two ethical analogies.
+  *Agathon's dictum* (VI.2 1139b7-11) says that even a god cannot make what has
+  happened not have happened: μόνου γὰρ αὐτοῦ καὶ θεὸς
+  στερίσκεται, / ἀγένητα ποιεῖν ἅσσ' ἂν ᾖ πεπραγμένα — the one thing denied even to god is to
+  make the done undone. A πεπραγμένον (an endorsement, once made) cannot be un-happened, so a
+  retraction is *not* an erasure but a new appended act bearing on the forward verdict.
+  Append-only event sourcing is the model's implementation of that constraint, not a
+  storage design stated in the passage. The ledger and its convergent grow-only
+  replication are plethos's `Archive`/pinax (a G-Set CRDT); the verdict is a deterministic fold
+  over it, so every station with the same πεπραγμένα computes the same κυρία. *The verdict's
+  bounded revisability takes the Solon problem as an analogy* (I.10,
+  1100a10-1101a13): whether to «call no man
+  happy till he is dead». Aristotle rejects a verdict that flaps with each fortune (a
+  χαμαιλέων, 1100b6) without making happiness immune to great reversals; the εὐδαίμων is βέβαιος because grounded in the
+  controlling, most-enduring element — the κατ' ἀρετὴν ἐνέργειαι, named with the very
+  κύριος-cognate (κυριώταται, 1100b12-17) our `κυρία`/`κῦρος` carry — and is dislodged only by
+  μεγάλαι καὶ πολλαὶ τύχαι (1101a8-13), not minor ones. The model analogously
+  uses a *weighted* revision: the `Τάξις` tiers (σοφός 3×) and the
+  quorum-of-the-wise floor are why no single contrary stance flips
+  κυρία; monotonicity stays in the substrate (the gate, R1) and revisability in the fold, never
+  inside `deliverable()`. `Κανών` does not inherit this stabiliser: it recomputes an
+  unweighted threshold fold over all supplied deeds, never reads `Ἕξις`, and may reverse when
+  an added deed crosses a configured threshold. The firmness-decayed habituation recurrence is
+  a separate private state transition, not judgement semantics. This is the ledger/resolver split minerva draws (PRD 0009 ledger
+  boundary, PRD 0008 resolver), now with its NE grounding; the Ed25519 roster machinery is
+  distributed-systems trust, not ethics, like `σφραγίς`. The monotone κυρία query and the
+  retraction-aware revisable fold have both landed: `κυρία` reads each `Ἀναίρεσις` (kind 2, signed
+  under a distinct `ethos/retract/...` domain tag, so it can never be replayed as an endorsement)
+  and keeps each endorser's latest stance by `Event.kairos` — an LWW fold, order-independent and so
+  Strong-Eventual-Consistent, since `kairos` is merge-stable (pinax never re-stamps on merge). Thus
+  ἐπικύρωσις→ἀναίρεσις dislodges κυρία and ἀναίρεσις→ἐπανεπικύρωσις restores it, while the gate
+  kernel (`κυρῶσαι`) stays monotone (R1). Once-only *enactment* (the machine `Gate` under a
+  `metis::Ideal`) has since landed as the ἐκκλησία (see the enactment adaptation below); no
+  upstream keyed `Progress` was needed.
+
+. *The deed enters the κοινωνία as a record, and only the deed.* Acts are social
+  facts in the model. VIII.9 places friendship and justice within forms of
+  association ordered to shared advantage; it does not define a public feed.
+  Computation forces the boundary question Aristotle
+  never needs to ask: *what exactly of an action is public?* Our answer is the
+  sealed commitment and nothing else, carried as a `Πεπραγμένον` — named from
+  Agathon's dictum (VI.2 1139b9-11). The dictum says the done cannot be made
+  not to have happened; it does not make the deed a wire record. Three
+  adaptations sit inside. *(a) The record is
+  type-erased.* Locally the caller-supplied aim keeps its type `T`; across the
+  boundary only the committed *name* travels, and
+  judgement reads the `ἡγεμονικόν` anyway. A received deed can be judged
+  (`Κανών`) and endorsed (`Ἐπικύρωσις`) but never re-inhabited — one cannot
+  perform another's πρᾶξις, only witness it. *(b) The γνῶμαι stay home.* The
+  deliberation trail is outside the sealed commitment (the seal authenticates
+  the declared deed content, not the interior choice or path), so it cannot be
+  attested cross-station and is not carried: the κοινωνία sees what was done,
+  never how it was deliberated; the
+  public/interior line of the Ἕξις adaptation, extended to deliberation.
+  *(c) Delivery is causal, not instant.* Peers' deeds arrive through a causal
+  buffer (minerva `CausalIdeal`): no deed is readable before the deeds it knew
+  of. This is distributed-systems machinery with no NE counterpart (like
+  `σφραγίς`), but its *effect* is Aristotelian: judgement never sees an effect
+  before its cause. The trust order at receipt is verify-first (the record is
+  self-verifying against its carried key and becomes a `ΒεβαιωμένονΠεπραγμένον`), then clock
+  observation under a bounded skew; the reception knobs are tunable with documented defaults, as
+  `Κανών`'s and the `HabituationCurve`'s.
+
+. *Participation is registered in the model's `Πολίτευμα`.* Aristotle
+  rejects residence alone and defines the citizen by *participation*:
+  πολίτης δ' ἁπλῶς οὐδενὶ τῶν ἄλλων ὁρίζεται μᾶλλον ἢ τῷ μετέχειν κρίσεως καὶ
+  ἀρχῆς (Pol. III.1 1275a22). Pol. III.6 1278b8-10 instead defines the
+  constitution by its ruling element and identifies `πολίτευμα` with that
+  ruling arrangement; it does not describe a register. The implementation
+  adopts the name for the concrete participation boundary that computation
+  requires: *which* participations exist, and who holds each. The
+  code's answer is three organs for three participations: *receiving* (whose
+  deeds enter a station's feed — the `Πολίτευμα`, opt-in on `Κοινωνός`),
+  *proposing* (open by model default, with the citizen check available to a
+  stricter assembly), and *endorsing* (the `Κατάλογος`,
+  which is κρίσις proper and stays a separate register κατ' ἀξίαν — consent is
+  not peering). Two adaptations sit inside. *(a) The register binds two
+  identities.* A citizen entry is a key *and* a station id: the Ed25519 key
+  the seal proves, the clock identity the stamp merely claims. That binding is
+  distributed-systems trust with no NE counterpart (like `σφραγίς`), but its
+  *effect* is the civic boundary: under a πολίτευμα, a station claiming
+  another's identity is caught (`ἈλλοτρίαΤαὐτότης`), and a self-consistent
+  stranger is still a ξένος — recognised as valid, admitted to nothing.
+  Pol. III.5 1278a34-40 analogises exclusion from civic honours to the
+  condition of a metic; it supplies the boundary image, not a registry rule.
+  *(b) Openness is the default constitution.* With no register the feed is
+  open, because deeds are public (deed-before-doer hides only the `Ἕξις`);
+  the πολίτευμα is deliberately local, tunable policy — constitutions differ
+  by city (Pol. III.6), so the register is configuration, never replicated
+  domain state, and convergence claims are per-πολίτευμα. R-42 rules the
+  κοινωνία a local community, not the polis prior by nature (Pol. I.2
+  1253a18-20): it orders no ends, distributes no external goods, and gives
+  access to propose, not a standing to object.
+
+. *Enactment adapts a scheduled κυρία meeting into a monotone gate.* Ratification
+  (above) says *when* a proposal is κυρία; enactment is the further,
+  institutional question of carrying it out. Ath. Pol. 43.4 calls one
+  scheduled meeting the κυρία assembly and lists its agenda; Pol. IV.14
+  1298a3-9 makes the deliberative organ authoritative over public questions,
+  including laws. Neither passage supplies a replay protocol.
+  `Ἐπικύρωσις::Ἐκκλησία` runs
+  minerva's delivery machine with the ratification watermark as its gate:
+  endorsements are examined at the trust boundary and brought in (εἰσφέρειν),
+  each proposal waits until its κανών is satisfied, and is then released ἅπαξ
+  καὶ μόνον. Three adaptations sit inside. *(a) Deterministic replay, not a
+  coordinator.* Event stamps are the *ledger's* `Kairos` (merge-stable), so
+  every station holding the same records enacts the same proposals in the same
+  order; there is no assembly quorum-in-session, only the shared record — the
+  κοινωνία's version of "the same ἐκκλησία" is the same ledger. *(b) The gate
+  is monotone; the Solon check is the caller's.* A retraction landing between
+  the κυρία crossing and the release does not halt the machine (monotone gate,
+  R1); a prudent caller re-checks the revisable κυρία fold before acting, and
+  that check is documented as *outside* the machine's determinism guarantee.
+  *(c) Conflict is decided ordinally, above the machinery.* Two concurrent
+  κύριαι over one matter cannot be folded (irreversible actions have no
+  idempotent join) and must not both be blindly acted on; the caller ranks
+  κατ' ἀξίαν by κῦρος — the weighted `Κύρωσις` — with the καιρός as tiebreak
+  (owner-comments R-7). This total order is model policy; neither V.3 nor I.10
+  prescribes it. The
+  choice of what a conflicting frontier *becomes* stays deliberate and above
+  the gate, which is where the deinotēs of minerva's PRD 0008 places it. That
+  caller now exists: the decree-and-standing-law adaptation below
+  (`Ψήφισμα`/`Νομοθεσία`) is the ordinal rule wired concretely.
+
+. *The decree stands as law for its matter (ψήφισμα → νόμος).* Aristotle
+  divides the universal νόμος from the particular ψήφισμα: where the law's
+  universality fails the case, the decree fits itself to the facts «ὥσπερ καὶ
+  τῆς Λεσβίας οἰκοδομίας ὁ μολίβδινος κανών… καὶ τὸ ψήφισμα πρὸς τὰ πράγματα»
+  (V.10 1137b29-32). What the ἐκκλησία enacts is therefore a `Ψήφισμα` — one
+  ratified deed, one release. VI.8 1141b27-28 calls the decree «πρακτὸν ὡς τὸ
+  ἔσχατον». The model preserves the particular subject from examination to
+  ratification and checks it again when joining release to deed (R-25/R-28).
+  The constructor now requires an assembly-issued `ἈφεθεῖσαΠρότασις`,
+  retaining exact catalogue, rule, and selected witnesses in `ΛόγοςΚυρώσεως`.
+  Internal release is structural; ethical rightness and institutional authority
+  do not follow. Pol. IV.14 1298a3-9 distinguishes the deliberative organ's
+  specified remit. It supplies no authentication or computational issuance rule.
+  The adaptation is the next step: because a
+  deed's matter (`Περί` πρωτότυπον) names a *kind* of situation rather than a
+  dated particular, the prevailing decree per matter functions as the
+  κοινωνία's standing standard — `Νομοθεσία::νόμος(ὕλη)` — which is a
+  universality claim Aristotle reserves for νόμος proper. Three commitments
+  sit inside. *(a) The model requires no less κῦρος for supersession.*
+  Conflict between decrees over one matter is ranked by weighted κύρωσις first and time only
+  ἐν ἰσορρόπῳ (lex posterior on equal weight) — deliberately *not* pure lex
+  posterior. Pol. II.8 1269a14-24 motivates conservatism by arguing that easy
+  change enfeebles law, whose ἰσχύς is the ἔθος of obedience; it supplies no
+  weight-before-time rule or minimum authority. The same passage says some
+  laws must sometimes change, so it supplies no immutability rule either. NE
+  I.10 1100b12-17 concerns
+  the controlling and enduring role of virtuous activity in happiness, not
+  precedence among decrees. *(b) The
+  register is a fold again.* "Prevails" is a strict total order, so the
+  standing law is a per-matter maximum: order- and duplication-independent,
+  convergent across stations from the shared record — the revisable-verdict /
+  immutable-record split of the κυρία adaptation, (c). R-28 adds canonical provenance
+  only as a last-resort tie-break for otherwise equal ranking keys; it does
+  not assign moral worth to witness identifiers. The shape recurs (fold →
+  once-only release → fold). *(c) The law habituates, through deeds.* «οἱ γὰρ
+  νομοθέται τοὺς πολίτας ἐθίζοντες ποιοῦσιν ἀγαθούς» (II.1 1103b1-5), and the
+  νόμος compels as λόγος ἀπό τινος φρονήσεως (X.9 1180a19-24): the standing
+  decree's ἡγεμονικόν becomes the citizen's τέλος through
+  `Πράττων::πειθαρχεῖν(νόμος, περί, πάροχος)`. The citizen brings the deed's
+  `Περί`; its matter key (`πρωτότυπον`) must equal the decree's ὕλη, the key
+  by which `Νομοθεσία` finds the standing law, and a foreign matter is
+  rejected at the boundary (`ΠράττοντοςΛάθος::ἈλλοτρίαὝλη`) before
+  deliberation or habituation. A decree delivered as a reason to answer is
+  kept to its matter by the same check and error (R-38): it is fitted «πρὸς
+  τὰ πράγματα» (V.10 1137b32), and «οὐθὲν γὰρ ἐνδέχεται ψήφισμα εἶναι
+  καθόλου» (Pol. IV.4 1292a37). The texts give fit and non-universality; that
+  a decree about one matter is no reason about another is the model's rule. The citizen's addressees, embedding, and
+  system are kept, so the law's universality meets a particular: «ὁ μὲν νόμος
+  καθόλου πᾶς, περὶ ἐνίων δʼ οὐχ οἷόν τε ὀρθῶς εἰπεῖν καθόλου» (V.10
+  1137b13-14), and a case the law misfits can now arise. Nothing in the model
+  notices or corrects it: equity, «ἐπανόρθωμα νόμου» (V.10 1137b26-27), is
+  ruled a person's state shown in a deed with an account (R-43), and no
+  record of it is typed; its institutional form, a case-bound record beside
+  the per-matter `Ψήφισμα`, is held for the owner. That bridge is a model
+  choice. The model's law neither
+  judges, compels, nor penalises: X.9 1180a4-5 and 1180a21-22 make law coercive and penal, while
+  `πειθαρχεῖν` is a voluntary caller choice. I.13 1102b25-30 supplies only its psychological
+  analogy: the appetitive part listens to and obeys λόγος; it does not identify
+  citizen, law, decree, or a `τέλος` field. Its line goes past the continent,
+  «ἔτι δʼ ἴσως εὐηκοώτερόν ἐστι τὸ τοῦ σώφρονος καὶ ἀνδρείου» (I.13
+  1102b27-28), and VI.12 says some who do what the laws ordain are not yet
+  just, doing it unwillingly, in ignorance, or for some other reason and not
+  for the deeds themselves: «ὥσπερ γὰρ καὶ τὰ δίκαια λέγομεν πράττοντάς τινας
+  οὔπω δικαίους εἶναι, οἷον τοὺς τὰ ὑπὸ τῶν νόμων τεταγμένα ποιοῦντας» (VI.12
+  1144a13-15). The obedient deed shows neither difference. The polis-level
+  circle thus closes
+  exactly as the private one — the law commands deeds and the deeds shape the
+  ἕξις, which no law (and no register) reads or writes. Under the character-conditioned
+  deliberation (next adaptation) the closure is substantive: what the
+  obedient deed *realises* is the law's command as pulled by the citizen's
+  own character, so a virtuous law habituates the unformed toward its mean
+  but cannot, by the mean command alone, cure the settled vicious. X.9
+  1179b16-31 qualitatively limits λόγος against settled character; the
+  deed-only civic bridge remains a model choice.
+
+. *Political concord as exact standing-law agreement.* IX.6 distinguishes
+  ὁμόνοια from mere sameness of opinion: cities concord when they agree
+  about what is advantageous, choose the same things, and carry out their
+  common decisions (1167a22-28), particularly in practical matters of
+  consequence. The model can observe only the last public residue, so
+  `Νομοθεσία::κρίνειν_ὁμόνοιαν` requires at least one identical
+  standing decree and no missing or conflicting matter across the two
+  registers. Exact decree equality, rather than equal `ἡγεμονικόν`, keeps
+  distinct enactments visible until the register folds themselves converge.
+  The canonical evidence partition makes the judgement symmetric and
+  insertion-order independent. This is deliberately strict and incomplete:
+  an empty pair supplies no positive evidence; every modelled matter counts;
+  the register does not reveal shared choice or ensuing action, distinguish
+  important from trivial matters, or establish all civic advantages.
+
+. *The circumstances of the deed: πρὸς οὕς a given, ὅτε δεῖ a judgement.*
+  Virtue hits the mean ὅτε δεῖ καὶ ἐφ' οἷς καὶ πρὸς οὓς καὶ οὗ ἕνεκα καὶ ὡς
+  δεῖ (II.6 1106b21). II.9 1109a27-28 gives a near list, which adds ὅσον and
+  lacks ἐφ' οἷς. The deed has a field
+  for each of the five, but only two are real carriers, both givens: the matter
+  (`Περί`, ἐφ' οἷς) and the addressees (`πρὸς_οὕς`, πρὸς οὕς). ὅτε has a
+  placeholder (`καιρικόν`, 0 from the interim faculty). The co-engaged
+  catalogue positions do not represent ὡς; manner remains unrepresented
+  (R-44). The aim is a catalogue label, not a
+  purpose: οὗ ἕνεκα is not carried. One δεῖ governs all five, so the formula
+  does not itself split a given from a judgement; R-11's split rests on access
+  to particulars. Whom the deed faces belongs to the situation the agent acts
+  in and about, a particular the agent must know (III.1 1111a3-6), so it is
+  supplied with the matter before deliberation; the moment is judged in
+  acting. The formula identifies the circumstances but does not prescribe
+  their carrier or source. *(a) πρὸς οὕς is a given of the situation.* The model treats whom
+  the deed faces as supplied matter and leaves deliberation to choose how to
+  treat them, so the addressees live on the `Περί` (`πρός`/`πρὸς_οὕς`) and
+  are sealed with it. They are caller-supplied circumstances in the declared
+  action content, not a representation of προαίρεσις; the public record carries them
+  (`Πεπραγμένον`) so a station can see the deeds done toward *it*. The
+  adaptation: the whom is typed as `ΔημοσίαΚλείς`, the
+  one public identity the κοινωνία speaks (sealer, endorser, citizen) —
+  Aristotle's πρὸς οὕς are simply people, and a deed toward someone with no
+  key is representable only as πρὸς οὐδένα ἰδίᾳ (empty, the default). This
+  gives the justice row's reference to another a computable referent. The row
+  is particular justice (V.2 1130a14). V.2 says of the two injustices,
+  particular and whole, «ἄμφω γὰρ ἐν τῷ πρὸς ἕτερον ἔχουσι τὴν δύναμιν» (V.2
+  1130b1-2), and draws the same part-whole relation for justice, «ὁμοίως δὲ
+  καὶ ἡ δικαιοσύνη τῆς δικαιοσύνης» (V.2 1130b15-16); the row's reference to
+  another follows by that parallel. V.1's ἀλλότριον ἀγαθόν (1130a3-4) is said
+  of universal justice, which is whole virtue ᾗ πρὸς ἕτερον (1130a9-13).
+  Reading the reference in
+  judgement (e.g. a `Κανών` that demands the just deed name its other) stays
+  deliberately unwired, caller policy like the Solon check. *(b) ὅτε δεῖ is a judgement of
+  deliberation.* The model assigns contextual discernment of the moment to the
+  faculty (the δεῖ alone would not single out ὅτε; see above):
+  `Βούλευμα` carries the βουλευτικόν's `καιρικόν`, which
+  `Πράττων::πράττειν` seals into the deed's `Kairos` (minerva's own tag
+  semantics: only the caller knows its kairos). The interim adapter renders
+  *no* judgement (0): a weight-free ὅτε-rule would be invented semantics
+  (the R-4 principle), so the dimension is honestly inert until the Slice 4
+  classifier reads the situation — the plumbing, not the value, is the
+  domain's contribution, exactly as with the empty φάσματα. Ledger stamps
+  (pinax) mint the tag 0 by that substrate's own posture, so the νόμος
+  lex-posterior tiebreak reads it type-true but value-inert; assembly-καιρός,
+  if ever wanted there, rides the ledger payload (owner-comments R-11).
+
+. *Interim deliberation: character-conditioned realisation from the apparent-good premise.* The burn adapter
+  `ΜηχανικὸνΒουλευτικόν::βουλεύεσθαι` composes the deed's leading virtue from the
+  two things a weight-free faculty can already read: the aim's κατάστασις and the
+  agent's projected lean about the aim's virtue (the `Ἑκτικόν` projection, which
+  `Πράττων::πράττειν` hands in). The realised leader
+  (`ἨθικὸνΦάσμα::πραγματοῦσθαι_κατὰ_ἦθος`) is the aim's triad member at the
+  *saturating sum* of the two (`ἨθικὴΚατάστασις::συντιθέναι` composed through
+  `Τριάς::κατὰ_κατάστασιν`): the mean is the identity, the contraries cancel,
+  and there is nothing beyond an extreme. On justice's dyad nothing cancels:
+  the virtue is realised only from a mean aim with no lean. This models
+  character-conditioned realisation, not appearance itself. III.5 1114a30-b3 and III.4 1113a25-33
+  ground the end appearing according to character; the saturating-sum
+  adaptation turns that qualitative premise into executable consequences: an
+  excess-settled agent aiming at the mean realises the excess, while aiming at the
+  *contrary* extreme realises the mean, following the straightening of warped wood
+  II.9 1109b1-7 recommends. Both consequences emerge from the
+  composition rather than coded as a rule; and an unformed agent realises what it
+  aims at, becoming what it does (II.1 1103b20-23: ἐκ τῶν ὁμοίων ἐνεργειῶν αἱ ἕξεις
+  γίνονται). The model's feedback loop thereby closes *observably*: character
+  pulls on the deed's public record and the record habituates character. This
+  includes a self-reinforcing drift: a settled lean realises its extreme under a
+  mean aim and so deepens, and the mean aim alone does not cure it. That
+  profile, a mean aim with an extreme result, is akratic-like rather than
+  vicious: VII.8 1151a5-20 separates acting against choice from vice acting by
+  it, and VII.8 1150b29-35 calls the akratic curable. The likeness holds in
+  acting against the aim and in the preserved end, «σῴζεται γὰρ τὸ βέλτιστον,
+  ἡ ἀρχή» (VII.8 1151a25-26). The lapse persists while the settled agent keeps
+  aiming at the mean, and continuity is vice's mark, «ἣ μὲν γὰρ συνεχὴς ἣ δʼ
+  οὐ συνεχὴς πονηρία» (VII.8 1150b34-35). The model represents neither the
+  akratic's regret, «ὁ δʼ ἀκρατὴς μεταμελητικὸς πᾶς» (VII.8 1150b30), nor his
+  awareness, «ἡ μὲν γὰρ κακία λανθάνει, ἡ δʼ ἀκρασία οὐ λανθάνει» (VII.8
+  1150b36).
+  On the triads the
+  contrary aim cures it in the model; on justice's dyad no aim does (adaptation
+  2). The education adaptation notes the same resemblance for its naive arm;
+  R-10 and R-14 were relabelled in S-4 (R-33, promoting
+  link:open-questions.adoc#p-2[P-2]). III.5 1114a15-21 supplies only the
+  settled-illness analogy. The loop also shows the gradual cure (the firmness
+  the vice built slows the lean, so healing takes several corrective deeds,
+  three in the three-arm run) and the
+  overcorrection hazard of holding the corrective pull too long (the model's
+  safeguard, not a claim at II.9). Two divergences stay honest. *(a) The
+  φάσματα are empty.* Situation-dependent catalogue selection awaits Slice 4.
+  The real τὰ πρὸς τὰ τέλη (III.3 1112b11-20) also require a representation of
+  how the end can be achieved; catalogue labels alone do not supply it (R-44).
+  The earlier placeholder (the end's two ἄκραι as "means") conflated the
+  contraries with the means, and once the
+  leader follows character its habituation drag became a load-bearing artifact (it
+  capped drift below the projection dead-zone, hiding corruption), so it is retired
+  rather than laundered. *(b) The composition is discrete and knob-free.* Three-valued
+  κατάστασις arithmetic — commutative, mean-identity, saturating (hence deliberately
+  not associative; it is used binarily) — a quantisation in the same spirit as the
+  29-position spectrum. *(c) The stated limits of the law (RQ16 §9).* With
+  the mean aim, an applied counterpull contrary to the actual projection
+  cannot be overcome: it realises the mean. A mistaken pull lands on its own
+  extreme, never the opposite one. The inverse recovers one projection for
+  one virtue on one occasion: unpulled, the realised position; pulled with a
+  mean result, the pull's contrary; pulled with the pull's extreme, nothing,
+  since two projections fit. No origin enters composition or habituation, so
+  an identical direction from any source yields the same deed and the same
+  update. These are facts of the stipulated arithmetic, proved over the
+  extracted code (link:../proofs/README.adoc#composition-law[the Correction
+  lane]), not theorems of the text. The classifier (Slice 4) replaces the composition with a
+  learned read of the ἔνθεσις plus the ἦθος tag; this rule remains the deterministic
+  fallback behind the same port (see link:../todos.adoc[todos.adoc], ruling R-10 in
+  link:../owner-comments.adoc[owner-comments.adoc]).
+
+. *Appearance displacement stays interior.* II.8 1108b19-26 says the mean
+  appears excessive to the deficient and deficient to the excessive. R-21
+  models that relation separately from realisation as `α - χ`: the considered
+  `ἨθικὴΚατάστασις` composed with the contrary of the relevant projected
+  character position. `ἨθικὸνΦάσμα::φαίνεσθαι_κατὰ_ἦθος` lifts the result
+  back into the considered good's own triad, and returns `None` for justice,
+  about which II.8 says nothing. The mean/extreme cells follow
+  II.8 directly; identity, same-extreme cancellation, opposite-extreme
+  saturation, and application across all catalogue triads are the model's
+  uniform totalisation. The operation only prepares an apparent value for a
+  `Γνώμη`; it neither changes the deed nor reads or mutates the hidden `Ἕξις`.
+  `Γνώμη::νέα` continues to accept already apparent values, so the caller must
+  supply the relevant projected character position independently for each
+  considered end or catalogue position. No single character position is silently applied
+  across heterogeneous triads.
+
+. *φιλία as a pair-judgement over the public record (the VIII-IX kernel).*
+  The scope note below long excluded friendship proper; ruling R-13 admits its
+  *computable kernel*, because R-11's πρὸς οὕς dissolved the old premise (no
+  deed had a toward-whom) and the text itself sets the priority — φιλία holds
+  πόλεις together, and lawgivers σπουδάζειν about it more than about justice
+  (VIII.1 1155a22-24). `ἦθος::φιλία` completes the judgement family's
+  transpose square: `Κανών` judges one *agent* from signature-verified deeds,
+  `Ἐπικύρωσις` one *deed* across many parties, `ΚανὼνΦιλίας` one *pair*
+  across their mutual deeds. These are three public-evidence judgements; they
+  neither share one record nor own their evidence. `ΚανὼνΦιλίας` borrows the
+  canonical `Χάριτες` record. The kernel
+  approximates VIII.2's definition through declared public
+  evidence, εὔνοια ἐν ἀντιπεπονθόσι μὴ λανθάνουσα: goodwill per direction is read ἐκ τῶν ἔργων
+  (deeds sealed by one party whose `πρὸς_οὕς` names the other, with their
+  mean-led fraction — βούλεσθαι itself is interior and unread); reciprocity
+  is evidenced by an attached sealed response between two cross-addressed deeds
+  of the pair (`ἀντιφίλησις`, 1155b28), whatever the two deeds' leaders (see
+  the response-link adaptation, (f)); *not escaping notice* (VIII.2
+  1156a2-5: the friends must not be unaware of each other, not the judge) is
+  proxied by the pair's mutually addressed public deeds, which `Χάριτες`
+  verifies; and the configured rule takes qualitative motivation from
+  VIII.3 (1156b7-32), with tunable defaults: the ἅλες, a
+  minimum deed-count proxy for the passage's time and familiarity, a mean-led
+  συνέπεια (a proxy for goodwill), and both parties' records satisfying
+  the inner `Κανών` (motivated by ἡ τῶν ἀγαθῶν φιλία). IX.5 has goodwill arise
+  from the virtue another appears to have, «ὅλως δʼ εὔνοια διʼ ἀρετὴν καὶ
+  ἐπιείκειάν τινα γίνεται, ὅταν τῳ φανῇ καλός τις ἢ ἀνδρεῖος ἤ τι τοιοῦτον»
+  (IX.5 1167a18-20; παρέκβασις). Reading one party's goodwill from its own
+  mean-led deeds is the model's proxy; on IX.5 those deeds could ground the
+  other's goodwill toward it. VIII.9 1159b29-32 (and the πᾶσα
+  form at VIII.12 1161b11) grounds the κοινωνία setting, not the feed as
+  Aristotle's awareness mechanism. VIII.3 1156b29-32 also denies that quick
+  friendly deeds make friends, so the deed count stands in for time without
+  measuring it (A-6). Five
+  adaptations sit inside. *(a) Interior predicates have public proxies.*
+  Directed deeds, response links, public delivery, and deed counts evidence
+  goodwill, reciprocal affection, awareness, and familiarity; the text does
+  not specify those representations. *(b) The kinds collapse to one question.* The lesser friendships (διὰ τὸ
+  χρήσιμον, δι' ἡδονήν) are indistinguishable in a record that carries no
+  benefit or pleasure dimension. R-30 replaces `τελεία()` with the explicit
+  `πληροῖ_τὸν_κανόνα()`, derived from the retained `ΚανὼνΦιλίας`, reciprocal
+  evidence, directional counts, and both inner verdicts. The outer and inner
+  rules remain inspectable after the input graph is gone. A failed condition
+  neither disproves friendship nor identifies another kind; a passed rule
+  does not establish complete friendship. The evidence is labelled
+  accordingly (R-40): no stronger than a utility friendship also leaves, a
+  grade of the evidence, not of the friendship. Each direction's threshold
+  outcome is inspectable independently. The record remains an aggregate rather than
+  a retained history. *(c) The parties are keyed
+  stations.* The doer is the sealing station; person-level friendship is out
+  of reach by the same anonymity that hides the `Ἕξις`. VIII.1 makes
+  friendship civic by saying that it holds cities together; it does not make
+  cities, still less stations, the friends. Keyed station parties are a model
+  restriction.
+  *(d) ὁμοίων supplies only a weak model condition.* Both parties must satisfy
+  the inner public-deed rule; likeness in virtue is not thereby established. A
+  stricter shared-virtues overlap is left unwired. *(e) The verdict is a
+  set-fold.* Duplicates are dropped by seal and the evidence is
+  canonicalised, so stations holding the same πεπραγμένα render the same
+  κρίσις in any order — the νομοθεσία's convergence shape, one level down.
+  Unequal φιλίαι κατ' ἀναλογίαν (VIII.7 1158b11-1159a12), prolonged absence
+  producing forgetfulness (VIII.5 1157b10-13), and conditional dissolution
+  after a lost basis or change of character (IX.3 1165b1-36) remain named
+  avenues, not implemented criteria; political
+  concord is the separate standing-law judgement described above (see
+  link:avenues.adoc[]).
+
+. *The response-link: reciprocity as a sealed edge between deeds (V.5's
+  χάρις).* A deed can now name the deed it *answers* — an optional `ἀνθ_οὗ`,
+  the `Σφραγίς` of the πεπραγμένον it reciprocates. Aristotle holds the city
+  together by proportional requital (τῷ ἀντιποιεῖν γὰρ ἀνάλογον συμμένει ἡ
+  πόλις, V.5 1132b33-34) and sets the temple of the Graces ἐμποδών ἵν'
+  ἀνταπόδοσις ᾖ — for one must ἀνθυπηρετῆσαι to a benefactor and oneself begin
+  anew in giving (1133a3-5). The model represents those movements as
+  initiating or returning deeds and makes a return name one antecedent. V.5
+  does not prescribe that event grammar or its one-to-one cardinality. The
+  caller declares returning-versus-initiating outside the `Βουλευτικόν`, so
+  this field does not represent προαίρεσις, which III.2-3 makes the result of
+  prior deliberation. The link enters the *commitment* as declared action
+  content, sealed into `κανονικὸν_μήνυμα` and carried in the
+  `Πεπραγμένον`, the door πρὸς οὕς used, not the interior door the γνῶμαι
+  use. The returning deed's Ed25519 signature
+  covers the link, so field mutation fails verification; an attached edge also
+  rests on the received target deed's verified signature. A relay can still
+  omit or delay a whole deed. The κοινωνία's exchange graph therefore provides
+  authenticated, tamper-evident provenance, not availability (ruling R-15).
+  The agent surface now makes that split explicit (ruling R-20): initiating
+  `πράττειν` has no antecedent, while `ἀνθυπηρετεῖν` requires one
+  caller-supplied seal. This proves only which action form was requested, not
+  that returning service was owed or apt.
+  Six honest bounds. *(a) Cardinality is a bounded model choice.* One deed
+  names at most one antecedent, keeping the commitment bounded and the edge
+  unambiguous; multiple antecedents can be answered by multiple deeds. V.5
+  does not prescribe this cardinality. *(b) A link is not a
+  price.* V.5's conventional νόμισμα measures exchange and makes goods
+  commensurable (1133a19-31); the record has no value dimension, so the edge
+  says *that this answered that*,
+  never *how much*; proportion over chains is a named avenue, not modelled.
+  Nor does it ever balance (R-40): nothing reads a debt, a credit, or a
+  settlement off the link, since friendship seeks «τὸ δυνατὸν … οὐ τὸ κατʼ
+  ἀξίαν» (VIII.14 1163b15).
+  *(c) A dangling link is legal.* The feed is eventually consistent, so a
+  return may arrive before its cause is seen; an unresolved `ἀνθ_οὗ` is a
+  not-yet-delivered edge, never an error. *(d) Carriage before reading.*
+  The first reader has landed as `κοινωνία::Χάριτες`: an owning,
+  verified, canonical exchange graph that exposes attached and unattached edges
+  (`συνημμέναι`, `ἀσύναπτοι`)
+  without turning delayed delivery into invalidity. `ΚανὼνΦιλίας` is the second reader:
+  it judges only that validated graph and requires an attached, cross-addressed
+  response for reciprocity. A graph judgement for V.5's κατ' ἀναλογίαν remains
+  a later consumer. *(e) Candidates, not debts (S-14).* `Χάριτες::ἀναπόδοτα`
+  lists, for one key, the deeds others sealed toward it (its key among their
+  `πρὸς_οὕς`) that no deed sealed by that key names as `ἀνθ_οὗ`: candidates
+  the caller may pass to `ἀνθυπηρετεῖν` (R-20), once each, in seal order.
+  Only the recipient's own reply removes a deed, whomever it addresses (R-15
+  (c)), so giving onward answers too (R-40); a third party's reply or a reply
+  to another deed does not, and a key's own deeds are never its candidates,
+  since one acting on oneself «ταὐτὰ ἅμα καὶ πάσχει καὶ ποιεῖ» (V.11
+  1138a22-23). Aristotle's word defines a gift: «ἡ γὰρ δωρεὰ δόσις ἐστὶν
+  ἀναπόδοτος» (Top. IV.4). The list ranks nothing by value, count, or
+  recency and calls nothing owed: the many read benefaction as debt, «οἳ μὲν
+  ὀφείλουσι τοῖς δὲ ὀφείλεται» (IX.7 1167b20), and Aristotle answers «οὐδʼ
+  ὅμοιον τὸ περὶ τοὺς δανείσαντας» (1167b29-30); returning the prior service
+  is sometimes not even fair, «ἐνίοτε γὰρ οὐδʼ ἐστὶν ἴσον τὸ τὴν προϋπαρχὴν
+  ἀμείψασθαι» (IX.2 1165a5-6). A second answer changes nothing, and seal
+  order is a convergence convention, not a priority. A key is not a person
+  (R-24): the reader sees keys that have not returned, never one who cannot.
+  *(f) The edge is blind to valence.* V.5 names two reciprocities, of ill and
+  of good: «ἢ γὰρ τὸ κακῶς ζητοῦσιν· εἰ δὲ μή, δουλεία δοκεῖ εἶναι εἰ μὴ
+  ἀντιποιήσει· ἢ τὸ εὖ· εἰ δὲ μή, μετάδοσις οὐ γίνεται» (V.5 1132b34-1133a2;
+  παρέκβασις). The Graces and ἀνθυπηρετῆσαι name only the second. The edge
+  records a return of either kind, so `ἀναπόδοτα` lists vice-led deeds as well
+  as mean-led ones, and the recipient's own reply clears a candidate whatever
+  its addressees (R-15 (c), R-40) or leader. The friendship fold reads the
+  link more narrowly: for two distinct keys its reciprocity flag (R-13) counts
+  an attached response only when it joins two mutually addressed deeds of the
+  pair, one sealed by each, and it ignores their leaders. So a reply addressed
+  solely to a third party clears the candidate and contributes no reciprocity
+  evidence for the original pair. The relation that flag approximates is
+  VIII.2's reciprocal affection (ἀντιφίλησις, 1155b28), not V.5's return of
+  service. For two distinct keys the overall verdict reads mean-led evidence
+  in each direction's συνέπεια and in both parties' inner `Κανών` judgements.
+  The fold does not reject one key given in both positions. There a deed the
+  key addressed to itself, answered by another such deed, sets the flag; the
+  measure counts every such deed in the first direction and none in the
+  second, so a positive ἅλες minimum fails the verdict, while with ἅλες = 0
+  the empty direction passes and the verdict can be satisfied. The flag and
+  the verdict report on a pair only when the keys differ. IX.5 has the one
+  benefited return goodwill for what he received, doing what is just: «ὁ μὲν
+  γὰρ εὐεργετηθεὶς ἀνθʼ ὧν πέπονθεν ἀπονέμει τὴν εὔνοιαν, τὰ δίκαια δρῶν»
+  (IX.5 1167a14-15). Requital of service in general is V.5's (1133a3-5).
+  Whether a counted response must be mean-led is held for the owner.
+
+. *The σωφρονιστής: II.9's corrective as advice from the record.* Aristotle's
+  remedy for a settled lean is to know what one is prone to and drag oneself
+  toward the contrary — ὥσπερ οἱ τὰ διεστραμμένα τῶν ξύλων ὀρθοῦντες (II.9
+  1109b1-7). He says to learn the lean from one's pleasures and pains
+  (1109b1-4); the model has no πάθη, so `παιδεία::Σωφρονιστής` substitutes
+  public deeds. The mechanism is the R-10 composition run backwards on public
+  data — every deed's record shows both the aim and what was realised, and the algebra
+  inverts: a mean aim realising an extreme *is* the lean (the mean is the
+  identity); a contrary aim realising the mean shows the pull still working
+  (the extremes cancel); an extreme aim realising itself shows nothing
+  (saturation — from such a deed the deliberate vice and the healed agent
+  look alike), and the adviser then prescribes the mean itself, so the next
+  deed discloses. Three adaptations sit inside. *(a) Advice, not compulsion.*
+  The σωφρονιστής takes its name from the ephebic office (Ath. Pol. 42.2),
+  which does not supply this algorithm or its advisory-only authority. It
+  returns an aim; the agent's προαίρεσις — including refusing the advice —
+  remains its own, and the adviser reads deeds only, never the `Ἕξις` (the `Κανών` clause).
+  *(b) One knob with a model-specific tradeoff.* The memory (how far back a
+  disclosure is trusted) trades disclosure lag against overcorrection. II.9
+  does not warn about holding the pull too long. The three-arm
+  test pins the whole geometry through the real stack: the advised agent
+  heals and stands at the mean, each saturated pull run exactly as long as
+  the memory (at least one deficiency-realised deed, the visible sign of
+  crossing the dead zone; at the default memory of 3, four such deeds and one
+  rebound of three toward the original excess, R-32); the never-releasing puller
+  bends past straight into the opposite vice; the naive mean-aimer remains
+  uncured under its mean aim, which is akratic-like and curable by the
+  contrary aim: aiming at the mean and realising an extreme resembles VII.10's
+  akratic city (1152a20-24), VII.8 1151a5-20 separates acting against choice
+  from vice, and VII.8 calls the akratic curable, «ὃ μὲν ἀνίατος ὃ δʼ ἰατός»
+  (1150b32). S-4 retired the earlier label ἀνίατος. The likeness is partial:
+  the naive arm's lapse persists while it keeps aiming at the mean, the
+  continuity VII.8 1150b34-35 makes vice's mark, and neither regret nor
+  awareness is represented (see the interim deliberation adaptation).
+  All three are emergent model outcomes, not three predictions
+  stated by the cited passages. *(c) Honest dependency.* The inversion assumes
+  the R-10 composition is the live deliberation. The source-linked Correction
+  proof establishes exact singleton inversion under the aim-row and admissible
+  projection premises, not recovery of hidden character. Justice admits only
+  mean/excess projections through `ῬοπὴΔικαιοσύνης`; the extracted conversion's
+  image is exactly this domain. The raw three-state realization API maps both extremes to
+  injustice, so unrestricted uniqueness would be false. When the Slice 4
+  classifier replaces the composition, disclosure weakens
+  to heuristic and the adviser must be revisited (ruling R-14; see
+  link:avenues.adoc[]). *(d) Row-typed advice.* The adviser takes the row
+  (`Ἠθική`). For justice's dyad it prescribes justice itself: no contrary
+  exists to pull toward (V.5 1133b32-1134a1), and the ἐπιεικής who takes less
+  (V.10 1138a1-3) has no position in R-23's catalogue, a model choice. II.9
+  1109a30-35's first rule (retreat from
+  the more opposed extreme, recorded per triad from II.8) is not used: a
+  three-state aim cannot express "toward the lesser evil", and an extreme aim
+  realising itself would disclose nothing (ruling R-23). *(e) One agent's
+  verified record.* II.9 1109b1-2 asks each to consider what he himself is
+  prone to, since different people are prone to different things. `ῥοπή` and
+  `σωφρονίζειν` therefore take the agent's key with `ΒεβαιωμένονΠεπραγμένον`
+  values, keep only deeds that key sealed, count each seal once, and order them
+  by sealed `Kairos` with seal bytes breaking ties, so any arrangement of the
+  same multiset yields the same advice. The aim is the name the sealer declared,
+  read back into the catalogue; a name outside the catalogue discloses nothing
+  and fills no memory slot, a model choice. The extracted post-parse selector
+  proves eligibility before the memory bound and returns the first disclosure
+  with its exact witness. A same-row aim consumes a slot even if its outcome
+  cannot reveal a tendency. Its finite-trace premise does not prove the
+  authentication, actor filtering, deduplication, ordering, or parsing above.
+  Enlarging memory for a fixed ordered history preserves a disclosed result;
+  adding newer deeds can evict it. II.9 specifies neither this window nor its
+  ordering rule. *(f) Advice retains its basis.*
+  `σωφρονίζειν` now returns an opaque `Συμβουλή` carrying subject, row, memory,
+  and either no triad, no disclosure, or the exact borrowed verified deed and
+  inferred lean. Callers explicitly take its proposed `τέλος()` and
+  `ἕλξις()` (R-31). A fallback
+  mean aim no longer erases the distinction from an evidenced mean lean.
+  This is a pre-release API change under R-27, not a new inference algorithm:
+  II.9 distinguishes recognition and corrective response without specifying
+  this result representation. Neither receiving the result nor extracting
+  its aim establishes considered acceptance or προαίρεσις. The extracted
+  constructor/accessors retain their supplied model values, and the aim stays
+  within its row. For triads, reapplying that aim reaches the mean only under
+  the same disclosed lean and R-10 realization. A changed lean can overshoot;
+  unknown evidence and the justice fallback give no such guarantee. The proof
+  treats the carried deed as a label, with no authenticity, byte identity, or
+  lifetime claim; the real adviser is covered by native integration tests.
+  This conditional cancellation neither proves formation nor predicts cure.
+  *(g) The pull apart from the end (R-31).* II.9 1109b4-7 distinguishes the
+  contrary as the direction of the drag from the mean sought. The corrective
+  deed therefore seals the mean as its τέλος and the contrary as a separate
+  `Ἕλξις`; it no longer declares a vice. Raw requests remain fallible.
+  Admission binds the declared target and optional pull in a private carrier
+  retained by the typed deed. Fixed erasure keeps both in the record, encoding
+  the target as a name. A pull requires a recognized triadic mean; an unknown
+  target name is valid only without a pull. The carrier retains this checked
+  pair behind immutable projections. The type certifies coherence with the existing
+  model only, not contextual rightness or successful correction; the realised
+  leader may differ. The carrier refinement changes neither public APIs nor
+  wire v4. `πράττειν_μετὰ_ἕλξεως` drags the
+  projected lean before deliberating (`ῥοπή ⊕ ἕλξις`), as the text has us
+  drag ourselves (ἑαυτοὺς), and the adviser reads each deed through `τέλος ⊕
+  ἕλξις`. Because `Μ ⊕ (λ ⊕ ε) = ε ⊕ λ`, the realised leader, the habituation
+  input, and the advice are those of the former contrary aim, deed for deed.
+  The builder and the decoder reject a pull on any other end. The adviser
+  remains a third party; II.9 has the agent correct himself, and IX.12
+  1172a11-12 (friends διορθοῦντες ἀλλήλους) is the nearest warrant. The
+  host's self-correction is caller-supplied correction, not self-command:
+  the command-line `correct` runs the public adviser over the station's own
+  verified deeds and then hands its pull to the agent path
+  (`πράττειν_μετὰ_ἕλξεως`). Deliberation originates no pull, and a pull the
+  caller supplies does not make the agent its origin (RQ16 §10.1,
+  alternative (a)). II.9 1109b4-5 («εἰς τοὐναντίον δʼ ἑαυτοὺς ἀφέλκειν
+  δεῖ») warrants the correction. VII.7 1150b23-24 («προαισθόμενοι καὶ
+  προϊδόντες καὶ προεγείραντες ἑαυτοὺς καὶ τὸν λογισμόν») is the warrant a
+  future preparatory faculty would rest on; no such faculty is modelled.
+  The model has no exercise cost, no loss of corrective efficacy and no
+  recovery dynamics. A pulled success (a mean aim with the contrary pull,
+  realising the mean while the projection stays extreme) is unlike, so it
+  contracts the lean toward the mean by the factor (1 - rate), at no less
+  than the floor rate times the act's weight, and leaves firmness unchanged;
+  compensation is therefore curative in the recurrence, and "Frozen" names
+  only the three-valued abstraction (`pulled_success`, `pulled_at_floor` in
+  `proofs/Ethos/Verification/Observer.lean`; RQ28 intake,
+  `docs/lit-review/2026-11-06-rq28-strength-of-will-as-a-dynamical-capacity-intake.typ`).
+  The countdown of pulled successes to the mean is exact for the rational
+  model (`countdown`, `cure_run`, RQ33); production f16 storage is not
+  covered. The production countdown is now evaluated and recorded under
+  RQ35: its hitting time is established by exhaustive native evaluation of
+  the shipped kernel on aarch64, and Lean proves the plant sound for any
+  rank satisfying the row hypotheses (`rank_abstraction_sound`).
+  Nothing follows about human effort: VII.7 1150b6-11 counts it pardonable
+  to be overcome while resisting.
+  A trained deliberator would see a dragged lean rather than a contrary aim,
+  and need not be equivalent.
+
+. *Hedonic evidence as a private, one-shot sign.* II.3 1104b3-8 directs one to
+  take the pleasure or pain attending deeds as a sign of dispositions. The
+  model renders only that narrow evidential relation: an explicit
+  `Ἐπιγινομένη::{Ἡδονή, Λύπη}` can be associated once with the exact
+  unsealed deed through `ΠρᾶξιςΠρὸςΣκέψιν`, yielding a
+  `ΣημεῖονἝξεως`. Ownership enforces one admission and keeps the report
+  outside the seal and public record. Four adaptations delimit the claim.
+  *(a) Self-report and pre-seal admission are system choices.* Aristotle gives
+  neither a software authority nor transaction order. *(b) Two qualitative
+  cases are deliberately incomplete.* One reported pleasure or pain does
+  not deny concurrent affect in another respect or assert a net balance.
+  The type supplies no neutral, mixed, graded, or uncertain coordinate.
+  Absence constructs no sign. II.3's sentence also makes not being pained,
+  in one who stands firm against what is fearful, a sign of courage, «ἢ μὴ
+  λυπούμενός γε» (II.3 1104b7); that case is not represented, so a report of
+  no pain cannot be told from no report.
+  *(c) A sign is not a
+  diagnosis.* No weight, confidence, conflict rule, moral valence, correction,
+  or disposition update follows from one report. The sign also does not
+  authorise the deed's ethical assessment or establish whether the affect is
+  justifiably related to the relevant activity. With separately warranted context,
+  one occurrence may support only episodic or II.9-style directional evidence,
+  not a stable-disposition verdict. *(d) Privacy is a capability
+  boundary.* II.9's first-person grammar makes self-examination salient but
+  does not prove metaphysical privacy or incorrigibility (rulings R-18, R-19,
+  and R-22; see link:passions.adoc[]). X.5's `οἰκεῖαι`/`ἀλλότριαι` pleasure
+  distinction grounds the activity-relation qualification, but does not supply
+  an intentional-object field, a symmetric affect taxonomy, or a diagnostic
+  algorithm. R-45 supersedes P-9's accepted-advice/polarity proposal:
+  a catalogue mean and acceptance establish neither contextual goodness nor
+  proper pleasure. III.9 1117b7-16 makes the distinction between painful
+  cost and a noble end explicit; it defeats a generic adverse pain rule,
+  not merely one courage-row case. The same lines hold the one direct
+  possession comparative, «ἀλλʼ οὐδὲν ἧττον ἀνδρεῖος, ἴσως δὲ καὶ μᾶλλον»
+  (1117b10-15), tentative by ἴσως, and its soldiers, «τοὺς ἧττον μὲν
+  ἀνδρείους» who may yet be the most effective (1117b17-20), block an
+  inference from performance to greater virtue (RQ20 §6.1). A possible pre-seal consumer could apply
+  X.5 1175b24-28 to independent simulator premises of ethically good activity
+  and its proper pleasure under the same description. Its conclusion would
+  be local and conditional on those premises and report accuracy, never a
+  stable disposition. No such consumer or premise source is implemented.
+
+. *Degrees of virtue: a fixed target and scoped comparisons (RQ20; P-13,
+  P-15).* Aristotle grades persons, possession, conduct, and the virtues
+  themselves; he supplies no common scale. The private attribution
+  experiment keeps a fixed target, carries the interpretation reading in
+  each assessment's stream identity, and records no grade; a scoped
+  comparative proposition is proposed, not landed (P-15). Four passages
+  bound the claim. *(a) X.3 1173a19-22 grades persons and conduct.*
+  «δίκαιοι γάρ εἰσι μᾶλλον καὶ ἀνδρεῖοι, ἔστι δὲ καὶ δικαιοπραγεῖν καὶ
+  σωφρονεῖν μᾶλλον καὶ ἧττον»: the finite verb compares qualified persons,
+  the infinitives conduct. The reply is dialectical but positively usable.
+  It grades bearers and doings, not a definition, and names no dimension
+  (frequency, extent, manner), so more deeds show more occurrences, not
+  better activity (RQ20 §4.1, §9.5). The earlier clause's πράττειν is
+  Vahlen's supplement; the comparison does not rest on it. *(b) IV.3
+  1124a1-3 grades the virtues.* «μείζους γὰρ αὐτὰς ποιεῖ»: magnanimity
+  makes the virtues greater, so "Aristotle grades possessors, never virtues"
+  is false. It does not make temperance at one degree a different definable
+  kind; greater expression or exercise are available readings, and no
+  target is degree-indexed (RQ20 §6.3). *(c) Categories 8 separates bearers
+  from qualities.* «τά γε κατὰ ταύτας λεγόμενα ἀναμφισβητήτως ἐπιδέχεται
+  τὸ μᾶλλον καὶ τὸ ἧττον» (11a2-5): bearers are indisputably more just.
+  Whether justice itself is more than justice is a dispute he reports
+  (ἔνιοι, φασί; 10b30-11a2), not his prohibition. Figures, «πάνθʼ ὁμοίως
+  τρίγωνα ἢ κύκλοι εἰσί» (11a5-14), show that some quality predicates take
+  no comparative. The chapter protects comparative predication of persons
+  and supplies no measure or ordered grades (RQ20 §5.1). *(d) VII.7 1150a15
+  places a middle on a resistance field.* «μεταξὺ δʼ ἡ τῶν πλείστων ἕξις,
+  κἂν εἰ ῥέπουσι μᾶλλον πρὸς τὰς χείρους»: the majority lies between being
+  defeated by what most withstand and withstanding what most cannot. The
+  endpoints are mastery and defeat, not continence and temperance; the
+  middle is not "temperate to a degree" (RQ20 §4.5, §10).
+
+. *Out of scope (for now).* The intellectual virtues (σοφία, νοῦς, ἐπιστήμη,
+  τέχνη; VI),
+  νέμεσις (an affective mean), αἰδώς (which II.7 1108a31-35 explicitly says
+  is not a virtue), and
+  the treatment of ἀκρασία (VII) are not modelled. The spectrum is a closed
+  model catalogue of nine selected named means plus justice's dyad,
+  each with named positions. The unnamed mean concerning lesser honours
+  (IV.4) is available for textual inquiry only. The wider eudaimonist frame is
+  likewise unmodelled: εὐδαιμονία and the human ἔργον (I), the account
+  of pleasure as activity-completing and differentiated by activity (VII.11-14,
+  X.1-5), and θεωρία (X.6-8). The narrow II.3 hedonic sign above does
+  not model that wider account. φιλία proper (VIII-IX) has moved *partly* in:
+  a numerical adaptation of selected conditions motivates pair-judgement over
+  the public record (R-13), with its claim now scoped to retained-rule
+  satisfaction (R-30, adaptation above); the
+  rest of the treatise (the kinds, unequal φιλίαι, self-love, the friend as
+  ἄλλος αὐτός) remains out. The scope is the virtues of character (II-V), the
+  deliberative apparatus (βούλευσις III.3, φρόνησις VI), the corrective
+  παιδεία of II.9, declared prior deliberation within the non-compulsion
+  scope (III.1-3, V.8; R-45), and
+  the civic frame the deed feed carries (VIII.1/VIII.9 kernel; Politics III
+  for the register); not the whole Ethics.

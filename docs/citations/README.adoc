@@ -1,0 +1,67 @@
+= Cached texts for citation checks
+
+The printed Greek of the works ethos cites, as the
+link:https://scaife.perseus.org/[Perseus Digital Library's Scaife Viewer]
+serves it. `proofs/citations.py` checks every citation in the tree against
+these files and never touches the network; `--refresh [WORK]` refetches,
+rewrites the files and `manifest.json`, and prints the diff.
+
+== Sources and licence
+
+[cols="1,2,3,1"]
+|===
+| Work | Printed edition | Scaife URN | Markers
+
+| EN | Ingram Bywater, Oxford 1894 | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2/[urn:cts:greekLit:tlg0086.tlg010.perseus-grc2] | page, 5-line
+| Pol. | W. D. Ross, Oxford 1957 printing | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg035.perseus-grc2/[urn:cts:greekLit:tlg0086.tlg035.perseus-grc2] | page, 5-line
+| Rhet. | W. D. Ross, Oxford 1959 printing | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg038.perseus-grc2/[urn:cts:greekLit:tlg0086.tlg038.perseus-grc2] | page, 5-line
+| Top. | Immanuel Bekker, Oxford 1837 | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg044.1st1K-grc1/[urn:cts:greekLit:tlg0086.tlg044.1st1K-grc1] | chapter only
+| Poet. | Rudolf Kassel, Oxford 1965 printing | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg034.perseus-grc2/[urn:cts:greekLit:tlg0086.tlg034.perseus-grc2] | page, 5-line
+| Ath. Pol. | Frederic G. Kenyon, Oxford 1920 | link:https://scaife.perseus.org/library/urn:cts:greekLit:tlg0086.tlg003.perseus-grc2/[urn:cts:greekLit:tlg0086.tlg003.perseus-grc2] | chapter.section
+|===
+
+Bywater's and Bekker's printed texts are in the public domain. The digital
+editions (Perseus canonical-greekLit; Open Greek and Latin First1KGreek for
+the _Topics_) are licensed
+link:https://creativecommons.org/licenses/by-sa/4.0/[CC BY-SA 4.0], as each
+TEI header states; these files derive from them and carry the same licence.
+Physics is not cached; its citations are reported as unchecked.
+
+== Layout
+
+`<work>/<book>.<chapter>.tsv` (`Poet/<chapter>.tsv`, `AthPol/<chapter>.tsv`),
+one row per printed block: `<key><TAB><text>`. The key is the Bekker milestone
+the block begins at (a chapter's first row repeats the milestone it continues),
+`-` for a _Topics_ paragraph, or the section number in the _Athenaion
+Politeia_. Text is NFC as printed. `manifest.json` records per work the URN,
+edition, licence, fetch date, and a sha256 per chapter file; the checker
+refuses a file that differs from its digest.
+
+== Convention
+
+. A claim is a Greek quote as printed, then a parenthesis opening with its
+  locator: «δυνατὰ δὲ ἃ διʼ ἡμῶν γένοιτʼ ἄν» (III.3 1112b27).
+. Rust and Lean write Greek book letters and tags (`Γ.3`, `Πολ.`); docs write
+  Roman numerals and Latin tags (`III.3`, `Pol.`); EN is untagged; a bare
+  Bekker locus names its work by page, and a tag that contradicts it fails.
+. An optional kind follows a semicolon: `ὄνομα` (the lemma is Aristotle's),
+  `τάξις` (the structure follows the text), `παρέκβασις` (a deliberate
+  departure). Without one, the text says this. Every quote is checked alike;
+  departures are reported apart, so a pass there is no fidelity claim.
+. A locator alone, or a negative such as `οὐκ ἐν Β.9`, is a reference:
+  checked for existence only.
+. A parenthesis holding a locator follows the grammar exactly: single
+  spaces, elements separated by `, ` `; ` `· `; anything else fails as a
+  malformed locator, and a quote right before it is always a claim.
+. Comparison ignores grave against acute, elision and koronis marks, case,
+  punctuation and editorial signs; `…` alone marks an omission.
+. The quote begins within the cited lines widened by four each side; the
+  cited chapter equals or adjoins Scaife's chapter for that line.
+
+== Known differences from print
+
+The cache is the gate's only source, so a claim must quote the cache's
+form; where it differs from print, cite the line as a reference instead.
+
+* EN X.9 1180a1 reads ἐπιεδὴ, a Perseus typo, where Bywater prints ἐπειδὴ.
+* Pol. VII.13 1332a40 reads εἶτα where Ross prints οὕτω.

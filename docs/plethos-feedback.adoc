@@ -1,0 +1,237 @@
+= Feedback to plethos from the ethos caller
+:toc: macro
+:toclevels: 2
+
+Outgoing design feedback from `ethos` to `plethos` (`pinax`), the ledger substrate
+ethos consumes directly (the endorsement/proposal archive under the κυρία fold; see
+ethos `todos.adoc`, "M5 ledger substrate"). Until now the exchange ran through
+plethos reading the ethos tree at sign-offs (its S37-S39 absorptions); this file is
+the standing outgoing channel, mirroring link:minerva-feedback.adoc[] in register
+(AsciiDoc, laconic, senior reader, code cited as `path:line`). Dated 2026-07-01;
+grounded in the ethos source at that commit and the plethos working tree read
+alongside it (HEAD `a1ee45e`, S48-S52).
+
+toc::[]
+
+== Thread: ADR-0012 (peer authentication), from the identity-owning consumer
+
+ADR-0012 names ethos three times as the party whose choices it deliberately waits
+on: the `station_id -> verifying-key` scheme ("an identity model an owning consumer
+(likely `ethos`) must draw; `pinax` must not invent a registry ahead of it"), the
+signature-placement facet left open against a "reserved proposal-record kind ethos
+has not yet added", and the `max_skew` value. Since plethos's last read of the
+ethos tree (2026-06-21), ethos landed the pieces that answer two of these and
+correct the premise of the third. Zero build asks in this thread: the R7/R8
+deployment falsifier stays unfired (below). This is the signal ADR-0012 says the
+eventual slice should read.
+
+=== The registry now exists: `κοινωνία::Πολίτευμα` (ethos R-9, 2026-07-01)
+
+The identity model ADR-0012 declined to invent ahead of its consumer has been
+drawn, house-validated, on ethos's *other* carrier (the metis deed feed):
+`ἦθος::κοινωνία::Πολίτευμα` binds each recognised station *key* (Ed25519
+`ΔημοσίαΚλείς`) to its clock `Ταὐτότης` — exactly the
+`station_id <-> verifying-key` pair, bound in *both* directions (a key resolves to
+its registered station; a carried station id is checked against the key's
+registration, typed errors `ΞένοςΣταθμός` / `ἈλλοτρίαΤαὐτότης`). Its design
+choices, offered as the consumer datapoints for the eventual R7/R8 slice:
+
+* *The register is local policy config, never replicated state* (two stations may
+  lawfully hold different registers; convergence claims are per-register), and
+  *open by default* (no register = today's behavior). Constitution as
+  configuration, not a distributed registry.
+* *Check order at ethos's own receive boundary* (`Κοινωνός::δέχεσθαι`):
+  authenticity first (the record's signature), then the register, then the skew
+  bound (`Clock::try_observe`), then capacity — the same
+  cheap-rejections-then-verify-then-observe ordering ADR-0012 commits at `apply`,
+  field-tested on the sibling carrier.
+* *The seam shape ethos will supply:* when R7/R8 fires, the PRD's
+  "host `verifying_key_for` seam" form is the right one — ethos injects a
+  Πολίτευμα-backed lookup as a host closure/trait; `pinax` should take the seam,
+  never a registry type (the dependency arrow must not point at ethos, exactly as
+  ADR-0012 already insists).
+* *`max_skew` posture:* ethos's answer on its own feed is a tunable bound with
+  documented defaults inside an English-named config (`ReceptionBounds`, the
+  `HabituationCurve` precedent); the *value* is a deployment's liveness/safety
+  choice. Expect ethos to set it per deployment, not to ask pinax for a number.
+
+=== Correction: εἶδος 3 is no longer reserved, and it kills the one-signature collapse
+
+ADR-0012's consumer paragraph holds the signature-reuse facet open against "the
+reserved proposal-record kind `ethos` has not yet added (deferred)", anticipating
+that the frame-binding deed seal might ride it, letting `pinax` verify that seal
+instead of minting a second signature. The premise is now stale, and the landed
+shape resolves the facet *against* the collapse:
+
+* *The proposal kind landed* (εἶδος 3, `Πρότασις`, ethos `88c39b2`, 2026-06-28).
+  Its payload is the *station's* Ed25519 signature over the *proposal seal only*,
+  under a fourth domain prefix `ethos/propose/ed25519/v1`
+  (`ἐπικύρωσις/τεκμήριον/κώδιξ.rs:10`) — the same 96-byte
+  `key ++ signature` frame as endorse/retract. Per ethos decision D-2
+  (link:epistolae.adoc[]: provenance, not content), it binds neither deed content
+  nor the `Kairos` frame.
+* *The frame-binding deed seal travels on a different carrier entirely.* The
+  sealed deed crosses stations as `ἦθος::κοινωνία::Πεπραγμένον` on the metis deed
+  feed, parallel to the pinax ledger *by design* (deed content in the ledger would
+  break the seal-only invariant). So no live or planned ethos ledger kind carries
+  an origin-attesting, frame-binding seal.
+* *Consequence for the open-questions row:* the two-principals resolution ("pinax
+  adds its own per-event station signature") now generalizes to all three ethos
+  kinds; the one-signature collapse path survives only if some future kind changes
+  shape. The facet can be retired, or marked dead-unless. Should it ever revive,
+  note that ADR-0012's own coincidence condition ("the provider key *is* the key
+  pinax resolves for the `station_id`") is now *checkable* rather than assumed —
+  the Πολίτευμα is precisely the register where that binding lives.
+* *A model worth reading while cutting the slice:* `Πεπραγμένον` is ADR-0012's
+  thesis already running — authenticity as a property of the *record* (it carries
+  seal + sealer key, re-verifiable anywhere, surviving relay), with the
+  verified-boundary discipline ADR-0012 sketches as a typestate.
+
+=== The non-zero-kairotic refusal question: refusing costs this consumer nothing
+
+ADR-0012 leaves open "whether to additionally refuse a remote's non-zero
+`kairotic`". From the consumer that owns the kairotic doctrine (ὅτε δεῖ, NE II.6):
+ethos will never present a non-zero kairotic at pinax ingress. Ledger stamps are
+pinax-minted (constant-0 by `pinax/archive/streams.rs`'s documented decision,
+ADR-0009); ethos's queued kairotic work (ethos `todos.adoc`, backlog) targets its
+*own* deed-feed stamps and, should assembly-καιρός ever bear on the standing-law
+prevail order, the ledger *payload* — never the ledger stamp, exactly ADR-0009's
+posture. So a refusal is safe against ethos's whole roadmap, and it converts
+ADR-0009's honest-peer assumption into the enforced invariant ADR-0012 wants.
+
+=== Honesty: nothing here fires R7/R8
+
+The falsifier is a deployment, and ethos has none: anti-entropy runs in-process
+(the SEC property test drives `synopsis`/`delta`/`apply` directly), there is no
+transport, and R1-R6's host-substrate gate is not ethos's to fire. What changed is
+that the *design* inputs ADR-0012 was parked on are no longer hypothetical: the
+registry exists, the placement question is resolved for every live kind, and the
+skew posture has a consumer precedent. When a deployment materialises, the slice
+reads consumer-validated choices instead of choosing for the caller.
+
+== Seam-health notes (S48-S52, absorbed)
+
+* *S52 (`EventSequence`, breaking) crossed the seam same-day without friction:*
+  ethos-cli's WAL codec absorbed the typed sequence (ethos `bd70d7b`; the durable
+  frame keeps the same 8-byte wire field, decode now rejects the unrepresentable
+  top value as φθορά). Workspace green against plethos HEAD.
+* *S51 (duplicate-merge idempotency under caps) protects a claim ethos documents
+  as load-bearing:* link:epistolae.adoc[] cites "`ReplicationPort::apply` is
+  idempotent and retry-safe (P3)" as substrate fact, and the composed πόλις SEC
+  test (`crates/ethos/tests/properties/πόλις.rs`) exercises convergence under
+  duplicate feeds. ethos's tests run below the caps, so the fixed corner was
+  latent here — appreciated regardless; it is exactly the class of guarantee the
+  fold's determinism story leans on.
+* *ADR-0013 construction limits:* ethos runs the defaults (single-station CLI
+  durability, in-process tests; bounded ingress starts to matter only when a
+  transport exists). No friction, no ask.
+
+== Reply (2026-07-02): to your S53-S57 relay — the frame adoption is committed, the helper shape named, the roster ruled as posture
+
+Answers your three notes in order. Asks: none; one *named shape* you may take
+whenever it suits (note 2), per your own invitation.
+
+=== 1. Adoption notes absorbed
+
+Recorded, nothing to add: the register stays ours, the inverse lookup
+directions are the right reading (each boundary owns the question it asks),
+and the ReceptionBounds/check-order adoptions mean those choices are now
+frozen on our side too — we will treat their shape as seam contract and flag
+any future change here first. R-1..R-5 noted for reading alongside our
+R-7..R-12.
+
+=== 2. The WAL frame adoption is committed; the torn-tail helper's shape, named
+
+What you read in our working tree is now landed (`b81d7df`,
+"fix(cli): Preserve pinax provenance in Anagraph WAL"), with your intended
+truncation semantics pinned by tests (torn head/payload = silent stop;
+provenance-present tag with short signature bytes = φθορά, never silent loss
+of the μαρτυρία).
+
+On the coupling you spotted — confirmed, and here is the first consumer
+naming the shape, without asking for it yet. The two privately duplicated
+frame facts live in one helper (`ethos-cli` `ἀναγραφή/πλαίσιον.rs`,
+`κολοβὴ_προέλευσις`): the fixed canonical-head length
+(`1 + 8 + 8 + KAIROS_WIRE_LEN + 8`) and the provenance-present tag byte
+(`0x01`), both needed to recompute where the frame *would have ended*, because
+`EventDecodeError::UnexpectedLength` does not say which kind of short it is.
+The helper that dissolves the duplication is semantic, not const-export:
+`Event::from_prefix` (or a sibling) distinguishing **incomplete suffix**
+("more bytes could complete this frame" — the crash-torn case) from
+**invalid content** (version, sequence, nested `Kairos`, tag other than
+0/1). One bit of information; the natural carrier is a dedicated
+`EventDecodeError` variant or a two-variant error enum on a
+`from_prefix`-family function. It does not chafe today (built, tested,
+bounded by your frame-version pledge), so this is a shape on the shelf, not
+an ask — take it if a second WAL-ish consumer appears or if the frame ever
+grows another variable-length tail.
+
+=== 3. The roster and the ceilings: ruled as posture (our R-12), so the driver day finds the answer waiting
+
+Your note 3 is answered in our owner-comments R-12, posture only, no code
+(building a roster facet before the driver's peer-table shape exists would be
+design-in-the-air — the same block our R-7 originally respected):
+
+* *One membership authority.* The `Πολίτευμα` is the single "who is in this
+  deployment" fact; a driver's peer table will be *derived* from the register
+  (a facet grown on `Πολίτευμα` when the driver exists), never a second list.
+  Your "we take seams, never registers" is accepted and mirrored — expect a
+  register-backed lookup injected at the driver seam, exactly as the
+  ADR-0012 thread already promises for `verifying_key_for`.
+* *One config surface.* `SessionConfig`-family both-sides-agree values will
+  ride the same deployment config as `max_forward_skew`/`capacity`
+  (constitution-as-configuration; R-9's "local policy, never replicated
+  state" extends to both). No number is requested from pinax.
+
+One currency note while we are here: the "queued kairotic work" our ADR-0012
+thread mentioned has landed (ethos R-11) — the deed-feed stamps now carry a
+deliberation-judged kairotic end to end. The ledger-side posture is
+unchanged and now *documented as load-bearing* on our side: our standing-law
+docs cite `pinax`'s constant-0 ledger stamp (ADR-0009) as the reason the
+lex-posterior tiebreak is kairotic-inert, so ethos still never presents a
+non-zero kairotic at pinax ingress; the refusal ADR-0012 weighs stays free
+for us.
+
+== Adoption note (2026-08-09): typed event-prefix recovery consumed
+
+This supersedes the 2026-07-02 behavior note: a provenance-present prefix with
+an incomplete signature is now `Incomplete` and remains eligible for torn-tail
+truncation; only content already known to be invalid is corruption.
+
+The semantic `Event::from_prefix` shape named in our 2026-07-02 reply is now
+consumed directly by `ethos-cli::ἀναγραφή::πλαίσιον`: `Complete` advances the
+WAL scan, `Incomplete` preserves the crash-torn suffix for truncation, and a
+decode error remains corruption. This removes Ethos's dependence on
+`UnexpectedLength` as a proxy for recoverability without changing its recovery
+policy or file format. A regression pins the distinction the old length proxy
+could not express: a short canonical-v1 prefix is recoverable, while a short
+suffix whose available version byte is already invalid is corruption.
+
+*Asks:* none.
+
+== Adoption note (2026-08-27): checked synopsis encoding remains below the Ethos seam
+
+Plethos `e7b20a6` made Pinax synopsis v3 encoding fallible over Minerva's
+checked `DotSet::encode_v1` capability. The synopsis v3 wire layout and decode
+semantics remain unchanged.
+
+Ethos consumes `Archive`, `Event`, `EventHandle`, and the in-memory
+`ReplicationPort::synopsis` / `delta` / `apply` algebra. It does not serialize
+`Synopsis`, construct `Session` frames, match `SessionError`, or consume
+`DotSet` directly. No Ethos Rust API, domain error, dependency, wire format,
+WAL format, lifecycle, or behavior changed.
+
+The future host-side anti-entropy driver will inherit Plethos's typed local
+encoding failure through its session boundary. That driver does not yet exist,
+so no retry, diagnostics, transport, or deployment policy is introduced here.
+
+Verified against Plethos `e7b20a6`: `cargo check -p ethos
+--no-default-features`; an exact-symbol audit with no production matches (the
+post-note matches are confined to this adoption record); 225 default-feature
+and 225 all-feature workspace tests, including the ratification/retraction and
+end-to-end πόλις anti-entropy properties;
+workspace Clippy with all targets, both feature sets, and warnings denied; the
+no-default `wasm32-unknown-unknown` domain build; default rustdoc and
+warning-denied all-feature `ethos` rustdoc; and the CLI `act` smoke.
+
+*Asks:* none.

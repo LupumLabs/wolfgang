@@ -1,0 +1,932 @@
+= Ethos: Evidence orders and the proof frontier
+:toc: macro
+
+Source audit: 2026-09-29, Minerva `c8d1409e`. This note separates the
+information order implemented by the ratification boundary (R-25/R-26)
+from ethical evaluation and from claims proved about other programs.
+
+toc::[]
+
+== The finite evidence model
+
+Let `C` be a normalized `Κατάλογος`, `p` a proposal seal, and `k` a party
+key. The catalogue resolves duplicate keys using its existing first-entry
+policy, then sorts by key bytes. Thus `C(k)` is a partial function into
+`Τάξις`; equal normalized maps define the same context. Permuting conflicting
+duplicate declarations before normalization can change `C`. A catalogue is
+not a civic identity or a constitution authenticated by an endorsement.
+
+`Κατάλογος::ἐξετάσαι` verifies the testimony over `p`, requires `C(k)` to
+exist, and mints the otherwise inaccessible `Ἔνδοξον(C, p, k, C(k))`.
+Its immutable shared catalogue survives the original binding. A signature
+binds the proposal; re-examination may classify the same testimony under
+another catalogue. This is explicit local policy, not cryptographic
+attestation of a tier.
+
+For fixed `C`, `p`, and rule `r`, `κυρῶσαι` first selects evidence at `(C, p)`,
+then counts distinct keys. Consequently, permutation, replay, and insertion
+of evidence from another context do not change the result. A valid party
+cannot contribute two different tiers in one selected catalogue. `Κύρωσις`
+is a numerical projection carrying `p`; it is not a capability certifying
+constitutional provenance, ethical rightness, or an actual release.
+
+Gate progress has two finite components: votes `V(C,p)` and completed pairs
+`D`. Define `P ≤ Q` when every vote in every component of `P` occurs in the
+same component of `Q`, and `D(P) ⊆ D(Q)`. This is componentwise inclusion,
+not lexicographic ordering of tuples. Crossed components are incomparable.
+Advancement adds one vote or completion mark and never removes either.
+
+For an endorsement, delivery is enabled until its key is already counted in
+its component; it is then stale. For a proposal, delivery requires its
+component's tally to satisfy the descriptor's rule and its pair not to be
+completed. Completion makes it terminally stale. For fixed rules the
+nonnegative weights, saturating sum, and distinct-party counts preserve
+upward closure of `deliverable || stale`. Different catalogues neither satisfy nor stale one another's
+proposal. The high-level assembly supplies one fixed catalogue and rule;
+the raw gate may multiplex contexts and accepts caller-supplied rules.
+
+This order expresses accumulated evidence, not goodness, virtue, or
+improvement of character. NE V.3 1131a25-29 motivates making the selected
+criterion of worth explicit. It does not prescribe map equality, vote
+arithmetic, or a partial order. R-7's model weights and R-8's post-drain
+reading remain separate from that textual distinction.
+
+[[claim-boundaries]]
+== Claims carried by evidence and results
+
+Reputable opinion, practical judgement, numerical acceptance, and institutional
+permission concern different relations. They are not successive levels of one
+assurance scale. Top. I.1 100b21-23 identifies alternative grounds of an
+opinion's standing; it does not turn registered endorsers into an authoritative
+organ. EN VI.10 1143a6-16 distinguishes judging another's practical account
+from practical wisdom's directive role. VI.11 1143b11-14 requires attention
+to experienced judgements without demonstration; it does not identify that
+competence with a catalogue tier. See the primary translations of
+link:https://classics.mit.edu/Aristotle/topics.1.i.html[Topics I] and
+link:https://classics.mit.edu/Aristotle/nicomachaen.6.vi.html[EN VI].
+
+`Κύρωσις` remains a lossy numerical projection. R-28 now gives R-8's
+standing-law consumer portable in-process grounds: `ΛόγοςΚυρώσεως` owns exact
+`C`, rule, proposal, canonical selected admitted evidence, and their result.
+`ἈφεθεῖσαΠρότασις` adds the proposal stamp and assembly issuance after bulk
+drain; decree construction requires this record. Numerical summaries alone
+cannot construct either value. Counts may be equal while catalogues, rules,
+or witnesses differ, so decree tie ordering includes those retained grounds
+only after all existing ranking fields tie.
+
+The account certifies that selection and calculation, not complete evidence,
+representative sampling, competence, continued support, or practical truth.
+Its conversion to `Κύρωσις` loses provenance. The release record is immutable
+historical evidence, not a current execution permit; later intake can change
+progress without changing an earlier record. Values are protected by Rust
+construction boundaries, not signatures on the assembled account. Original
+signature bytes and civic identity are not retained or inferred.
+
+An authorization consumer would additionally need an applicable institutional
+basis, issuer scope, action identity, and validity policy. A historical assertion
+can remain recorded while its current relevance changes. Internal release does
+not resolve withdrawal, changed particulars, or uncertain external execution.
+Those are consumer contracts, not missing premises to hide in the arithmetic.
+Sharing provenance vocabulary with deliberation also supplies no permission to
+publish private purpose, affect, or character. The longitudinal assessment and
+reception questions remain in link:judgment-revision.adoc[].
+
+== Executable checks and their limits
+
+The production boundary is
+`crates/ethos/src/ἦθος/ἐπικύρωσις/{κατάλογος,κανών/πυρήν,ἐκκλησία/πύλη}`.
+Public-surface checks under `crates/ethos/tests/properties/ἐπικύρωσις/` cover:
+
+* `ἐξουσία.rs`: normalized catalogue equality and equal lookups, first-entry
+  precedence for conflicting duplicates, mixed-authority permutation
+  and replay against an independent party-set count, proof ownership after
+  the original catalogue is dropped, and rejection when only an unrelated
+  catalogue member changes.
+* `ἄθροισμα.rs`: exact independent party-set tally with full-range u32
+  weights/thresholds, replay and permutation after saturation, and the
+  explicit empty-evidence/zero-threshold boundary.
+* `πύλη/ἐξουσία.rs`: counts independently partitioned by catalogue, proposal,
+  and party; permutation/replay equality of progress; completion isolation.
+* `πύλη/{νόμοι,στάσις,ἐπιτέλεσις}.rs`: Minerva's gate-law checker over sampled
+  comparable progress, incomparable components, and terminal completion.
+* `ἐκκλησία/ἐπιτέλεσις.rs`: deterministic once-only streaming release.
+* `ἐκκλησία/λύσις.rs`: bulk release after a partial drain, preserved stamps,
+  final agreement with examined-evidence folds, duplicate proposals with
+  different stamps, zero/saturating rule cases, and completed replay.
+
+The account properties additionally check canonical selection, foreign-context
+exclusion, replay, ownership after source disposal, and recomputation. Rich
+bulk release is compared with numerical release under partial streaming,
+zero and saturating rules. A regression checks late evidence does not rewrite
+a prior record; the standing-law property varies catalogue, rule, and witnesses
+while holding the old ranking key fixed. The new account and issuance wrapper
+are tested Rust boundaries, not new extracted theorems. The 162 Count
+contracts still concern the numeric/gate roots below. The 104 Correction
+contracts cover finite aim/result inversion, typed justice, the actual eligible
+memory selector and advice projection, the accepted-direction set, response
+projection/fold/reader, candidate cursor, statement compatibility, declared
+aim gate/carrier getters, actor pull selection/adoption, and streaming admission
+stages.
+
+The 8 `DeclaredAim` contracts prove the actual finite gate and immutable
+projections, not Rust constructor admission, documented in
+link:../proofs/README.adoc#_retained_declared_aim_and_pull[]. Ten `PullAdoption`
+contracts prove actual source selection and owned-cursor membership. The
+selector preserves a caller pull when the faculty supplies none, checks a
+faculty-only pull, and rejects two present sources with the faculty value.
+Faculty adoption requires the row mean and actual response support. At a fixed
+row, aim, and direction, equal support, permutation, and replay preserve the
+result; support growth preserves an admitted candidate. Both opposed
+directions remain individually admissible while the R-35 reader
+desists. This adds the source-exact membership helper, not full actor or brief
+admission, as detailed in
+link:../proofs/README.adoc#_actor_pull_selection_and_candidate_adoption[].
+
+Six contracts adopt the actual response projection and its one-step composition
+with the accepted-direction set; eight more cover the complete response fold
+and public reader, documented in
+link:../proofs/README.adoc#_complete_response_fold_and_reader[]. Eleven more
+prove the actual public candidate constructor and concrete next/hint
+transitions, documented in link:../proofs/README.adoc#_public_candidate_iterator[].
+Ten more cover actual statement/response compatibility, documented in
+link:../proofs/README.adoc#_statement_and_response_compatibility[]. These do not
+extend the account, issuance, or scheduler proof boundary.
+
+The response returns a direction exactly when the part is `ΠερὶἝλξεως`, the
+declaration is `Ἀποδέχεσθαι`, and the delivered statement proposes that same
+direction. Verdicts and decrees propose none. With statement, part, and
+declaration held fixed, speaker, considered question, and grounds do not affect
+the result. One projection followed by the existing finite insertion has exactly
+old support union the received direction. Outer verdict/decree records are now
+source-derived for their subject/row metadata. Uninspected lower payload labels
+do not certify evidence, authentication, or source identity. Freely constructed Lean records do not imply
+Rust constructor validity or valid lifetimes. The complete concrete answer fold
+now returns normally with support exactly the directions received from some
+actual supplied response. The public reader is total with R-35's none, selected
+pull, and reconsideration branches, invariant under equal support, permutation,
+and replay. The generic private traversal's callback-totality premise is proved
+for its actual source closure; the concrete theorem assumes no successful
+iterator trace. The actual candidate cursor now returns precisely the row mean
+paired once with each received direction, excess before deficiency, with at most
+two yields and permanent None. Its exact owned back-states and source size hints
+are proved, including empty padding; actual catalogue-index agreement requires
+a triad. Equal support, permutation, and replay preserve the cursor. Correction
+uses one exact audited unused builtin `Iterator.size_hint` declaration warning;
+all other warning/error diagnostics fail and Count retains warnings-as-errors.
+The concrete
+overrides, not a generic Iterator dictionary, are proved. Actual statement
+compatibility now checks subject before required row and preserves both row-error
+fields. The production response helper then binds the original considered
+subject; its original row is irrelevant. These contracts reuse Count's checked
+shared key declaration and existing byte-equality model, whose adequacy remains
+external. The source-exact kernel membership helper is proved. Concrete borrowed
+constructor specialization, full statement identity, the whole effectful actor,
+practical means, deed, habituation, and ethical correctness remain outside this
+boundary.
+Borrowed-brief handoff, generic aim conversion, outer error mapping, and effect
+ordering remain source-inspected/native-tested.
+Support inclusion does not order the chosen action.
+
+The 23 `BriefAdmission` contracts prove the actual generic streaming
+collector and prior-to-current duplicate scan, plus the concrete response key's
+speaker/statement-comparator/part envelope. For finite actual input traces,
+success is exactly the original ordered values, successful relevance, and
+false duplicate comparisons for every earlier/later pair. Field-form key
+exclusion additionally requires normal statement comparison when speakers
+coincide. The converse requires representable vector length. A first scan hit
+needs no premise about later comparisons. First refusal theorems use only the
+accepted prefix and current `next` result, retaining relevance before duplicate
+scanning and
+exact duplicate index/part; no tail traversal is assumed. Actual relevance is
+supplied by the existing source checker. The statement comparator remains
+explicit, without invented equality laws or a new executable model. Finite
+iterator/callback traces and modeled vector capacity do not establish physical
+allocation success.
+
+The same collector is called by `Φάσεις::νέαι`; its concrete borrowed
+instantiation still fails pinned Aeneas at `RegionsHierarchy.ml:180`, before
+boxing, even when statement equality is isolated. Full statement/evidence
+identity, adapter wiring, boxed preservation, and lifetimes remain native-tested.
+Four additional regressions cover first refusal without tail consumption, advice
+memory in identity, stance/grounds excluded from identity, and ordered fields
+plus borrowed pointer retention. Duplicate admission keys are distinct from
+Stock's support of at most two directions. See
+link:../proofs/README.adoc#_streaming_brief_admission[].
+
+The production lanes contain 283 guarded contracts, including twelve
+`StockComposition` and five `StockObservation` contracts. The helper graph
+carries one `ἨθικὸνΦάσμα` aim through the actual reader, lean drag, and
+realization into the `Βούλευμα`; there is no
+`RealizationPlan` or independent completion-aim input. The contracts cover
+actual branch results, extensionality, permutation/replay, selected admission,
+fixed-lean correction and stale-tendency overshoot. The complete outcome
+equality table and guard crosswalk are in
+link:../proofs/README.adoc#_complete_stock_outcome_observations[] and
+link:../proofs/README.adoc#_stock_reader_drag_and_same_aim_realization[].
+
+`stock_selected_admitted` proves actual kernel membership for the same aim
+supplied to the Stock helper. It does not connect that value to the outer
+`Πράττων` actor's separate `Check`-branch conversion of generic `T` used for
+candidate adoption. That conversion, dynamic dispatch, logging, outer actor
+effects and state changes remain source-inspected/native-tested; no whole-actor
+theorem, classifier, habituation, practical-means, or ethical-warrant claim
+follows. Shared Correction declarations still pass exact metadata and pinned
+syntax checks; the prepared `Stock.TypesExternal` bridge admits only
+`import Correction.Types`.
+
+The selector's specification filters eligible aims before taking memory and
+then returns the first disclosure with its exact witness. Enlarging memory
+for a fixed ordered history preserves an existing result; arrival of newer
+deeds can still evict it. A successful finite iterator trace is a premise.
+Authentication, actor filtering, deduplication, ordering, and parsing remain
+upstream and test-covered. The native adapter still canonicalizes the supplied
+subject's input even for zero memory; this is no global resource bound.
+
+The Rust checks above are property tests and named regressions, not exhaustive proofs.
+`Gate::advance` is public and cannot itself certify prior admission. The
+scheduler owns that dynamic obligation; the typed one-step composition below
+establishes it under explicit state, issuance, and logical-capacity premises.
+
+== Delayed information and repeated activities
+
+The private
+link:../crates/ethos/tests/delayed_evidence.rs[delayed-evidence experiment]
+retains a relation on nine `(old, current)` states, rather than independent
+marginals. Its fixed session keeps one triad and one of three stipulated
+Frozen/Assimilation/Disturbed laws throughout history. A completed report
+contains the actual output and a tagged current or one-back sample. Filtering
+therefore constrains the sampled stage while propagating its relation to the
+next application state.
+
+For one occasion, an actual applied `Option<Ἕλξις>` establishes exact middle
+output precisely when the compatibility relation is nonempty and every
+admitted current lean realizes that output through the production composition
+and catalogue. A failed universal test carries an admitted state witness.
+An empty consumed history returns `InconsistentHistory`; it establishes no
+application claim. `None` is an actual no-pull activity, distinct from a Stock
+desist and from a proposed or accepted pull that was not applied.
+
+If nonempty `K'` is included in `K`, a universal application claim over `K`
+holds over `K'`. Exact update preserves prior inclusion when model, applied
+pull and report agree. These are information comparisons at the same
+occasion; they give no inclusion between successive beliefs and no guarantee
+that a past recommendation survives an actual state change.
+
+The Rust filter has a genuine offline integration-test consumer and its exact
+bodies are the new extraction roots. The 21 `DelayedEvidence` contracts cover
+exact finite prefixes, nonvacuous one-step queries, singleton current-marginal
+cancellation, information inclusion and a reachable stale-pull witness. The
+independent integer relation checks 746,496 rich updates and the three
+reachable belief graphs. This boundary adds no
+production actor behavior or hidden-state reader. A conditional same-aim Stock
+application correspondence does not identify the three experimental dynamics
+with production habituation or certify the supplied observations. The source,
+translation and application crosswalk is in
+link:../proofs/README.adoc#_private_delayed_evidence_experiment[].
+
+[[observation-erasure]]
+=== Current decisions and historical witnesses after output erasure
+
+The separate `consume_sample` source helper retains only the tagged lean and
+unions the three actual rich output images. `ObservationErasure.prefix_comparison`
+includes the rich joint relation in the erased relation for every finite
+prefix. When the rich prefix is consistent, the current marginals and every
+actual query's established/refuted class coincide. This fixes one initialized
+session, known model, triad and applied-input history under the two declared
+sample stages; it is not a claim about arbitrary sensors or production dynamics.
+
+The distinction matters to the consumer. A next-output decision can retain
+its classification while a historical account loses the exact old lean:
+`disturbed_joint_and_refutation_differ` returns different admitted historical
+witnesses, and the erased witness is absent from the rich relation. Conversely,
+`impossible_output_projection_consistent` erases a contradictory Frozen output
+and turns inconsistency into an established query. Erased compatibility cannot
+certify the discarded record. The independent native paired search covers
+6/12/41 pairs and 72/102/490 compatible edges, with unequal joint relations in
+21 disturbed pairs. The concrete examples, source assumptions, theorem names
+and current verification results are in the
+link:../proofs/README.adoc#sample-only-observation[sample-only crosswalk].
+
+[[repeated-regulation]]
+=== Continuing activities under a known law
+
+`Regulation.Run` retains one actual infinite state/report/history sequence,
+with a completed source activity at every index; `GoodAt` names its output,
+not its latent lean. Policies see the startup sample and their past applied
+actions plus full reports, or only tagged lean samples for the sample policy.
+The two native consumers support the same sharp cutoff under separately known
+Frozen and Assimilation laws: no-pull preparation at round zero, middle
+outputs on every run from round one onward. Initial uncertainty rules out a
+universal first-round guarantee. Constructive run existence covers every
+startup current lean and every current/one-back stage stream.
+
+Frozen excess illustrates the output/latent distinction: continued deficiency
+pulls give middle outputs while that lean remains excess. Assimilation reaches
+latent middle after its first regulated output. Under Disturbed dynamics,
+`disturbed_infinite_witness` instead constructs one infinite admitted run
+against each known deterministic full-history policy in which every middle
+output is followed by nonmiddle. This refutes pathwise eventual permanence,
+and hence uniform stabilization; one bad finite prefix per bound would not
+suffice. The native transition checker accepts every edge.
+
+The relevant order is information refinement at one occasion, with model,
+triad and actual inputs fixed. It supports universal decision claims, rather
+than an order of ethical improvement. A model of queued commands or changing
+delivery guarantees would need explicit send/receive, application and channel
+transitions before scoped-process reasoning could apply. The present reliable
+per-round report interface supplies no production-habituation correspondence.
+Names, source bindings and verification are in the
+link:../proofs/README.adoc#repeated-regulation[repeated-regulation crosswalk].
+
+[[regime-family]]
+=== Continuing activities under an unknown law
+
+The private target now also carries a family of three beliefs, one per
+stipulated law, with the law fixed along every run but unknown to the
+controller (RQ14 §4.1). Each component is the exact image under its own law;
+components are never unioned. `RegimeFamily.family_prefix_exact` proves that
+along every finite history the component of each law is exactly that law's
+admitted paths, equal to the known-law session.
+
+Two emulation facts settle which laws the public record can name.
+Disturbed admits every Assimilation successor by zero disturbance, and every
+Frozen successor by the disturbance cancelling the realized pull, because the
+output lean is within one step of the current lean. Every reachable family
+therefore has its Frozen and Assimilation components inside its Disturbed
+component, under rich and coarse reports alike, and
+`never_named_frozen_or_assimilation` shows that no history names either.
+This is RQ14 T2 (§8.1) without enumerating the 69 or 85 reachable families.
+Disturbed can be named: one zero-pull departure from a middle output suffices
+(§8.2). At the mean under zero pull Disturbed admits both departures, so no
+robust zero-pull invariant holds under it (§10.1).
+
+What is not established: any correspondence between these three stipulated
+laws and production habituation. The winning/trapped refinement of an
+unresolved family, the budget-stopped answer (RQ14 §18) and the checker for
+externally supplied certificates are the next subsection. Names and
+counts are in the link:../proofs/README.adoc#regime-family[regime-family
+crosswalk].
+
+[[strategy-certificate]]
+=== Checking an experiment against an unknown law
+
+An experiment for the unknown law is a finite tree: at each node an input, or
+a stop with a claim; one branch per report the controller could see. The
+private target checks such a certificate when it is produced elsewhere,
+rather than searching for one (RQ14 §17.2), in the format RQ18 selects (T0,
+§4.1): the certificate carries only the controller's choices, the stop
+claims and a fixed child slot per report. The caller, not the certificate,
+supplies the row, the interface, the start and the goal (identify or assert
+a law, identify or assert the current lean), so a current-lean certificate
+cannot answer a regime question and a rich certificate cannot be checked
+for a coarse observer. The checker computes every node's belief from its
+parent with the exact family filters, visits nodes in increasing order with
+every child above its parent, requires a branch exactly at each possible
+report, a single parent in a tree and an equal belief wherever branches
+join in a DAG, and every stop's claim allowed by the goal and true of its
+belief; it then computes the height itself. Every loop is bounded by the
+capacity of 64 nodes times 18 reports, so there is no work budget: the
+shared chain that needed `2^63` steps before is one linear pass as a DAG.
+
+`Certificate.check_positive_sound` states what acceptance establishes, with
+the quantifiers in RQ14's order (§5.1): one certificate, fixed before the
+law, the initial state and the run. For every stipulated law, every initial
+state the start admits, and every run admitted under the certificate's own
+interpreter, the run stops within the computed height at a claim the goal
+allows and that is true of the actual law and state. The interpreter reads
+only the node and the report; it cannot use the hidden law. Every node's
+belief is the exact belief of every history reaching it, and a node of
+height `h` lies in the `h`-th attractor layer. The two tracked
+Frozen/Assimilation trees (RQ14 §9.1) and RQ18's two 15-node DAGs are
+accepted on every triad at height 3.
+
+A rejection says only that this certificate fails, and which defect it has;
+it is not evidence that no experiment exists (RQ18 §11). Negative evidence
+has its own format and checker (RQ18 §7): a trap, a set of nonempty beliefs
+outside the goal set, the first the start, each with one recorded possible
+report per input leading back into the set. An accepted trap is disjoint
+from every attractor layer, and for every horizon and every causal policy
+some law, start state and compatible execution keep the policy from an
+established answer within the horizon. RQ18's traps for the full three-law
+start (49 rows rich, 60 coarse) are accepted on every triad. The unbounded
+claim, that no single policy surely terminates, needs RQ14's fixed-point
+criterion and is not claimed in Lean.
+
+The evidence status is a separate layer: an empty belief is inconsistent; a
+belief the goal already accepts is named (or the lean settled); otherwise an
+accepted certificate gives winning-unresolved with its remaining height, an
+accepted trap trapped, and neither budget-stopped. Both on one belief is a
+fault, and Lean proves the two checkers never accept the same start.
+
+What is not established: a continuation certificate for durability,
+antichain (cover) certificates, and the unbounded negative theorem. Names
+and counts are in the link:../proofs/README.adoc#certificate[certificate
+crosswalk].
+
+[[attributed-records]]
+=== Attributed records outside the judges
+
+RQ15 showed that one history of identical admitted deeds fits a continent
+and a temperate agent alike, so nothing that reads deeds alone separates
+them; only attributed accounts could warrant a qualified, defeasible
+attribution. RQ17 fixes that record layer, and a private target realizes its
+convergent store without any public type (P-13, proposed). An account says
+that a named or unknown source is represented as asserting one scoped claim;
+an assessment says how one key assesses one issue on named evidence uses,
+typed premises and targeted considerations. Neither a record's existence nor
+its signature establishes its content (R-45).
+
+The store is a grow-only set keyed by seal, merged slot by slot. The binding
+assumption, one seal for one content, is an admission condition: a second
+content under a held seal is a reported conflict and is never written, and
+merge commutes exactly when no conflict exists. Validity is the least
+dependency closure, so a successor that arrives before its parent stays
+pending and is admitted when the parent arrives; it is never rejected, and a
+record citing itself never enters. The current position of a stream
+(assessor, issue, policy) is its set of heads: valid, signed, same-stream
+records that no valid, signed, same-stream record supersedes; both
+endpoints of a supersession lie in the stream, so an account, an unsigned
+record or another stream's record is never superseded, and an assessment
+whose counts exceed its slots is rejected, never truncated. Concurrent
+successors are all heads; another assessor's or another issue's record and
+an unsigned supersession retire nothing; time, seal order and arrival never
+break a tie. Equal deliveries in any order give equal stores and equal
+heads. Signature verification is a value minted by one examination
+function, as `Ἔνδοξον` is minted by `ἐξετάσαι`; in production that point
+must be one of invariant 5's two boundaries or an amendment to it.
+
+The profile of an assessment is the presence of support, rebutter and
+undercutter among its used considerations, and the profile of a union is the
+join of the profiles. It is a summary, not live warrant: a defeater-defeater
+removes an attack's force, which no join can express. The label is
+presentation only, derived from suspension, ungrounded premises and the
+profile. A fixture runs RQ15's two histories through two agents whose
+hidden states differ and whose projected leans agree: the sealed deeds are
+equal octet for octet, every public judge (`Κανών`, `ΚανὼνΦιλίας`,
+`Σωφρονιστής`) returns the same value, and attaching contrary-appetite
+accounts and a supported assessment to one world changes none of them. An
+experimenter's world fact lives only in the harness and is never an input
+to a fold.
+
+What is not established: the non-dependence of the judges on the records is
+by construction and tested, not a Lean theorem over production signatures;
+chains of assessments as evidence and the proof of ratification's
+last-writer view await the public records. Names and counts are in the
+link:../proofs/README.adoc#attribution[attribution crosswalk].
+
+== What the existing Minerva proofs contribute
+
+Minerva is already a direct `no_std` runtime dependency. The live
+`src/metis/gate/and.rs` defines componentwise progress order, which is the
+appropriate precedent for independent authority components. `And` itself
+combines prerequisite gates conjunctively; it is not a replacement weighted
+quorum or a merger of authority policies.
+
+`docs/metis-component-orders.adoc` and the theorem-side
+`proofs/MinervaOrder/MinervaOrder/CommunicationComponents.lean` distinguish
+stable event identity from dependency order and compose communication
+components over the same event registry. The finite scoped-process calculus
+in `proofs/Minerva/Minerva/Process/` separately distinguishes origins:
+identifying origins may enable communication, while bijective renaming
+preserves behavior. This is a useful reason to preserve context distinctions,
+not an extraction of Ethos, a gate theorem, or an account of Aristotle's polis.
+
+`proofs/MinervaExtract/Ideal/mod.adoc` describes the actual extracted root:
+an owned-result wrapper around production `Ideal::pop_ready_event`, at
+`Ideal<u64, Fifo>`. Charon/Aeneas reach its chooser, delivery test, FIFO
+advance, and related stamp/collection operations. The bridge records
+reviewed translation repairs and executable external collection models;
+source guards and model conformance checks are part of its claim.
+The release theorem covers quiescence or first-minimal removal with one
+advance and a release witness under those assumptions. `Drain.lean` adds
+bounded theorem-side iteration over that bridge. It is not a translated
+Rust drain loop and neither result covers `ΠύληΚυρώσεως` by substitution.
+
+Rust witness privacy is checked at the safe-client boundary; the Lean record
+can be inhabited directly. Translation adequacy, modeled collections,
+reviewed repairs, and that boundary remain assumptions to state when using
+the result. Allocation, drops, panic behavior, compiler/binary equivalence,
+and arbitrary custom gates are not thereby verified. See Minerva's
+`docs/proof-architecture.adoc` for the source/model claim discipline.
+
+== Extracted counting pilot
+
+The first A-10 pilot is landed in link:../proofs/README.adoc[]. Charon reads
+the actual `ΜέτρησιςΚυρώσεως::{κενή,προσάγειν,κύρωσις}` production bodies;
+Aeneas reaches key/tier accessors, key equality, and the verdict constructor.
+Fresh extraction is compared byte-for-byte with four raw outputs and two
+mechanically Greek-quoted Lean files. Tool commits, compiler/library pins,
+executable hashes, external models, and preparation limits are recorded.
+There is no Rust shadow or new runtime dependency.
+
+Eight kernel-checked Lean theorems establish duplicate no-op, valid empty
+state, exact fresh insertion, preserved uniqueness/count consistency,
+nondecreasing membership/counts/weight, replay idempotence, exact verdict
+projection, and preservation of satisfied thresholds under a fixed rule.
+Fresh insertion requires spare modeled Vec capacity; consistent counts
+imply no usize increment overflow. Weight is exactly a saturating u32 sum.
+All theorem axiom footprints exclude admitted proofs.
+
+The key model uses `ed25519-dalek`'s byte-encoding equality, backed by a
+Rust conformance property over decoded keys. The initial Arc carrier is
+extended below for the reached catalogue comparison. Parsing, cryptographic
+verification, physical allocation, drops, panic/unwind, and compiler or
+translator adequacy are not proved. Freely inhabited Lean evidence does
+not establish the safe Rust minting boundary. No moral monotonicity follows
+from numerical threshold monotonicity.
+
+== Extracted context selection and finite iteration
+
+The second slice extends that same extraction to the actual public
+`κυρῶσαι` root, its private iterator fold, and its loop. Twelve more theorems
+bring the guarded total to twenty. The executable Arc/tuple models and the
+pinned slice/array models establish exact catalogue/proposal equality.
+`Issued` explicitly represents the safe public minting boundary: the stored
+tier is the catalogue's first lookup result for the party. Equal selected
+contexts and keys imply equal tiers under that premise; freely inhabited
+Lean records do not acquire this guarantee automatically.
+
+A finite iterator trace connects the actual extracted loop to a structural
+Lean specification composed from the actual counting step. The pinned
+slice iterator discharges that trace. Every modeled slice produces an exact
+verdict from an invariant count containing precisely the selected party
+keys. Slice length supplies the logical capacity bound. Inserting foreign
+catalogue/proposal evidence anywhere preserves the complete result. Equal
+selected sequences give equal results. The next stage strengthens this
+sequence correspondence to party-set extensionality.
+
+Arc equality's pointer shortcut is adequate for the reached reflexive
+key/tier equality. Separate Rust allocations, equal lookups, and conflicting
+duplicate normalization are covered by conformance tests. Ownership,
+physical allocation, cryptography, translation adequacy, and arbitrary
+iterator behavior remain outside the proof. The private Rust iterator
+helper preserves the API and short-circuiting operation order while avoiding
+pinned backend limitations; no generated operation is replaced.
+
+== Exact tally and evidence-set laws
+
+The third slice adds twelve guarded theorems, bringing the total to
+thirty-two. `Represents` relates the actual counter to a finite party set:
+exact membership, both tier-indicator sums, and the party-weight sum capped
+at `u32::MAX`. Induction through the extracted step establishes that
+representation for the fold. `Tallies` gives the corresponding complete
+verdict, including the proposal and exact acceptance conjunction.
+
+The generic public-root theorem requires a successful bounded finite
+iterator trace. Its slice specialization discharges conversion, traversal,
+and the logical length bound. `IssuedAt` remains explicit: every selected
+record's tier must be its catalogue lookup result. The mathematical tier
+indicators are total, but their absent-key zero case does not introduce a
+new runtime classification or excuse unissued selected evidence.
+
+Equal selected party sets now give equal complete public-fold results.
+Permutation and whole-sequence replay follow, including when weights
+saturate. Replay assumes that the doubled sequence fits a modeled slice.
+Party-set inclusion makes both counts and capped weight nondecreasing;
+once accepted, a tally stays accepted under the same catalogue, proposal,
+and rule. This permits zero weights and thresholds, preserving the explicit
+rule's existing behavior even for empty evidence. It proves an information
+order, not the ethical adequacy of a policy or improvement of character.
+
+The new Rust set-oracle property uses arbitrary u32 weights and thresholds
+with explicit boundary cases. Named regressions check saturation without
+losing tier counts and empty-evidence acceptance under zero thresholds.
+No runtime code, API, extraction output, external model, or dependency
+changes in this stage. The translation, minting, allocation, and iterator
+limits above remain.
+
+== Extracted gate queries and completion
+
+The fourth slice extends production extraction through the actual gate and
+progress comparisons. Twenty-six more guarded theorems bring the total to
+fifty-eight. They prove terminating first-match lookup with valid indices,
+exact ballot/completion queries, value-preserving clone and equality,
+empty initialization, stale decisions, duplicate no-ops, completion append
+and replay, and station-independent advancement. Completion preserves all
+ballots. Vote eligibility is exactly absence of the scoped party key;
+uncompleted proposal eligibility uses the prior exact tally theorem and
+retains its `IssuedAt` premise.
+
+A completion marker records a call to `advance`, not prior admission or
+ethical warrant. Public `advance` does not enforce that the input was
+first deliverable. The mixed vote/completion property exercises actual
+accumulation across independent contexts, replay, permutation, and
+stations against a set oracle; it is not a scheduler-admission proof.
+
+Private loops and a first-match index helper preserve the runtime API and
+behavior while making the production callgraph extractable. A named empty
+slice handles a reachable backend limitation without changing generated
+operations. Executable Arc clone, borrowed Vec iteration, and Vec default
+models are justified against pinned Rust; Arc correspondence is confined
+to the reached Global allocator's normal return. Physical allocation,
+refcount overflow/abort, drops, lifetimes, and translation adequacy remain
+outside the claim. Detailed contracts and models are in
+link:../proofs/README.adoc[].
+
+== Extracted gate advancement and information order
+
+The fifth slice adds thirty-nine guarded contracts, for ninety-seven total.
+The extracted default establishes `GateInvariant`: unique context buckets,
+distinct parties per bucket, matching catalogue/proposal, issued evidence,
+and unique completed contexts. Both actual advance branches preserve it
+under the incoming classification premise. This closes the gap between
+freely constructible Lean records and the invariant enforced by the private
+Rust representation, without claiming a proof of safe Rust minting itself.
+
+Fresh voting is connected to the actual append/indexed replacement, then to
+exact evidence membership. Same-context, same-party issued endorsements
+have the same complete record, so duplicate suppression preserves that
+exact information. Actual containment, equality, and partial comparison
+are proved to match information inclusion and mutual inclusion. Logical
+capacity is tracked across updates; it does not guarantee allocation.
+
+Actual advance is monotone and replay-idempotent. Two issued inputs commute
+under the actual extensional equality, even when they share a context.
+Backing vectors may retain different insertion orders. The existing mixed
+Rust oracle exercises the same observable boundary; no runtime, API, model,
+pin, or dependency changes were needed. These are computational consequences
+of existing R-7/R-26, not additional claims about Aristotle or permission to
+reorder admission-sensitive scheduler execution.
+
+== Extracted eligibility region laws
+
+The sixth slice adds seven guarded contracts, for 104 total. Actual eligibility
+persists under information growth when the input stays non-stale. Staleness
+is terminal, and a stale input is never deliverable. Together these establish
+stable up-closure: an eligible-or-stale input cannot return to waiting.
+Unconditional eligibility monotonicity would be false because completing a
+proposal makes it stale.
+
+The combined contract begins with actual `PartialOrd` returning less or equal,
+executes eligibility and stale at both states, and proves the region laws over
+the four returned Booleans. Both states satisfy `GateInvariant`; observation
+needs neither logical spare capacity nor an issuance premise for the queried
+candidate. Issuance remains required for invariant-preserving advancement.
+The proof retains fixed candidate rules, including zero weights/thresholds.
+It adds no ethical warrant to their numerical result.
+
+These are the local observation obligations in Minerva's live
+`src/metis/gate/mod.rs:24-66`, also exercised by the existing Rust law checker.
+They are proved over Ethos's extracted operations, not imported from the FIFO
+proof or asserted about a complete scheduler execution.
+
+== Custom-gate scheduler composition
+
+The seventh slice adds five guarded contracts, for 109 total. The imported
+Minerva `Ideal.pop_ready_event` body is generic even though its extraction root
+and existing theorem use FIFO. A typed record adapter supplies Ethos's actual
+extracted gate methods; reflexive equalities check the method connection.
+New proofs follow the generic scan and release body at this instantiation.
+They do not instantiate the FIFO theorem or copy the scheduler algorithm.
+
+Selection yields an admissible pending occurrence or certifies quiescence.
+One-step release preserves gate validity and pending issuance, removes the
+selected occurrence by the actual swap-remove, shortens the queue, advances
+using exactly that occurrence, and makes its descriptor stale and inadmissible.
+Logical room is consumed conservatively. Pending votes must be issued; safe
+Rust examination remains an external source invariant. See
+link:../proofs/README.adoc#_typed_scheduler_composition[the exact contract].
+
+The actual Ethos outer callgraph was reached in scratch extraction, but its
+foreign invariant `Released` marker remains outside Horatio's recognized
+local shape. This slice uses separately extracted definitions through an
+explicit adapter. That slice alone did not verify `ἐπιτελεῖν_μετὰ_χρόνου`;
+the proposal-release slice below adds the source-caller correspondence.
+Minerva's source and models are pinned to c8d1409 and checked clean before and
+after its full extraction checks and the Lean build. Existing marker/Kairos
+repairs and external-model adequacy remain part of the trust boundary.
+No runtime API, behavior, dependency, numerical policy, or ruling changed.
+
+== Finite custom-gate release traces
+
+The eighth slice adds two guarded contracts, for 111 total. `Trace` relates
+successive actual source-release results without intervening insertion or
+external advancement. Composition preserves gate validity, issued pending
+evidence, and remaining logical room. Released count plus final pending
+length equals initial pending length; information grows, and every released
+descriptor remains stale at the endpoint.
+
+With valid initial progress, issued pending evidence, and logical room for
+initial queue length plus one, a finite trace ends in actual None and
+quiescence. There can be no more witnessed releases than initially pending
+occurrences. The proof uses the strict queue-length decrease already proved
+for one step. Quiescence permits waiting or stale pending entries, and the
+trace includes votes as well as proposals. This is finite modeled composition,
+not a copied drain implementation or a Rust termination/resource claim.
+
+== Source-linked proposal release
+
+The ninth slice adds eight guarded contracts, for 119 total. Extraction
+reaches the actual proposal-only loop, timed wrapper, and public
+`ἐπιτελεῖν`. A private queue-only helper and named borrowed descriptor
+preserve the operation sequence while avoiding malformed backend Greek
+temporaries. The public API and behavior are unchanged.
+
+An ordinary opaque dependency interface reuses Minerva's generated Ideal
+and Released carriers and forwards pop to its generated generic body. Both
+the caller and scheduler proofs use one gate-record adapter. Two explicit
+normal-return accessor models project the released descriptor and stamp,
+as the pinned Rust methods do. No scheduler is copied, no foreign marker
+is repaired, and no lifetime or witness-minting guarantee is inferred.
+
+The actual loop follows an exact trace of silent votes until the first
+proposal or scheduler None. With valid progress, issued pending evidence,
+and logical room for initial queue length plus one, it returns normally
+in the model with the trace's state/length/growth/staleness effects. None
+certifies quiescence. The actual timed and public methods retain those
+effects, preserve catalogue/rule, and project the released stamp and seal.
+This closes the source-caller gap for streaming proposal release under the
+stated external-model and translation assumptions.
+
+== Source-linked bulk drain and final tallies
+
+The tenth slice adds nine guarded contracts, for 128 total. The actual bulk
+collector returns exactly the proposal/stamp projection of a complete release
+trace, including all silent vote transitions and the final scheduler None.
+The public `λύειν` then returns an ordered, one-for-one sequence of exact
+tallies computed at that final progress, preserving its catalogue and rule.
+A second call without intervening changes returns empty and preserves the
+whole assembly. Valid progress, issued pending input, and logical room for
+initial queue length plus one remain explicit premises.
+
+Two private source loops replace unsupported iterator combinators while
+retaining collection before tallying. The output vector reserves the known
+release count; temporary storage remains linear. Exact allocation/capacity,
+unwind, and standard-library specialization behavior can differ and are not
+proved equivalent. A named progress borrow avoids malformed Greek backend
+temporaries. One additional reviewed normal-return external model projects
+Minerva's public `progress` field; scheduler code and translator pins remain
+unchanged. The Rust property checks partial prior drains, replay/permutation,
+stamps, complete examined-evidence tallies, and repeated draining.
+
+The source regression for a proposal stamped after its votes corrects an
+overstatement in R-8's rationale: release-time tally is not necessarily the
+minimal crossing prefix. It can still omit later evidence, so the ruling
+continues to require final-state tallying.
+
+== Source-linked assembly construction and proposal intake
+
+The eleventh slice adds seven guarded contracts, for 135 total. The actual
+constructor establishes an empty queue, valid progress, pending issuance,
+and fixed proposal scope. Actual public proposal intake drops completed
+replays or appends exactly one descriptor using the assembly's catalogue and
+rule, preserving all progress. Only the live branch needs logical queue
+capacity. Exact removal, finite release traces, and actual bulk drain preserve
+that proposal scope; it is separate from examined endorsement issuance.
+
+Two reviewed normal-return external models match pinned Minerva default and
+insert, which are not in its generated Ideal lane. They call the supplied
+gate default/stale and the existing Vec model. They are handwritten, outside
+the six output identities; the verifier pins the clean source they represent.
+A named catalogue clone avoids a malformed Greek temporary. No public API,
+behavior, policy, runtime dependency, or philosophical ruling changed.
+The existing assembly waiting/crossing/replay regression and streaming/bulk
+properties cover the public Rust boundary; the new Lean contracts quantify
+over the stated model and premises.
+
+Testimony intake remains excluded: the scratch callgraph hit an unsupported
+higher-ranked/free lifetime constraint in the pinned backend. No signature
+model or fabricated examined evidence was adopted. Incoming issuance remains
+an explicit premise for arbitrary pending queues. The later classification
+slice below resolves that lookup obstruction; source/model adequacy remains
+an unproved correspondence.
+
+== Accepted and distinct source bulk outcomes
+
+The twelfth slice adds six guarded contracts, for 141 total, by composing
+existing source-linked results without changing production code, extraction,
+or external models. Actual admission implies a fresh context and exact
+threshold acceptance. Selected-party growth preserves those thresholds even
+after completion makes the event ineligible for another release. This is
+numerical acceptance under a fixed rule, not ethical warrant.
+
+Trace induction uses intermediate completion states to establish distinct
+returned seals under fixed catalogue scope. Each was absent from initial
+completion and present at the end; final evidence satisfies the same rule
+used at admission. Actual public bulk therefore returns accepted final
+verdicts with distinct seals. Immediately reintroducing any returned proposal
+through actual public intake, at any stamp, preserves the whole final
+assembly without an additional capacity premise. Validity, incoming issuance,
+proposal scope, and logical room remain explicit. No arrival-interleaved
+lifecycle or global priority claim follows from these closed traces.
+
+The added public property permutes two to seven duplicate proposals carrying
+different stamps, checks one accepted result and complete final tally, then
+reintroduces duplicates after completion. It covers empty zero-threshold
+acceptance and saturating weight cases. Existing partial-drain and authority
+isolation checks remain; the shared selected-key growth lemma is now guarded.
+
+== Post-authentication source classification
+
+Four more guarded contracts, for 145 total, link the actual finite catalogue
+lookup and private issuer to `Issued`. Lookup is exactly first-match lookup,
+including absence and conflicting duplicate entries in arbitrary Lean inputs.
+The real Rust constructor still normalizes those duplicates. Classification
+returns the looked-up tier or the precise unknown-party error. Issuance then
+preserves the catalogue, proposal, and signer while deriving the tier from
+that catalogue. The resulting success establishes `Issued` and `Selected`.
+
+A private Rust receipt retains signer/proposal after actual authentication;
+the classifier borrows it. This makes the transition explicit without
+changing public contracts, error priority, domains, or weights. It is an
+implementation of the existing R-26 boundary, not a new interpretation of
+Aristotle. The only new external model is immutable Arc dereference, reviewed
+against pinned Rust. Public properties check arbitrary first-entry rosters,
+exact issued fields, and signature-error precedence for both evidence kinds.
+
+The Lean receipt is an arbitrary record, not an authenticated fact. Receipt
+creation, Ed25519, canonical message construction, public examination, and
+public testimony intake remain outside the source proof. No successful
+examination oracle is used. Arbitrary assembly provenance remains a premise;
+checked insertion now composes with this issuer as described below.
+
+== Checked source insertion
+
+Five more guarded contracts, for 150 total, connect the private checked-intake
+helper to the existing Minerva insertion model. An examination error is
+returned unchanged with the whole assembly identical. A vote already recorded
+in its catalogue/proposal context is likewise a no-op at any stamp. Neither
+case needs validity, issuance, or spare-capacity premises. A successful
+nonstale vote appends exactly one stamped endorsement with unchanged progress,
+catalogue, and rule. Only this append needs logical queue capacity.
+
+Given initial pending issuance and proposal scope, successful input issuance
+preserves both. Composing the actual private classifier with this helper
+derives the new evidence's issuance rather than assuming it. That composition
+still begins with an arbitrary Lean receipt and assumes one logical queue
+slot; it does not certify authentication, public-wrapper invocation, physical
+allocation, or the provenance of an arbitrary initial queue. Pending proposal
+scope does not constrain arbitrary endorsement contexts. No public API,
+behavior, external model, dependency, or philosophical policy changes.
+
+A public property adds mixed examination failures to one of two assemblies
+with completed and waiting proposals, then checks equal tallies and equal
+later valid releases, including stamps and verdicts. It exercises the real
+signature/wrapper path separately from the extracted helper contracts.
+
+== Finite interleaved sessions
+
+Ten more guarded contracts, for 160 total, connect actual intake, public
+streaming, and bulk calls across finite histories. Public streaming now has
+an exact returned-proposal-to-release-trace bridge. A None result can follow
+vote advancement; it does not in general mean the starting assembly was
+unchanged. The queue bound comes from actual release shortening.
+
+A source-call relation records each step and its own capacity premise.
+Composition preserves catalogue/rule, valid progress, pending issuance and
+proposal scope, and the information order. Each returned proposal is fresh
+at session start, completed at the endpoint, and meets the same rule there.
+Prior completion excludes a second output across later calls. Actual final
+tally queries remain accepted, and final proposal replay is an exact no-op
+without extra capacity. The actual constructor establishes the initial
+invariants for such histories; arbitrary initial states still need them.
+
+The property test checks mixed multi-phase intake, rejected testimony,
+streaming, and bulk drains against a distinct-party bitmap and arithmetic
+oracle. Partial phases retain pending work for later intake. Full-drain
+checkpoints and a mandatory final drain check exact tallies and new output
+sets under ordinary, zero, and saturating rules; partial outputs must be
+fresh and accepted. Later votes may alter counts without re-releasing
+a completed proposal. Historical bulk rows remain snapshots of their drain.
+A named late-vote regression fixes this distinction: a vote-only public None
+can increase a completed proposal's tally without returning it again.
+
+The relation composes already extracted calls; it is not a replacement
+runtime or a proof of authentication/public-wrapper invocation. No source,
+API, extraction, external model, dependency, or policy changes. Fixed-batch
+order independence does not imply online order independence across different
+arrival/drain schedules. Logical per-call bounds do not cover physical
+allocation or infinite sessions.
+
+== Current-frontier selection priority
+
+Two additional guarded contracts, for 162 total, strengthen the existing
+custom-gate scan. The first connects the actual generated comparator to
+unsigned packed-stamp order. The second proves stamp minimality among current
+admissible pending occurrences and strict superiority to every earlier
+admissible index. This retains the first current occurrence on equal stamps.
+It needs valid gate progress, without pending issuance or capacity premises.
+
+The exact one-step release contract now retains that minimum certificate for
+the same index used by swap-removal and the returned witness. Its existing
+issuance and logical-room premises are unchanged. Admission-only callers
+retain the weaker projection; downstream scope and session proofs compile
+against the stronger occurrence. No production source, extraction, external model,
+dependency, public API, or policy is introduced.
+
+The Rust property sorts independently represented stamp-component tuples for
+immediately admissible distinct proposals. Named regressions exercise ties
+after swap-removal and blocked older proposals that become admissible later.
+Current queue order is not original arrival order, and minimum-at-each-step
+is not a globally sorted stream when an advance changes admissibility. The
+frontier is a collection of admissible occurrences, not necessarily a causal
+antichain. These are operational claims, not a ranking of ethical merit.
+
+== Next source-linked boundary
+
+Authentication and public examination-wrapper invocation remain explicit
+obligations. Choose their source/model boundary before extending the trusted
+external models; an arbitrary receipt is not a cryptographic certificate.
+Continuing-arrival fairness, roster changes, cross-polis identity, retractions,
+physical resource bounds, and translation/compiler adequacy remain separate
+specifications. No global online ordering claim follows from local priority.

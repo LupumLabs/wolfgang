@@ -1,0 +1,4 @@
+# The workspace adopts rustfmt as its canonical formatter. Pin the edition so
+# `cargo fmt` is reproducible across toolchains; all other knobs stay at their
+# defaults (the formatting the workspace was normalised to).
+edition = "2024"

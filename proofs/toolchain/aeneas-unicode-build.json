@@ -1,0 +1,10 @@
+{
+  "aeneas_base": "daa85d7e89400fa978be83fedbc7e475a83f0889",
+  "charon_base": "340b1af4df92608d0911fc2ba26eef3fd3a30ab4",
+  "patch_sha256": "224436fb5d3b3df177ea9b266de756e2f883f05baa40b21c9853815d27bbb147",
+  "binary_sha256": "d1316d121a13a958977f1088d0a9093cfee324fecb5e6b645e598abb2c2b7232",
+  "ocaml": "5.5.0",
+  "dune": "3.23.1",
+  "platform": "Darwin arm64",
+  "version": "aeneas daa85d7e-dirty"
+}

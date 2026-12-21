@@ -1,0 +1,473 @@
+= Judgements about action: evidence, revision, and reception
+:toc: macro
+:toclevels: 2
+
+Status: case-and-contract specification, 2026-09-29. The implemented baseline
+is `fc229d3`. This develops the next semantic slice identified by
+link:en-book-review.adoc[the review of all ten books]. It names distinctions
+and acceptance cases for future work; it does not adopt an assessor, inference
+rule, history store, new event kind, or change to private-evidence policy.
+On 2026-10-10 S-9 (R-34) adopted the first consumer, and on 2026-10-16
+S-10 (R-35) made its accepted pull operative through one weight-free rule
+over the agent's own answers, S-11 (R-36) delivered both verdicts with
+the deeds they counted, and S-12 (R-37) delivered ratified ἔνδοξα as the
+released decree, both recorded and never operative; see
+<<adopted-consumer>>. None adopts an inference about judgements, a history
+store, or an event kind.
+
+The owner's intended account involves judgements over time, an action's
+intended effect, and the judgements of others. Two questions follow separately:
+what changing assessments say about an action, and how an actor receives them
+in later practical reasoning. Neither is identical to formation through action.
+A record of changed opinion is not evidence that disposition changed.
+
+The local RQ1 and RQ2 research informs the warrant distinctions below. Their
+submitted prompts and returned artifacts remain unchanged and intentionally untracked.
+The contract is self-contained: the primary passages and existing implementation
+boundaries on which it relies are recorded here. RQ1's one-occurrence
+remit is not a decision to exclude longitudinal ethical development from Ethos.
+R-45 (2026-11-05) also takes up RQ5/RQ6's distinctions between declarations,
+retrospective assessments, activity relations, and conditional local pleasure
+evaluation. Their artifacts likewise remain unchanged and untracked. The
+runtime and private-evidence boundaries remain as implemented.
+
+RQ2 additionally separates recorded support, practical recommendation, and
+institutional permission; link:evidence-orders.adoc#claim-boundaries[] records
+the numerical boundary and R-28's retained assembly/decree grounds. A historical
+release account does not resolve how another's judgement
+changes an actor's understanding of a deed or purpose. A record of reception,
+a considered revision, and later formation remain distinct. Nor does a shared
+provenance vocabulary select public visibility for private deliberative grounds.
+
+toc::[]
+
+== Textual constraints and computational choices
+
+[cols="2,3,3",options="header"]
+|===
+| Passage | Supported distinction | Computational consequence proposed here
+| II.4 1105a28-b9
+| A deed of the relevant sort does not by itself establish knowing, chosen,
+  firm virtuous agency.
+| Preserve what an assessment actually asserts and the premises it needs;
+  an action label cannot supply all agency conditions.
+| III.2-3 1111b5-10, 1113a9-12; VI.2 1139a31-b5
+| Choice differs from the voluntary and is an origin of action.
+| A judgement record, an actor's acceptance, and a completed deed must remain
+  distinguishable. None becomes προαίρεσις merely by renaming it.
+| VI.5 1140b4-7
+| Acting well can itself be the end of action.
+| An intended external effect may be relevant; an external product must not
+  become a mandatory definition of every praxis.
+| VI.10 1143a6-16
+| Understanding judges practical matters expressed by another; practical
+  wisdom has a distinct directive role.
+| Receiving an assessment need not adopt it or authorise a next action.
+| VI.11 1143a19-24, 1143b11-14
+| Technical γνώμη concerns equitable judgement; experienced judgements can
+  deserve attention without demonstration.
+| R-6's broad record name remains a project choice. Recording grounds is
+  useful accountability, not a test requiring a formal proof from each actor.
+| IX.12 1172a1-14
+| Shared activity and mutual correction can improve friends.
+| Model reception in relation to activity if that consumer is selected;
+  a stored opinion or a response edge alone does not implement improvement.
+| X.5 1175b16-28
+| Proper affect belongs to an activity; pleasures differ with the worth of
+  their activities.
+| Association, activity relation, and ethical significance are different
+  claims. A generic polarity rule does not follow.
+|===
+
+The checked Greek is Bywater's 1894 text in the
+link:https://raw.githubusercontent.com/PerseusDL/canonical-greekLit/master/data/tlg0086/tlg010/tlg0086.tlg010.perseus-grc2.xml[Perseus transcription].
+Direct chapter references:
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:2.4/[II.4],
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.10/[VI.10],
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:6.11/[VI.11],
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:9.12/[IX.12],
+and
+link:https://scaife.perseus.org/reader/urn:cts:greekLit:tlg0086.tlg010.perseus-grc2:10.5/[X.5].
+These passages constrain meaning; they do not specify record identity,
+retention, authentication, or a revision algorithm.
+
+== What exists now
+
+* `Γνώμη` carries apparent end, apparent catalogue positions, time, and matter. It has no
+  assessor identity, grounds, or explicit support/challenge/revision relation.
+  It is not an assessor's attested statement about a particular sealed deed.
+* The builder admits opinion records about the same `Περί`. Equality of
+  circumstances is not identity of an action: several deeds can share a matter.
+* The ordinary actor deliberates, constructs the deed, and habituates once
+  without consuming an opinion trail. `νέα_γνώμη` can append an opinion after
+  construction and before sealing. Pre-seal does not mean pre-deliberation.
+* R-14's `Σωφρονιστής` derives advice from verified aim/result pairs. The CLI
+  passes that advice as the next aim. This is an implemented outer correction
+  loop; it supplies neither a reasoned assessment history nor the actor's
+  considered response to a critic.
+* Public judges read sealed deeds; `Γνῶμαι` remain outside that commitment.
+  The private hedonic capability has no adopted history or disclosure policy.
+* Since R-34 (2026-10-10) the agent can answer that advice for one
+  deliberation (<<adopted-consumer>>). The answer is recorded for the
+  episode only; no assessment history exists. Since R-35 an accepted pull
+  also moves that deliberation in the interim faculty. Since R-36 the agent
+  can also answer a character or friendship verdict, delivered with the
+  deeds it counted; that answer is recorded and moves only the deed's stamp.
+  Since R-37 it can also answer a released decree with its counted
+  endorsements; that answer is recorded and moves nothing, not the stamp.
+
+Source anchors:
+link:../crates/ethos/src/ἦθος/πρᾶξις/γνώμη/mod.rs[opinion fields],
+link:../crates/ethos/src/ἦθος/πρᾶξις/ἔργον/ἀσφράγιστος.rs[post-construction addition],
+link:../crates/ethos/src/ἦθος/ἕξις/πράττων/πράττειν/πυρήν.rs[action core],
+link:../crates/ethos-cli/src/προστάγματα/correct/mod.rs[correction consumer].
+
+== The semantic contract to test before choosing types
+
+*Target and practical description.* A claim must say what it concerns: a
+considered action, an existing deed, an aspect of activity, or another claim.
+When it concerns a completed deed, the occurrence and the description under
+which it is assessed must remain distinct. Correcting a description does not
+change the earlier occurrence or its sealed declaration. The same transfer may
+be described differently once its purpose or ownership is known. Description
+cannot always be treated as ethically neutral metadata.
+
+*Attribution and grounds.* Preserve whose assessment is represented, its
+assertion, scope, qualifications, and relevant grounds. Recording another's
+statement establishes neither its truth nor the actor's agreement. An assessor's
+permission to make a claim does not make the claim correct. Grounds may include
+observation, testimony, a practical consideration, or acknowledged uncertainty;
+no complete deductive derivation is presumed. In a future implementation,
+missing grounds must remain visible rather than silently fabricated.
+
+*Relation between assessments.* A challenge need not retract its target.
+A critic cannot silently rewrite another's assertion. A person's explicit
+revision may explain which earlier judgment they replace and in what respect;
+that does not erase the earlier assessment or settle another person's position.
+A later timestamp alone supplies no such relation. Contradictory assertions
+can coexist as evidence of disagreement, so a history is not automatically a
+consistent set of accepted propositions.
+
+*Reception by the actor.* Delivery, consideration, acceptance, rejection, and
+suspension are different observations. The first must not imply the others.
+An actor may accept criticism of the manner of an act while retaining its end,
+or dispute a premise without dismissing the speaker. A future consumer must
+name the recorded response and its source; silence establishes none. Neither
+acceptance nor a revised assessment itself replays habituation or undoes a deed.
+
+*Claims across time.* A bounded occurrence assessment, an inference of a
+tendency, and stable-character attribution have different targets. A claim
+extending beyond the occurrence needs grounds for that extension. Accumulated
+judgements can reveal disagreement, a corrected description, or gaps as well
+as corroboration. No count, recency rule, or confidence threshold is selected.
+
+*Declared provenance and retrospective ignorance.* R-39's default count
+selects declarations of prior deliberation. The simulation's non-compulsion
+admission scope does not establish knowledge of particulars (III.1
+1111a22-24), and deliberation can proceed from a false premise. R-45 supersedes
+P-10 (3)/S-17's automatic ignorance exclusion: a later assessment must name
+the deed-description and evidential question before it can justify a changed
+use. No later account rewrites the original declaration or formation. Within
+III.1's ignorance route, acting through ignorance differs from acting while
+ignorant; broad not-voluntary differs from the narrower unregretted case, and
+missing response evidence leaves the latter unresolved (1110b18-27).
+
+*Warrant for affect interpretation.* RQ1's A/R/J distinctions name inferential
+roles: action assessment, relation of the report to an activity, and why a
+particular interpretation follows. J is not automatically a third service or
+certificate. An assessed relation need not assert action quality. For X.5
+1175b24-28's local evaluation, independent premises must assess ethically good
+activity and its proper pleasure under the same activity-description. The
+result is conditional on those premises and report accuracy; no further
+oracle merely asserting pleasure's goodness is needed for this transfer.
+R-45 supersedes P-9's accepted-model-advice/polarity shortcut: mean labels and
+acceptance do not supply those premises, and pain at an activity's cost does
+not itself show an adverse orientation. No susceptibility or stable-disposition
+result is adopted. Source, description binding, and pre-seal consumer shape
+remain open. Neither private evidence nor its derived assessment may enter
+public judges through a new name.
+
+== Discriminating histories
+
+These are specification cases, not a labelled corpus. Each fixes a distinction
+that a later implementation must preserve while leaving ethical adjudication
+to a separately specified practice.
+
+[cols="1,3,4",options="header"]
+|===
+| Case | History | Required distinction
+| H1: criticism of a gift
+| An actor judges a public gift helpful. The recipient reports an unwanted
+  obligation; a friend challenges its manner. The actor later changes the manner.
+| Preserve each speaker, the practical concern, and the actor's recorded
+  response. Neither endorsement counts nor the changed behaviour proves all
+  claims true or the actor virtuous.
+| H2: same evidence, different response
+| In one history the actor considers the criticism; in another it was delivered
+  but never considered. The next outward deed happens to be the same.
+| Do not infer identical deliberative histories from identical deed labels;
+  do not infer consideration from delivery.
+| H3: corrected description
+| A witness corrects the ownership assumed in an earlier assessment of a transfer.
+| Keep the occurrence and original declaration fixed. Identify which assessment
+  relied on the disputed premise; do not silently retarget it to the new account.
+| H4: disagreement without succession
+| Two assessors disagree about what was owed. The later-received assessment
+  happens to have the larger timestamp.
+| Preserve disagreement. Arrival, stamp order, and majority do not resolve the
+  practical question. An institutional precedence rule would be a separate policy.
+| H5: different respects
+| One account reports pleasure in helping; another reports pain from exertion.
+| These need not conflict. A binary self-report does not attest both experiences;
+  any supplementary account has its own source and scope.
+| H6: growing evidence, weaker conclusion
+| A previously favourable assessment is challenged by credible evidence of an
+  ulterior purpose. No existing record is deleted.
+| The evidence set grows while a previously available interpretation may be
+  withdrawn or qualified. Withdrawing that conclusion does not establish vice.
+| H7: same matter, different deed
+| Two deeds have equal circumstances but occur separately. A claim explicitly
+  addresses only one of them.
+| Matter equality cannot substitute for an explicit deed target. The current
+  apparent-end `Γνώμη` is not already such an assessment type.
+| H8: reception without permission to disclose
+| An actor privately considers an affect-informed assessment of an earlier deed.
+| Receiving or accepting the assessment does not add it to the sealed deed,
+  a public judgement fold, or telemetry. Any history requires its own retention
+  and access contract; deleting private data must not resurrect it on replay.
+|===
+
+H1's public manner and obligation are fictional practical considerations, not
+an automatic rule that public giving is bad. H6 does not require accepting the
+new witness unquestioningly. The required capability is to represent the
+changed evidential situation and the accountable assessment of it.
+
+== A concrete existing consumer: public corrective advice
+
+R-27 strengthens the existing R-14 adviser, whose live consumer is `ethos
+correct`. `Συμβουλή` retains the subject, row, memory, and the exact public
+basis for its recommended aim. Its cause distinguishes absence of a triad,
+absence of a disclosure in the memory window, and a disclosed lean with the
+borrowed verified deed that supplied it. These are outcomes of the existing
+rule, not new ethical classifications. In particular, an unknown lean and an
+evidenced mean lean can recommend the same aim without becoming the same claim.
+
+This is a concrete step toward inspectable grounds. It does not instantiate
+H1's human criticism, H3's corrected practical description, or an actor-response
+history. The CLI still follows the adviser automatically as a simulation;
+explicitly projecting its aim is an API boundary, not evidence of consideration.
+The result borrows one supporting deed rather than owning a history. It does
+not certify that the caller supplied every relevant deed or preserve the full
+window for later replay. No private affect enters it.
+
+A named regression supplies a present operational example of the order limit:
+one disclosing deed is followed by three saturated, nondisclosing deeds. All
+records remain present, but the configured memory window no longer supplies
+a disclosure. The advice changes from a contrary aim to the fallback mean.
+That is R-14's existing window rule, not a new interpretation of H6's critic
+or an Aristotelian rule that recent judgments defeat earlier ones. Full-result
+properties cover permutation, replay, and foreign-subject exclusion; a separate
+generated oracle checks the exact selected deed and reason. The separate
+Correction lane now proves the actual post-parse selector's eligible prefix,
+first disclosure, and preserved witness under a successful finite iterator
+trace. Enlarging memory for a fixed ordered history preserves a disclosed
+result; adding newer deeds need not. Upstream authentication, subject
+filtering, deduplication, ordering, and parsing remain test-covered premises.
+No monotone ethical interpretation follows. The extracted advice projection
+retains its supplied model basis and reaches the mean in a triad only if the
+same disclosed lean governs the later R-10 realization. Named native and Lean
+counterexamples preserve changed-tendency overshoot and the absence of a
+correction guarantee for unknown evidence or justice. The witness-label model
+carries no authenticity or private-state claim. Receiving, accepting, and
+acting on advice remain distinct from this algebraic result.
+
+== Public criteria retain their rules
+
+R-30 makes `Κρίσις` and `ΚρίσιςΦιλίας` retain the exact configured rule beside
+aggregate evidence. `πληροῖ_τὸν_κανόνα()` derives satisfaction of that rule;
+it replaces `σπουδαῖος()` and `τελεία()` across the public API and CLI.
+Individual count, consistency, and breadth checks are independent observations,
+as are the pair's directional threshold checks and its reciprocal-link evidence.
+This preserves simultaneous failures without inventing an ethical ordering of
+them. Rule identity participates in result equality even when counts and the
+Boolean coincide. The result does not retain the full evidence set or warrant
+that it was complete; since R-36 the fold can return the counted deeds beside
+it, in a carrier only the fold builds, which still warrants no completeness. An empty character record can still pass an explicitly
+permissive rule; no default, threshold, or classification policy changes.
+These are inspectable premises of a numerical rule, not H1's criticism or H3's
+revised understanding, and no actor consumes them as a revision history.
+
+== Orders: what can grow, and what can be revised
+
+For a *hypothetical*, fixed, authorised, finite evidence snapshot, let `E` be
+records indexed by stable identities, with conflicting contents for one identity
+rejected. Let `E ≤ F` mean that every record in `E` occurs unchanged in `F`.
+Compatible snapshots have a union; replay is idempotent and union is commutative
+and associative. These are candidate information laws, not a new runtime history
+or permission to retain private reports. If authority, retention, or available
+records change, an implementation cannot assume this growth relation still holds.
+
+Let `I(E, q, p)` denote an interpretation of a question `q` under explicit
+assessment policy `p`. No monotonicity of `I` follows from inclusion of `E`.
+H6 supplies a counterexample to promoting evidence growth into increasingly
+favourable or increasingly confident ethical judgement. A deterministic view
+may still be reproducible for equal evidence and policy. It must preserve
+unresolved alternatives rather than silently select the last received claim.
+
+Four orders must remain distinguishable: recorded temporal order, declared
+reasoning dependencies, an assessor's explicit revision relation, and what the
+actor actually received or considered. No one is recovered merely by sorting
+another. In particular, an explicit withdrawal is additional evidence about an
+assessor's stance, not destructive mutation of the original statement.
+
+The relevant existing proof boundaries are recorded in
+link:evidence-orders.adoc[]. Minerva is already a direct `no_std` dependency.
+Its generic gate laws require stable enabling-or-stale regions under progress.
+Ethos's fixed-rule ratification proofs establish such laws for their own
+contexts; they cannot be transferred to a defeasible ethical interpretation
+whose admission conditions can be withdrawn by new evidence. An irreversible
+release requires a separately justified operational contract.
+
+The existing guarded Ethos fold proves finite-set extensionality and replay
+laws under fixed context and explicit source/model premises. It does not expose
+a generic binary join over arbitrary progress values. Minerva's `Gate` trait
+likewise does not promise a join or idempotence for every gate.
+
+Minerva's componentwise progress orders help keep independent contexts distinct.
+Its scoped-process results illustrate preservation of name distinctions and
+controlled communication. Neither supplies a model of practical reasons,
+legitimate authority, or non-disclosure of private affect. The π-calculus
+analogy should guide boundary questions, not rename a judgment as a channel or
+claim a proof about this absent consumer.
+
+No Aeneas/Charon root or Lean theorem is added for the hypothetical history.
+Once a concrete pure Rust representation exists, its target preservation,
+replay, order independence, and non-promotion properties are plausible proof
+obligations. S-9's representation now exists; those properties are
+regression- and property-tested, not extracted. Any extraction must name the production root, external models,
+and source/translation assumptions just as the existing 162-contract lane does.
+
+[[adopted-consumer]]
+== The adopted consumer: the account channel (R-34, R-35, R-36, R-37)
+
+S-9 selected the consumer this contract asked for (it replaces the former
+"Next implementation decision", which asked for a consumer, a history,
+target identity, claim scope, visibility, capacity, retention, and a
+response decision). In the contract's terms:
+
+* *Consumer.* R-14/R-27 corrective advice (`Συμβουλή`), delivered to the
+  agent as a `Νουθέτησις`. It is the only public judgement with an exact
+  deed basis and a practical conclusion. Since R-36 the speaker may instead
+  deliver a character or friendship verdict (`Λεχθέν`), each through a
+  carrier that keeps exactly the deeds its fold counted; a verdict has no
+  practical conclusion and proposes nothing. Since R-37 the consumer covers
+  all three kinds P-1 names: the speaker may also deliver a released decree
+  (`Λεχθέν::Ψήφισμα`), whose carrier is R-28's released proposal with its
+  counted endorsements, joined to its deed; it proposes nothing either.
+  `Γνώμη` has no assessor and records an apparent good, so it is not
+  reused.
+* *Target identity.* The practical question, `Ἐρώτημα { πράξας, ἀρετή }`.
+  The advice's borrowed verified deed is its explicit target, a verdict's
+  targets are the deeds it counted (the pair's only, for friendship), and a
+  decree's target is its deed, the proposal its endorsements ratified;
+  matter equality never stands in for them. `κρίνειν` checks per kind:
+  subject (R-24) and row for advice, subject for a verdict, one of the pair
+  for a friendship verdict, and the row alone for a decree, which concerns
+  a matter, not a person. The agent then keeps a decree to its matter: a
+  decree answer whose `ὕλη()` is not the deliberation's `Περί` prototype
+  refuses the brief (R-38). That scopes the reason; it does not identify the
+  target.
+* *Whose claims.* Anyone's. The speaker (`νουθετῶν`) is a declared, unsigned
+  key, and the agent may admonish itself. The same advice from two speakers
+  stays two answers.
+* *Visibility.* Nothing of the brief is sealed, encoded, or sent. No judge,
+  fold, or telemetry receives a brief, and the brief changes no
+  `Πεπραγμένον` field or version.
+* *Capacity and retention.* One brief (`Φάσεις`) per deliberation, moved in
+  and dropped at the end of the call. Its lifetime is that of the borrowed
+  record, and the outcome carries none of it. No history store.
+* *Response.* The actor's response is recorded. An `Ἀπόκρισις` names the
+  part (the disclosed lean, or the proposed pull with its mean end), the
+  declaration (accept, object, at a loss), and the grounds (verified deeds in
+  seal order, or a visible absence). A part the advice did not state cannot
+  be answered. Only an accepted pull becomes a candidate, offered to the
+  deliberation beside the agent's own aim; the faculty may lead with it or
+  re-test the end (`ΤέλοςἈνασκεπτέον`), never substitute one. The
+  interim faculty decides by one weight-free rule,
+  `Φάσεις::ἀναγινώσκειν` (R-35): no candidate for the aim's row leaves the
+  deliberation as it was; exactly one direction fitting the aim is adopted
+  as the agent's own drag; anything else re-tests the end. Nothing is
+  counted. The candidate projection and reader share the finite
+  `ΔεχθεῖσαιἝλξεις` set. Six source-linked contracts prove its insertion
+  and enumeration preserve exact support, replay, commutation, distinctness,
+  and the fixed order of opposed directions. Six further contracts prove
+  the actual response projection returns a pull exactly for acceptance of
+  the pull part when the delivered statement proposes it. Neither verdict
+  kind nor decrees propose a pull. One extracted projection and insertion
+  adds exactly that direction to old support. Uninspected payload labels
+  supply no evidence or authentication; the Lean records do not establish
+  Rust constructor validity or lifetimes. Eight further source-linked contracts
+  now prove the complete response fold and public reader: exact support from
+  some actual supplied response, total return, R-35's three-way policy, and
+  invariance under equal support, permutation, and replay. The private generic
+  slice traversal's total callback premise is discharged for the actual source
+  closure; no successful-traversal assumption is needed for concrete briefs.
+  Eleven more contracts prove the actual public candidate constructor and
+  concrete next/back-state: the row mean paired once with each received
+  direction, excess before deficiency, at most two yields, then permanent None.
+  Exact size hints retain empty padding; source catalogue-index agreement uses
+  an explicit triad premise. Equal support, permutation, and replay preserve
+  the cursor. No successful-traversal premise or executable model is added;
+  the concrete overrides are proved, not the generic Iterator dictionary.
+  Ten more contracts prove actual statement/response compatibility: projection
+  from all four source kinds, total/exact subject-before-row checking with error
+  payloads, then original considered-subject binding. The original considered
+  row is irrelevant. Outer verdict/decree metadata comes from source records;
+  existing Count byte-key model adequacy remains external. Duplicate scanning,
+  complete brief admission, practical means, and kernel adoption remain outside
+  the proof.
+  Acceptance is neither choice, deed, nor habituation. Adding opposed acceptance
+  enlarges support but can replace adoption with reconsideration; neither
+  record inclusion nor these algebraic laws establish ethical improvement.
+* *Ordinary path.* `Πράττων::πράττειν` never sees a brief. The brief path is
+  `Πράττων::πράττειν_μετὰ_φάσεων` with the port method
+  `Βουλευτικόν::βουλεύεσθαι_μετὰ_φάσεων`, defaulted for other faculties
+  and read by the interim one. No answer habituates, and the deed is stamped
+  after every stamp the brief cites; a decree cites none, since the
+  endorsement layer never drives the deed layer (invariant 3).
+
+*Satisfied histories.* H2: delivery, consideration, and the answer are three
+types, and a test shows the same outward deed under different recorded
+deliberative histories. H7: the target is the advice's borrowed deed, the
+exact deeds a verdict counted (R-36), or the decree's deed (R-37), not a
+shared matter. H8: nothing received or accepted enters the seal, the deed
+feed, a fold, or telemetry, and the sealed fields and version byte are
+unchanged. A pull the faculty itself applies is sealed in the deed's
+existing pull field, as on the corrective path (R-31); the advice, its
+speaker, and the answer never are.
+
+*Stated limits.* H1's manner, H3's corrected description, and H6's ulterior
+purpose are not representable: the advice names a row and a pull, not a
+manner, a description, or a purpose. H6 is met in part (R-36): an answer to a
+verdict may cite deeds the verdict did not count, and the verdict stands
+unchanged beside it, but no withdrawal relation is typed. H4 is met only in part (two speakers
+are kept, nothing is counted, and seal order gives no stamp precedence, but
+no relation between assessments is typed). H5 is out of scope, since no
+affect enters. RQ3's distinction between a recorded and a procedurally
+operative reason is resolved for the advice arm (R-35): the interim faculty
+reads the brief, so in production an accepted pull is operative. Observed
+through the production stack, no answer, being at a loss, and objecting
+leave the deed as on the ordinary path; accepting yields the corrective
+path's deed, with the same next advice (bent-timber parity); accepting
+contrary pulls re-tests the end with no deed and no habituation. Whether an
+acceptance was as one ought remains the host's declaration.
+
+=== Earlier bounded repair
+
+The bounded invariant repair is now implemented: every opinion attached to a
+deed through its existing APIs remains about that deed's matter. Builder
+insertion validates an independently constructed opinion; `νέα_γνώμη` inherits
+the deed's matter and has no override argument. This pre-release API break
+neither establishes exact-action assessment identity nor solves the histories
+above. The generated public regression also checks that varying the apparent
+values leaves the sealed commitment unchanged.

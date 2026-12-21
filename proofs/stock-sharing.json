@@ -1,0 +1,401 @@
+{
+  "schema": 1,
+  "Types.lean": {
+    "header": "58e2b89a593aabbe820450bead54e06079a53f428004ad9cdca85a8cdecc31d0",
+    "shared": {
+      "ἦθος.βούλευσις.βούλευμα.Βούλευμα": {
+        "kind": "structure",
+        "foreign_metadata": "c850f10367959a59b26438a4cfc7ac66ed66bb2b61ca7c8b3004f9272fc9ab18",
+        "owner_metadata": "5cc32c5bfd7604270a12a2c01541921c591e91a88d374adae61eab66fece105e"
+      },
+      "ἦθος.βούλευσις.ἀνάγνωσις.Ἀνάγνωσις": {
+        "kind": "inductive",
+        "foreign_metadata": "956416b50b5ca9cabde370bbcffb05d4909988c084ae73179c9346a4d3bc99e1",
+        "owner_metadata": "343c59541ac7fe8fab663592dcdc209c551622272dd888711ab8231e5a59f029"
+      },
+      "ἦθος.κοινωνία.πεπραγμένον.Πεπραγμένον": {
+        "kind": "structure",
+        "foreign_metadata": "e516e13a917f1261749fedd04e53db2a8bb19f0add1ae1b65f1fa73a786f06ef",
+        "owner_metadata": "de6cd3a65c1567ddb7c84b33c176122aaacd18dd9bffc1e981654f49486e8d0e"
+      },
+      "ἦθος.κρίσις.κανών.Κανών": {
+        "kind": "structure",
+        "foreign_metadata": "0ed05fc121957cb785c0d29568768fabba68fc1cbf5897aee37bc71b1ca8800f",
+        "owner_metadata": "b97c4eaa40bf0a0b209945bc849af5f30c53d7045fbdcfdb4202f833ef1fba74"
+      },
+      "ἦθος.κρίσις.κανών.συνέπεια.Συνέπεια": {
+        "kind": "def",
+        "foreign_metadata": "6e9b5cad70a6036b29f7d5f2a5fd0ff527cc53847a5e5d8a71d814acf896e64f",
+        "owner_metadata": "9b6680472801003808b58804e0b121cec0181e196ff93d4cc798d4deee1e89d0"
+      },
+      "ἦθος.κρίσις.κανών.ἀπαρίθμησις.Ἀπαρίθμησις": {
+        "kind": "inductive",
+        "foreign_metadata": "b10bf4220f20b13fba5e9f2da4015754b8abd1b95eb073a59661768758316fb3",
+        "owner_metadata": "fa05edec8685826b369876341b9a817e178b960cca0692b5a31dbe20e4d8eb24"
+      },
+      "ἦθος.κρίσις.τεκμηριωμένη.ΤεκμηριωμένηΚρίσις": {
+        "kind": "structure",
+        "foreign_metadata": "add02748c990630af17d1bd4a56e39230824b1e6eb2b5bb44b5dd7d28e367ede",
+        "owner_metadata": "f0815d7259f92d9c131bdb4653a95addfc41107fcd914dd0304d8176869bd5ed"
+      },
+      "ἦθος.κρίσις.ἀποτέλεσμα.Κρίσις": {
+        "kind": "structure",
+        "foreign_metadata": "b80b385ed6eb28f5e99d5859024079114a09a4a2a7a01adc434627e27a07176b",
+        "owner_metadata": "8c6084f64408bce683b071f39563b65d8dfcf28c4e3b2a45a9f2bf93e879dd3d"
+      },
+      "ἦθος.νουθέτησις.λεχθέν.Λεχθέν": {
+        "kind": "inductive",
+        "foreign_metadata": "7546f1125cc8fee4e5f3736b6c55088b51feccaadafd942cbb6751c93da37b1d",
+        "owner_metadata": "4aedcb5aec30feb80108aaff31606bd3f04fe63bd5fda5dcae205f58aa3d3edf"
+      },
+      "ἦθος.νουθέτησις.παράδοσις.Νουθέτησις": {
+        "kind": "structure",
+        "foreign_metadata": "6fbb9ae7d70a6dba498a3fa71e1e51b2e5ac84d393e586ee4fad29377cd16cf2",
+        "owner_metadata": "4578506dc2d71b1f89b19f58ed13d02148d3cbc19c4c5066691d18fe08c59e59"
+      },
+      "ἦθος.νουθέτησις.στάσις.private.Sealed": {
+        "kind": "structure",
+        "foreign_metadata": "c9d6164b68b89e8f9b37458da098a58a08f1aea548324e53f3bcdec891618ab6",
+        "owner_metadata": "333dcd9916e654bc7708dd9e5fd9b7aedb423e387489374846b5019f943273be"
+      },
+      "ἦθος.νουθέτησις.στάσις.Κριθεῖσα": {
+        "kind": "structure",
+        "foreign_metadata": "c74849dad4d75dcb9e68612c3f1d2b36d4e8e6299357c4d008b4dd08dac89227",
+        "owner_metadata": "59bfe2e63fecb28aa0e1fbf8dbbfd26bf4f3f8b399f94d739844af1151ca9dbb"
+      },
+      "ἦθος.νουθέτησις.στάσις.ΣτάσιςΝουθετήσεως": {
+        "kind": "structure",
+        "foreign_metadata": "82695855b23f1c3a842df43ffe7a42ffdba7c3babcf3ce0867523032af42e51c",
+        "owner_metadata": "be399c0b5b80126728531a2c80c11bf3870f315b1e0c331576f55e568009c45f"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις": {
+        "kind": "structure",
+        "foreign_metadata": "7b4c88d96d0c6c1d49b95c67f18fc932b8673a10eb970201992b3f268c6c7efa",
+        "owner_metadata": "48a41fb3a78ed3c45cbd12765663a1f7764faa1133b1b924b8eb840ef42b8128"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure": {
+        "kind": "def",
+        "foreign_metadata": "ff1d4f42b69889e5ff10fb997b508471edc13ec1b7e79c897c86cf9bd4674fa2",
+        "owner_metadata": "9101504190ac7a6d4b8925dcab890f5a09cfe4eac70cae2d161581b70aa236b1"
+      },
+      "ἦθος.νουθέτησις.ἀπόκρισις.Μέρος": {
+        "kind": "inductive",
+        "foreign_metadata": "d96fd7fd5fd34162279f516379a8839304308a518725eda2410f6e13e1904e35",
+        "owner_metadata": "4ea9e946de04ce1d8e4354d3b329ff417f16ec6ae5e768797bf9389046224d42"
+      },
+      "ἦθος.νουθέτησις.ἀπόκρισις.Ἀπόκρισις": {
+        "kind": "structure",
+        "foreign_metadata": "7183df9406de56af5aaeaeff9d34f13e5c0d1804719a3c5ccb8d0c38c3af92af",
+        "owner_metadata": "d76247734bfa5d943bbf1c4822e6573f9b4dd692b6aea2a3e25f52af7dd36185"
+      },
+      "ἦθος.νουθέτησις.ἀπόκρισις.Ἀπόφανσις": {
+        "kind": "inductive",
+        "foreign_metadata": "aa0947727cac1575d3904c7996aa4f1a36415c8e59abba0645b99e40dc9a16e8",
+        "owner_metadata": "f460c15454b66b99e5471a95dd009144dffc156d0c640f3563657780e64d6b71"
+      },
+      "ἦθος.νουθέτησις.ἐρώτημα.Ἐρώτημα": {
+        "kind": "structure",
+        "foreign_metadata": "dc64cad06a1b4b05dd6b851393d10fdc29746a730f69dd6fab88d541e4723875",
+        "owner_metadata": "c4afffb0ce4da5e8198fa7a127adfd0b8bf32dd886961d50512bfcc8f77ae52c"
+      },
+      "ἦθος.νουθέτησις.ἕλξεις.ΔεχθεῖσαιἝλξεις": {
+        "kind": "inductive",
+        "foreign_metadata": "1a5446559a4f8a42b73335cbc3b948e8071695211b193c21914776c94fc395dd",
+        "owner_metadata": "7fa4598de346dc3fabae729a31a7ac0553015dcbcd5acbc3c8f7c0e5ce543d33"
+      },
+      "ἦθος.νόμος.ψήφισμα.Ψήφισμα": {
+        "kind": "structure",
+        "foreign_metadata": "1a7dc2f1ffb2f3eba03b65e36d795daba527c9b2ddf6ea784165e8abed87196d",
+        "owner_metadata": "b4e547054d4fe5b04ec05885359ee572ac9129df7fd9efbbbe83fcb4229fca02"
+      },
+      "ἦθος.παιδεία.συμβουλή.ΑἰτίαΣυμβουλῆς": {
+        "kind": "inductive",
+        "foreign_metadata": "1f9abb9673b4ffcf66ec3964b6e4274775fed6781e6967fed5a077051cdca39c",
+        "owner_metadata": "95b158180380c16b089ccb3fd108f1da46353437b3d139655ef0d76ed1e96b0b"
+      },
+      "ἦθος.παιδεία.συμβουλή.Συμβουλή": {
+        "kind": "structure",
+        "foreign_metadata": "964b25401887e7d2180c076b46dd4c36db3bd124f74ef927078e02b9cb72264f",
+        "owner_metadata": "8b8b9c7ff978a36bca0e3327b5300976160cbbf7c89b2d5ee54b96381af24305"
+      },
+      "ἦθος.πρᾶξις.δεδηλωμένον.DeclaredAim": {
+        "kind": "structure",
+        "foreign_metadata": "1b8ea7e6ec95f0b193f44e21f3af4d7a7397ee22366034ff6f9872e048f9ffc9",
+        "owner_metadata": "8dc50a399acbff50e479164ad463a0c8691eb3e71ce4d336f0ec828a47d901d1"
+      },
+      "ἦθος.πρᾶξις.ἑκούσιον.Ἑκούσιον": {
+        "kind": "inductive",
+        "foreign_metadata": "559e37242d803bb1198243313ca496b77a22e2f8bebb7b00bc1cc8d2293d3bc0",
+        "owner_metadata": "63dd60f67372ee49a3732c6c372759f16a9a4e33a9d9b8ed3d8a6024d105c6c1"
+      },
+      "ἦθος.σφραγίς.κλεῖδες.δημοσία.ΔημοσίαΚλείς": {
+        "kind": "def",
+        "foreign_metadata": "674ed97fd4e1e6b1074109d0a8b0316c07c3b38c20d33f6fcc2c3e934687a00b",
+        "owner_metadata": "c6f6b6673e935284d829bb5dc2146b35f7c5c86f4b278b368ca41f5b9741b8dc"
+      },
+      "ἦθος.σφραγίς.σημεῖον.Σφραγίς": {
+        "kind": "def",
+        "foreign_metadata": "60e59939ebd3cc63f6ea1302a35fafefabf39f43438ee38183afcb8a680a5ae1",
+        "owner_metadata": "7a66d876581e677e9991aa5c80443d2e67853ada048b4165757e3eb8fabd0a83"
+      },
+      "ἦθος.φάσμα.κατάλογος.Τριάς": {
+        "kind": "inductive",
+        "foreign_metadata": "63cd479b3e8fa7dd98deb37953e812748b930c34fa628ed38a515a9fa327d293",
+        "owner_metadata": "931784a4620cc5950097c0b438e6d9bdf1f3a80aaaed4b447474c7f2d0add3a6"
+      },
+      "ἦθος.φάσμα.κατάλογος.Ἠθική": {
+        "kind": "inductive",
+        "foreign_metadata": "4c98b1fb07bfa5220b629705d6c8ff0c4a04aa0fb5bf0b37a6ab01ddadc9c3ea",
+        "owner_metadata": "91f57442787180cbf89858c4274261ebecc11a45aa89a70176c3cf6c29d64062"
+      },
+      "ἦθος.φάσμα.κατάλογος.ἨθικὸνΦάσμα": {
+        "kind": "inductive",
+        "foreign_metadata": "a3af8baaefc4a71cd1a3e3b1791cffb4bd7a60f49f33af4c7472467ee7637f00",
+        "owner_metadata": "0e4adafaa5999f7e11bdd03dd9890bc535ab2f027ca81e5c4c97f0e415cd5c0b"
+      },
+      "ἦθος.φάσμα.κατάστασις.ἨθικὴΚατάστασις": {
+        "kind": "inductive",
+        "foreign_metadata": "330884a6301872958b28e2bc07e8e98286e8858a8a97de95a84449c433180cc0",
+        "owner_metadata": "9460370ac4dafee61b901967575cc31b7918500310a99ebca87f4cc2f6337f28"
+      },
+      "ἦθος.φάσμα.ἕλξις.Ἕλξις": {
+        "kind": "inductive",
+        "foreign_metadata": "ba997e2aaeb94795c9dc67f4aa15e9e22f60e3b7f311d45191afeae81f550f3a",
+        "owner_metadata": "789f79cbfaf3a07d75033ab518ae1d835ac0af0aaf69440f6f5f5955751a5966"
+      },
+      "ἦθος.φιλία.κανών.ΚανὼνΦιλίας": {
+        "kind": "structure",
+        "foreign_metadata": "de6a029b478f9a6e8c0cf0426167f51ccec4a1bc2ed3dc5cd90e7ab76c40d922",
+        "owner_metadata": "088533609fae7f91c1cdf74b7b3ffc74cd8189e173c1c93d787709d3f1b6efb4"
+      },
+      "ἦθος.φιλία.κρίσις.ΚρίσιςΦιλίας": {
+        "kind": "structure",
+        "foreign_metadata": "bd1fe1039f49165013f0a984d3487f27fadb08f9df459a07a85ce5aeb1ad4e96",
+        "owner_metadata": "d41d57f0bbf6a162734671eef585157d2bf7b27b46a202d9de429977306dcfc6"
+      },
+      "ἦθος.φιλία.κρίσις.τεκμηριωμένη.ΤεκμηριωμένηΚρίσιςΦιλίας": {
+        "kind": "structure",
+        "foreign_metadata": "95348a2a04fe0325a7813e3a3d6c6d4ca9fa23d230c66608d73b347abdc44b4e",
+        "owner_metadata": "110d471d1247034a10eab26d1de7f45784ff15e18667f150565f178f8390c09d"
+      },
+      "ἦθος.φιλία.κρίσις.φιλικά.Φιλικά": {
+        "kind": "structure",
+        "foreign_metadata": "93537f7f4d76a211ff2b703dbc9c809824b231a331fca9f300d3de85ca172116",
+        "owner_metadata": "a575412bbdf9c2dd8b6d57f7ac3e61d0e62bb87b16cd257fcedad0ef8e8ff780"
+      }
+    },
+    "local": {
+      "ἦθος.βούλευσις.αἰτία.ΑἰτίαΤοῦἈφίστασθαι": "inductive",
+      "ἦθος.βούλευσις.βουλευθέν.Βουλευθέν": "inductive"
+    }
+  },
+  "Funs.lean": {
+    "header": "051cd32d22e4b8ab5f0740f211b15fcf88089a10e90236effab5ab030e3acc4f",
+    "shared": {
+      "ἦθος.βούλευσις.βούλευμα.Βούλευμα.μετὰ_ἕλξεως": {
+        "kind": "def",
+        "foreign_metadata": "2b1f28ca69ef249354ed57fa9bc8a77f4ccb98630a5a22f5d753e575cf0b4127",
+        "owner_metadata": "c6956d66efd6128119306024bf369b05e902734eaa6575d93f0baba9a5f22c05"
+      },
+      "ἦθος.βούλευσις.βούλευμα.Βούλευμα.νέον": {
+        "kind": "def",
+        "foreign_metadata": "6ee24823d39197ade41eb81b917a7c6027e35641a9459237c313802e275ebed3",
+        "owner_metadata": "1ea346eb9ee1c96497ec2c54be74570f9a187fd4bc7d16a58849ce30ebc3489f"
+      },
+      "ἦθος.βούλευσις.ἀνάγνωσις.Φάσεις.ἀναγινώσκειν": {
+        "kind": "def",
+        "foreign_metadata": "04b3857781a085c447e1d1d5cbbc00f8cf3b0002a89af9d3416ceaecbd45bd8a",
+        "owner_metadata": "d1678d1f10f9eab0caebb52d6f131094c44c73611d06ecbe57f7af9ed167d652"
+      },
+      "ἦθος.νουθέτησις.λεχθέν.Λεχθέν.ἕλξις": {
+        "kind": "def",
+        "foreign_metadata": "973be3e8026c499281e6aced4acb8b164d614e072caa341eac5772b7bf8f188d",
+        "owner_metadata": "6db3e9d50f6232178b276ef8860b29d5030430eba2bc5efa5736ec3af5ca0389"
+      },
+      "ἦθος.νουθέτησις.παράδοσις.Νουθέτησις.impl.λεχθέν": {
+        "kind": "def",
+        "foreign_metadata": "2c34ad0a5a6094c00a16c14a45166216719e51dfbee22bd115667235b2a8c9d1",
+        "owner_metadata": "b7eedf872f0fb992322a640f04f7777fecf9774c02e344948b65afdf20221490"
+      },
+      "ἦθος.νουθέτησις.στάσις.Κριθεῖσα.Insts.EthosἦθοςνουθέτησιςστάσιςPrivateSealed": {
+        "kind": "def",
+        "foreign_metadata": "4ab7730f7984744832c6575b9db2f4a1a70e3ebf5c3363bac0b3e2013d70fa69",
+        "owner_metadata": "a3018b04f660bd9de5af85f6ad85333757f0643ec48d3c2bcd851c3003996f11"
+      },
+      "ἦθος.νουθέτησις.στάσις.Κριθεῖσα.Insts.EthosἦθοςνουθέτησιςστάσιςΣτάσιςΝουθετήσεως": {
+        "kind": "def",
+        "foreign_metadata": "168772deeb201ce2d92a2771bf5149628db476d205b4878c1343fb841b15b31f",
+        "owner_metadata": "94ee6d50228151cf09bb5f6bc5db67109266f939e34ff4fa3080bd32a38eee61"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.impl.ἐρώτημα": {
+        "kind": "def",
+        "foreign_metadata": "c67b40035498ffd8883ab7b0173dee8ff621649928e09c8fcecaa3b339ffea00",
+        "owner_metadata": "0977305781034f5e9412c1627790592c03ce1086bab89377dadb4204254618eb"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις": {
+        "kind": "def",
+        "foreign_metadata": "46d76ccf4eb8c98bdf2a54ef7f06bdcd8d45bf1af67906c8a64c127011880f61",
+        "owner_metadata": "23260b3f6a8935432dfcbd9035495e1c79e807122d7f9e502cb54131c09fe7c8"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnMutTupleSharedἈπόκρισιςOptionἝλξις": {
+        "kind": "def",
+        "foreign_metadata": "1902337a992823181bcdcd342140e072aa0ba42bcd0891397c469cb7fb403ff0",
+        "owner_metadata": "c1d6ba702ea8a1f90897dfc12a6a5e1627c0d4ba0fbb14d726d5c89844c9989b"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnMutTupleSharedἈπόκρισιςOptionἝλξις.call_mut": {
+        "kind": "def",
+        "foreign_metadata": "98b6d0e04c2f025eb985c2bbc66ba6c00f3d2f67d6921ce358e432e1729e95de",
+        "owner_metadata": "c2193aa813a41f57683ece70a0244ed0d0d7ad2a5e34b94327b51172c38119d4"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnOnceTupleSharedἈπόκρισιςOptionἝλξις": {
+        "kind": "def",
+        "foreign_metadata": "d617c93461e7909d9cbc50cca672db481b4bb960e44d24a353fdf4a50d986589",
+        "owner_metadata": "77072dcfa95182e9158a976bfb39ad300ca193edb776b0a85a92bb20307dee06"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnOnceTupleSharedἈπόκρισιςOptionἝλξις.call_once": {
+        "kind": "def",
+        "foreign_metadata": "14fd8eca8ed951506404299b22cc456a5073bcb47fe6f3bf09f29d88e544218e",
+        "owner_metadata": "17bceac7f19f42d4e22f31cdf53de2038e898d37ac5578f9dea732f930a32296"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnTupleSharedἈπόκρισιςOptionἝλξις": {
+        "kind": "def",
+        "foreign_metadata": "40548d54e54127f9eaeccfc9601978212cb6e5a4f72d4d2c77565711795b45f9",
+        "owner_metadata": "f77480eda22440ad5ed3f8c7fc4b1b09c988f534b4bfdfd658242d70b7c4d1cb"
+      },
+      "ἦθος.νουθέτησις.φάσεις.Φάσεις.δεχθεῖσαι_ἕλξεις.closure.Insts.CoreOpsFunctionFnTupleSharedἈπόκρισιςOptionἝλξις.call": {
+        "kind": "def",
+        "foreign_metadata": "c309212ce21827b7eca8de20100211d868c8f2c9abc0805c7f8e50cf46f569c6",
+        "owner_metadata": "9e61618aead6e21d4324365ceb643560a9171fca782941dbdf8626df26770707"
+      },
+      "ἦθος.νουθέτησις.φάσεις.δεχθεῖσαι_ἐξ_ἀποκρίσεων": {
+        "kind": "def",
+        "foreign_metadata": "f58ee7979af8473cf25185e5528d188f011577184cbb30b407551540c9db493f",
+        "owner_metadata": "97d282cadcaf22f232a61d6b24895671743e5149eecbd8b65164fcae8fb3bdc1"
+      },
+      "ἦθος.νουθέτησις.φάσεις.δεχθεῖσαι_ἐξ_ἀποκρίσεων_loop": {
+        "kind": "def",
+        "foreign_metadata": "01beb6f9f3f190eb49a6984b140bf79ab2dd7a9e94c7daa8da40399b23090397",
+        "owner_metadata": "0ea63e5391656287fb78ab62ede77fecfeca1d6d8bd16194396955f86573420e"
+      },
+      "ἦθος.νουθέτησις.φάσεις.δεχθεῖσαι_ἐξ_ἀποκρίσεων_loop.body": {
+        "kind": "def",
+        "foreign_metadata": "e606a5c46eb65704b2de73899201f1b0202f3b4d0bb4b81ddc077755f9ef6256",
+        "owner_metadata": "debf0362be06f832173c2ac813db2b43b06c303c77ce264ae572b13aa898c33f"
+      },
+      "ἦθος.νουθέτησις.ἀπόκρισις.Ἀπόκρισις.δεχθεῖσα_ἕλξις": {
+        "kind": "def",
+        "foreign_metadata": "321f0c9535c454e0db15646b6604f2edcfcc48579ab188281a1378f215fcc8ea",
+        "owner_metadata": "1b8adfb443e7ac25b6675b46448aaac1448e26db306af666fb0ef6145ede6d1e"
+      },
+      "ἦθος.νουθέτησις.ἀπόκρισις.Ἀπόκρισις.λεχθέν": {
+        "kind": "def",
+        "foreign_metadata": "46977adaeb58b9a789cd7e5970d1bbea06082a08cb5235c90ca915322289139d",
+        "owner_metadata": "ce327b0031b71b7ba015eae2fb20d58eca03e0e92ad80038e958e89336497c77"
+      },
+      "ἦθος.νουθέτησις.ἐρώτημα.Ἐρώτημα.impl.ἀρετή": {
+        "kind": "def",
+        "foreign_metadata": "d45496c50949ee6b3e1a983eec8466af71d6a67e32cba65843ecb7760245945e",
+        "owner_metadata": "8296ca1e951d14a54ad09c2b2f178466dee08b38f0e954ad4a8ce14000caa61a"
+      },
+      "ἦθος.νουθέτησις.ἕλξεις.ΔεχθεῖσαιἝλξεις.προσθεῖναι": {
+        "kind": "def",
+        "foreign_metadata": "c56517471a97a7b94f61870205dbe1e5eef4b375355649afdd2c191ce88e0785",
+        "owner_metadata": "2f0a43a0eb90b3169a9b38b2b927ae3026e9c619697f9917fbee9a1dfa1d63b1"
+      },
+      "ἦθος.παιδεία.συμβουλή.Συμβουλή.ἕλξις": {
+        "kind": "def",
+        "foreign_metadata": "5c18fc6fee2393bc5e63c14c9a023f640c086a5cf7724834ec215f29c83d65a9",
+        "owner_metadata": "f3666e212bdaa5611cf84a6f23355710e3f19aa0114a9b8955ca6f38c088ad62"
+      },
+      "ἦθος.φάσμα.κατάλογος.Τριάς.θέσεις": {
+        "kind": "def",
+        "foreign_metadata": "0b297cdbcaa91d1a45d6d4f26a2138ec1230b60a826c9620cfbfdd9180c1f163",
+        "owner_metadata": "aa55f29e1daec683685c5abc8a1a63636beb8807252d4c2d8810f64eae3ba8af"
+      },
+      "ἦθος.φάσμα.κατάλογος.Τριάς.κατὰ_κατάστασιν": {
+        "kind": "def",
+        "foreign_metadata": "57734686a657c500d7aa94e920e7c1437a79333b8016a18e32b9a44004d8ff35",
+        "owner_metadata": "deb1ccfb49398dae5e08f3fa1160132a855164b1a069e082c8565261e9bfab96"
+      },
+      "ἦθος.φάσμα.κατάλογος.Ἠθική.Insts.CoreCmpPartialEqἨθική": {
+        "kind": "impl_def",
+        "foreign_metadata": "20f18e03bf96b5fb573a25008cced6d95fccd4dfc0e5de5dc69298731548f439",
+        "owner_metadata": "4d49c2d633acf726bc711fd11f33753721e59425f81b8aa737d2861cdbe6982b"
+      },
+      "ἦθος.φάσμα.κατάλογος.Ἠθική.Insts.CoreCmpPartialEqἨθική.eq": {
+        "kind": "def",
+        "foreign_metadata": "f337847215f2e2d1b6664cd600241aedb7dda4899c9ccabab094b8dd39290ecc",
+        "owner_metadata": "e900eafdca3e796efd33b57787b9c1a89d393b3d6ef887f3b778e2fa83e4eb3b"
+      },
+      "ἦθος.φάσμα.κατάλογος.Ἠθική.Insts.EthosἦθοςφάσμαφαντάσματαΕἰςἨθικὸνΦάσμα.εἰς_ἠθικὸν_φάσμα": {
+        "kind": "def",
+        "foreign_metadata": "caa8da345c0ad0c3ae1ed43b592783cd99c304d9902b2dcf214b65ac901e278b",
+        "owner_metadata": "06f620032e78422d50c8f3238ec7045c5f011affcc17709bf18f3c4a218ff998"
+      },
+      "ἦθος.φάσμα.κατάλογος.Ἠθική.τριάς": {
+        "kind": "def",
+        "foreign_metadata": "19282d471688e934001a4fc888a95efdd2e60b25cc81557c51ec2b138470ba1c",
+        "owner_metadata": "8152b0cd87418e16384f6efa317bd15402207c0776f5c26d1c86f518c420b524"
+      },
+      "ἦθος.φάσμα.κατάλογος.ἨθικὸνΦάσμα.Insts.CoreCmpPartialEqἨθικὸνΦάσμα.eq": {
+        "kind": "def",
+        "foreign_metadata": "45ca379956f19c27e70b61eff7fcebaca2abe97f8673a6495a8b225791bef295",
+        "owner_metadata": "fecc67d9517b613dfc484ce603b8ba88c532ac5afd8e27fea7d8ba3e9885fac4"
+      },
+      "ἦθος.φάσμα.κατάλογος.ἨθικὸνΦάσμα.κατάστασις": {
+        "kind": "def",
+        "foreign_metadata": "d5038eea94e98b2c2a5503b5c97d534d241b86937b7922ffa3bb70e9cad196e2",
+        "owner_metadata": "03c9acb3276ea5da23543db748de9a45854e104552b31f3ab4e64b9084f26a3d"
+      },
+      "ἦθος.φάσμα.κατάλογος.ἨθικὸνΦάσμα.πραγματοῦσθαι_κατὰ_ἦθος": {
+        "kind": "def",
+        "foreign_metadata": "0b58fba9dec5efd7217a1f6ef17eae1eb4c5e9b7a526bbbffdb4aaa7a145fe2d",
+        "owner_metadata": "6d248061d8c3257345cbc0a67a743f02ee7be264b012a53113c1365ebb209cbf"
+      },
+      "ἦθος.φάσμα.κατάλογος.ἨθικὸνΦάσμα.ἀρετή": {
+        "kind": "def",
+        "foreign_metadata": "2b4ff2e3ce024f6820de68b7b2bae10a5f75f2e6b0db8fecfcdbbe6cbdad78fb",
+        "owner_metadata": "16d164c333ac0360ed0b8fe481dad8d65d4b39c8b2c7d40c0b27f85a0e1a4d2a"
+      },
+      "ἦθος.φάσμα.κατάστασις.ἨθικὴΚατάστασις.συντιθέναι": {
+        "kind": "def",
+        "foreign_metadata": "04f28ab4415a73fdbac75b49375ae4c42ff6e5c8d748b67a14766fd0535cfc4e",
+        "owner_metadata": "cc1331c75352461ea2fe96df3a5501829302ea9cc9f56102e3e99f3c889e2162"
+      },
+      "ἦθος.φάσμα.κατάστασις.ἨθικὴΚατάστασις.ἐναντία": {
+        "kind": "def",
+        "foreign_metadata": "358378deaecbf453e1fef62fac038b06b981606b8c1702a660036ce5f3c529fc",
+        "owner_metadata": "f050b249cf76bde6de83852e0236b8ed209855e3810a166f7d58e721071989f7"
+      },
+      "ἦθος.φάσμα.ἕλξις.Ἕλξις.Insts.CoreCmpPartialEqἝλξις.eq": {
+        "kind": "def",
+        "foreign_metadata": "5013c46ea11397133277d7f23fe726fb72621378b0f99a5351ae85dcdf233419",
+        "owner_metadata": "dc3be5806777761e038f5b969aac9827c21effdf8e0c611e661e11034b860b99"
+      },
+      "ἦθος.φάσμα.ἕλξις.Ἕλξις.κατάστασις": {
+        "kind": "def",
+        "foreign_metadata": "56eb7e73ca88f184e1e54415772f4146d116d148b3d8252c75f2b83db9a1a025",
+        "owner_metadata": "8cb367632ab0a5a47e706f9bf471f60d2522d885fd24e5447cddffe79ecf10f3"
+      },
+      "ἦθος.φάσμα.ἕλξις.Ἕλξις.ἐκ_καταστάσεως": {
+        "kind": "def",
+        "foreign_metadata": "cd6cde8da2823496bff71cfe40190997ffd404a312592378eeb3f36bb98b3dd0",
+        "owner_metadata": "0b1b3c07515682de71a40fde58cc9722c063017d0b2f7e73c826fc5fc2f3df44"
+      }
+    },
+    "local": {
+      "μηχανή.deliberation.πραγμάτωσις.compose": "def",
+      "μηχανή.deliberation.πραγμάτωσις.realize_brief": "def",
+      "μηχανή.deliberation.πραγμάτωσις.realize_reading": "def"
+    }
+  },
+  "TypesExternal_Template.lean": {
+    "ed25519_dalek.verifying.VerifyingKey": "196cb26453d565c176855ea29c26ee0377b2902c10efd35d7fba0627831d03c4",
+    "ἦθος.κοινωνία.χάριτες.Χάριτες": "b70c1520241538f36759be1073fb2cc6e8601f1a00c9b12398716d67ccc86b39",
+    "ἦθος.κοινωνία.πεπραγμένον.βεβαίωσις.ΒεβαιωμένονΠεπραγμένον": "cc82bc51d15077b3ac26148dd76d1f55f40208fb1123c86e3dfba0ee57f04150",
+    "ἦθος.ἐπικύρωσις.ἐκκλησία.ἄφεσις.ἈφεθεῖσαΠρότασις": "845465c163f0c5dc4193b36ab38767b2f99f57ee5c23672fe75fb5b62f62535b",
+    "minerva.kairos.stamp.Kairos": "32ed3d6b22f6fd8d7b8cc3a87b87ecf1943d1871804e8c332c03688afc1888fd",
+    "ἦθος.περί.πρᾶγμα.Περί": "fffd32afa3e78e0cf633cb1b14e87fca4f423a75d0351c2d39611dfd675f5664",
+    "ἦθος.νουθέτησις.λόγος.Λόγος": "2c01d33b225af3c4d082dff7cf2dd82ecce5338a5fc4d84c5f8cce7a862343f7"
+  }
+}

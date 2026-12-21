@@ -1,0 +1,1175 @@
+= Ethos Workspace Architecture
+:toc: macro
+:toclevels: 3
+
+Ethos is a computational rendering of Aristotle's _Nicomachean Ethics_. The
+domain is modelled as a Rust type system in which the doctrine of the mean,
+deliberation (βουλευτικόν), and the boundary of practical wisdom (φρόνησις) are
+explicit. The published crate is the domain; everything that needs a tensor
+framework to make contextual judgements lives behind a port boundary, in
+separate crates.
+
+This document describes the workspace as reorganised. For the term-by-term
+mapping to the text, see link:aristotle-fidelity.adoc[aristotle-fidelity.adoc].
+For the work queue, see link:../todos.adoc[todos.adoc].
+
+toc::[]
+
+== Principle: ports and adapters
+
+The split is hexagonal (ports and adapters):
+
+* The *domain* (`ethos`) defines the ports as traits, `Βουλευτικόν` and
+  `Ἑκτικόν`, plus the domain types they speak in (`Περί`, `Πρᾶξις`, `Βούλευμα`,
+  `Βουλευθέν`, `Φάσεις`, `Γνώμη`, `ἨθικὸνΦάσμα`, `ἨθικὸνΦάντασμα`, and the
+  virtue/vice spectra). It is total,
+  deterministic, `no_std + alloc`, and free of any modeling machinery.
+  Every `ἨθικὸνΦάντασμα` must convert to the closed `ἨθικὸνΦάσμα` catalogue;
+  its name, state, and row (`Ἠθική`) derive from that one canonical value. The
+  trait is sealed because the catalogue is closed, not an extension registry.
+  The catalogue macro is the single declaration of both row shapes (nine triads,
+  justice's dyad) and single-sources the position and row enums, the `Τριάς`
+  enum, their discriminants, the public arrays and counts, and both
+  `catalogue_index` ordinals; deterministic folds and habituation address those
+  ordinals directly rather than searching and asserting catalogue membership at
+  runtime. Only a `Τριάς` carries the contrary-extreme algebra, so justice's
+  absence of a triad is handled in the type (ruling R-23).
+  For reading the text, `Ἠθική::διαγραφαί` iterates over a row's static
+  descriptions, including cases with no corresponding position.
+  `ἨθικὸνΦάσμα::διαγραφαί` selects whole descriptions by membership.
+  Each `Διαγραφή` associates a row and its related positions with one
+  `Λεγόμενον`, the cited words and distinctions they support (R-46, R-47).
+  A `Λεγόμενον` can also stand alone, as for lesser honours (IV.4).
+  `Λεγόμενον::ζητεῖν` searches both collections without allocating.
+  Each candidate must contain every requested distinction. The Correction
+  proofs check this predicate on the extracted Rust slices.
+  These records have no conversion into an aim or a projected lean.
+  `inspect --text [ἀρετή]` prints the row excerpts. The separate
+  `inspect --text 'μικρὰ τιμή'` reads the passages on lesser honours.
+  Both use the same declarations checked by `proofs/citations.py`.
+* The *adapters* implement the ports using whatever contrivance (μηχανή) the job
+  demands. The burn-backed adapter lives in `ethos-infer`.
+
+The dependency arrow points one way only: adapters know the domain, the domain
+never knows an adapter. `burn` therefore never crosses into `ethos`. This is the
+invariant that keeps the published contract `no_std` and lets the modeling
+technique evolve (LSTM today, a transformer-orchestrated toolchain later)
+without touching the domain.
+
+Because the ports are abstract, "do not hard-code neural nets in the public
+types" is satisfied structurally: a different technique is a different adapter
+implementing the same trait, not a change to `ethos`.
+
+== Crate layout
+
+[cols="1,1,1,2,3",options="header"]
+|===
+| Crate | Published | Edition / std | Depends on | Responsibility
+
+| `ethos`
+| yes (crates.io, AGPL-3.0-only)
+| `no_std + alloc`
+| ethica, minerva, plethos, half, ndarray, num-traits, portable-atomic, zeroize,
+  thiserror, ed25519-dalek
+| Domain types and ports. The public contract.
+
+| `ethica`
+| yes (crates.io, MIT OR Apache-2.0)
+| `no_std`, no `alloc`
+| nothing
+| Aristotle's divisions as types, with machine-checked laws. Never depends on
+  `ethos` (see the permissive facade, below).
+
+| `ethos-infer`
+| no (`publish = false`)
+| std
+| `ethos`, `burn` (ndarray)
+| μηχανή: backend-generic model definitions and the inference port adapters
+  (`ΜηχανικὸνΒουλευτικόν`, `ΜηχανικὸνἙκτικόν`).
+
+| `ethos-train`
+| no
+| std
+| `ethos`, `ethos-infer`, `burn` (ndarray, train, autodiff)
+| Training harness over the shared model definitions (`Autodiff<NdArray>`).
+
+| `ethos-cli`
+| no
+| std
+| `ethos`, `ethos-infer`, `minerva`, `plethos`, `ed25519` (PKCS#8), `getrandom`,
+  `libc`, `rustix`, `zeroize`
+| Binary entrypoint. Also hosts the file-backed pinax `Anagraph` durability adapter
+  (`ἀναγραφή::Ἀναγραφή`) for the endorsement ledger: host I/O, out of `no_std`, so the
+  κυρία ledger survives a restart (`endorse --ledger`, `retract --ledger`). Each record is
+  appended and `sync_all` completes before the adapter reports Anagraph success; write or sync
+  failure is indeterminate and makes Pinax require restore before another write. Open synchronizes
+  file creation and its parent directory, then truncates and synchronizes any incomplete final frame
+  before admitting another append. One non-blocking OS-level exclusive lock is held by the file
+  handle through recovery and every later append; a concurrent opener fails with `WouldBlock`.
+  It also owns station-key persistence: explicit Unix-only `key init` and
+  `key show-public` commands plus `--key` loading for every single-station
+  command. Repeated `--to <64-hex-public-key>` values are admitted only with
+  that persisted identity, bounded to 256 at the hand-written CLI boundary,
+  decoded to `ΔημοσίαΚλείς`, and attached to every generated `Περί` in the
+  declared order. The CLI renders those signed addressees and the deed stamp's
+  actual kairotic value; it offers no kairotic override. The domain receives
+  only an opaque `ἸδίαΚλείς` and typed addressees. Its shared command support
+  separates station-option admission, provider construction, and presentation
+  behind one private module surface, so parsing, host capabilities, and output
+  do not share implementation state.
+|===
+
+A future orchestration layer (lightweight models driven by transformers via
+tool calling, per the project notes) is a further adapter crate that depends on
+`ethos`. It is deliberately out of scope here so it does not muddy the domain.
+
+Dependency pins follow ownership rather than uniform syntax. Dependencies shared
+across crates, especially types crossing a port, are inherited from
+`[workspace.dependencies]`; private host-only pins may also live there when central
+audit visibility is useful. A runtime dependency used only by the published domain
+crate stays explicit in `crates/ethos/Cargo.toml`, where its `no_std` and feature
+contract can be reviewed without consulting the workspace root. This leaves no
+mechanical dependency-centralisation remainder: a new migration is justified only
+when a second consumer or an independently useful audit boundary appears.
+
+== The no_std boundary
+
+`ethos`, `minerva`, and the `plethos::pinax` core consumed by `ethos` are
+`no_std + alloc` and verified against `wasm32-unknown-unknown`:
+
+[source,sh]
+----
+cargo --config .cargo/wasm.toml build -p ethos --no-default-features --target wasm32-unknown-unknown
+----
+
+`ndarray` is `no_std`-capable (`#![cfg_attr(not(feature = "std"), no_std)]`,
+`default = ["std"]`) and is taken with `default-features = false`. The `default`
+feature of `ethos` (`rand`, `serde`) is "the comfy std experience"; true
+`no_std` consumers build with `--no-default-features`.
+
+`ed25519-dalek` (with `curve25519-dalek` and `sha2`) is taken
+`default-features = false`: it is `#![no_std]` and builds for
+`wasm32-unknown-unknown`. The seal path only *signs and verifies* from supplied
+key bytes and never *generates* a key, so it pulls no `getrandom`/`rand_core` into
+the published build (verified with `cargo tree -e normal -i getrandom` on the wasm
+target: nothing). The `zeroize` feature wipes the secret signing key on drop;
+the seed-taking constructor also wipes its by-value input after constructing
+the opaque key. This is the one cryptographic dependency the domain crate carries, and the chosen
+primitive specifically to keep that wasm contract intact.
+
+The CLI key store is a host capability, not a domain codec. It writes the
+canonical RFC 5958/8410 PKCS#8 v1 Ed25519 envelope: algorithm identifier plus
+the 32-byte seed, with no optional public-key field. `key init` uses OS
+cryptographic randomness and exclusive creation, establishes exact mode `0600`
+on the opened descriptor independent of `umask`,
+flushes the file and parent directory, and never overwrites. Loading opens the
+final component with `O_NOFOLLOW | O_NONBLOCK`, retains that handle for metadata and bounded
+reading, requires a regular file owned by the effective user with no
+group/world permission bits, accepts at most 1024 bytes, and rejects every
+non-canonical envelope. On macOS it also queries the open descriptor and
+rejects every extended ACL, including an inherited ACL, before writing or
+reading key bytes. That platform call is the CLI's sole narrowly scoped unsafe
+module. Secret DER buffers and seed copies are zeroized. The strict
+implementation supports Linux and macOS; other hosts fail closed until their
+owner-only ACL semantics can be established and verified without weakening the
+contract. PKCS#8 here is encoding, not encryption at rest.
+Platform storage, typed host errors, and the public-key text codec occupy
+separate private leaves behind the key module's command-facing surface.
+The Unix adapter further separates exclusive creation and durability, bounded
+canonical reading, and shared descriptor-authority validation without changing
+their syscall order.
+The key-store regressions mirror the boundary in separate lifecycle,
+filesystem-authority, and canonical-envelope cohorts.
+The subprocess contracts likewise separate end-to-end key use from host
+authority and anti-blocking behavior.
+
+`plethos` is taken with `default-features = false`: ethos consumes pinax's
+in-memory `Archive`/`EventHandle`/`LogError` surface and opaque `Event::data`, but
+not pinax's optional serde wire form. Pinax anti-entropy stays below ethos and is
+exercised at the property-test boundary, not wrapped by the domain. Host durability
+stays outside the domain, behind `ethos-cli::ἀναγραφή::Ἀναγραφή`.
+
+`burn` is *not* `no_std` in any usable way. The umbrella crate with default
+features pulls a backend zoo that is fundamentally std and native:
+`burn-cuda`, `burn-rocm`, `burn-wgpu`, `burn-tch` (C++ libtorch via
+`torch-sys`), `burn-candle`, `burn-remote` (axum + tokio), `burn-dataset`
+(rusqlite, image, gix), and `burn-train` (ratatui, nvml, sysinfo). None of that
+can sit inside a crate published under the `no-std` and `wasm` categories.
+Hence the rule above: burn lives strictly in the adapter crates.
+
+The adapters take a minimal burn:
+
+* inference: `default-features = false, features = ["std", "ndarray"]` (nn lives
+  in the always-on `burn-core`; no autodiff/cuda/tch/wgpu/remote/train);
+* training: adds `"train"`, which pulls `autodiff` and `dataset`.
+
+== The permissive facade: `ethica`
+
+`crates/ethica` holds Aristotle's divisions as types, apart from the ethical
+model: the predicables (Top. I.4, I.5, I.8), the constitutions (VIII.10;
+Pol. III.7-8), and the kinds of rhetoric (Rhet. I.3). Each is a closed
+classification behind one trait, `Διαίρεσις`, whose laws `ἐλέγχειν` checks:
+equal counts, nothing listed twice, and species and differentiae yielding one
+another at each position. Per-type tests pin that the lists hold every value
+of their Rust types: an exhaustive `match` gives each value a position below a
+stated count, checked when the tests compile, and the list must fill those
+positions, so a new variant fails until it is listed (unless it is given
+another value's position). `κρίνειν` judges a predicate over caller-supplied
+cases by the tree of Top. I.8, relative to those cases only.
+Top. VII.5 adds what establishing each predicable requires (`δεικτέα`), which
+arguments carry from one kind to another, and `ὑπάρχει`, whose evidence makes
+the asymmetry visible: one case refutes a universal claim or establishes a
+particular one, while the converse verdicts carry the count of every subject
+case.
+The constitutions carry the two rankings of VIII.10, which the tests find to
+reverse each other under the pairing of each correct form with its deviation,
+and the refinement of Pol. III.8 (wealth, not number, separates oligarchy from
+democracy).
+The `διαγραφή` module tabulates the ethical states of II.7-8 and V.5:
+`Διάθεσις` (`Μέσον`, `Ὑπερβολή`, `Ἔλλειψις`) implements `Διαίρεσις` over
+`Μεσότης` and `Κακία(Ἄκρον)`, while `ΔΙΑΓΡΑΦΗ` lists all eleven rows in text
+order (the ten triads including the unnamed small-honour mean
+`ΠερὶΜικρὰνΤιμήν` with `Ὀνομασία::Ἀνώνυμος`, courage's unnamed excess of
+fearlessness `ἈφοβίαςὙπερβολή`, each triad's `μᾶλλον_ἐναντία: Option<Ἄκρον>`,
+and justice as a dyad `ΔυάδοςΣειρά`).
+The `bekker` module adds typed, `no_std`, zero-allocation Bekker pagination
+and Aristotelian citation locators (`Work`, `Column`, `Bekker`, `BekkerRange`,
+`Book`, `Division`, `Locus`, `Style`, `ParseError`) over the seven works
+tracked by `proofs/citations.py` (`EN`, `Pol`, `Rhet`, `Top`, `Poet`,
+`AthPol`, `Phys`), with total order mirroring `citations.py`'s absolute line
+position, Greek and Latin `parse` and `Display`, and typed parse errors. Only
+the page ranges, division rules, and tag tables live in `ethica`; no cached
+text is embedded.
+
+The dependency arrow runs one way: `ethos` may depend on `ethica`; `ethica`
+never depends on `ethos` or on any other crate. It is `MIT OR Apache-2.0`,
+`#![no_std]` without `alloc`, and has the domain crate's lint posture plus
+`deny(missing_docs)`. It builds for wasm on its own:
+
+[source,sh]
+----
+cargo --config .cargo/wasm.toml build -p ethica --target wasm32-unknown-unknown
+----
+
+Text policy: `ethica` quotes only the _Nicomachean Ethics_ (Bywater 1894) and
+the _Topics_ (Bekker 1837), public-domain print editions, a few words to a
+clause per claim. The _Politics_ and the _Rhetoric_ (modern Ross editions)
+enter by locator alone, with at most a short unquoted Greek paraphrase.
+`proofs/citations.py` checks its claims like the rest of the tree.
+
+`ethos` now depends on `ethica = { workspace = true }` at the II.7 catalogue
+seam without moving or editing its own span-recorded catalogue files: an
+unrecorded bridge module (`crates/ethos/src/ἦθος/φάσμα/ethica.rs`) implements
+`From<ἨθικὸνΦάσμα>` into `ethica::ἨθικὴἝξις` (plus `From<Τριάς>`,
+`From<ethica::Διάθεσις>`, and `From<ethica::Ἄκρον>`; there is no blanket
+`From<ἨθικὴΚατάστασις>` into `ethica::Διάθεσις`, because `ἨθικὴΚατάστασις`
+also represents absence of lean under R-23/R-29 and `Ἀδικία`'s dyadic
+encoding), and `crates/ethos/tests/ethica_catalogue.rs` checks that
+`ethica::ΔΙΑΓΡΑΦΗ` and `ΩΝΟΜΑΣΜΕΝΑΙ_ΕΞΕΙΣ` match `ΠΑΝΤΑ_ΤΑ_ΦΑΣΜΑΤΑ`,
+`ΠΑΣΑΙ_ΑΙ_ΑΡΕΤΑΙ`, `κατάστασις`, `μᾶλλον_ἐναντία`, and each entry's `Ὀνομασία`
+provenance (with negative controls for wrong names, provenance changes,
+swapped rows or extremes, altered `μᾶλλον_ἐναντία`, invented small-honour
+names, dropped fearlessness flag, and dyad/triad swaps). A second unrecorded
+bridge (`crates/ethos/src/ἦθος/πρᾶξις/ethica.rs`, tested in
+`crates/ethos/tests/ethica_hekousion.rs`) maps `ethos::ἦθος::Ἑκούσιον`
+bijectively with `ethica::Προβούλευσις` without mapping into
+`ethica::ἙκουσίουΕἶδος`, preserving R-39/R-45's rule that a sealed declaration
+of prior deliberation warrants neither knowledge of particulars, nor absence
+of force (V.8 1135a26-28), nor abiding by choice in the weak akratic (VII.7
+1150b19-21). A third unrecorded bridge
+(`crates/ethos/src/ἦθος/φιλία/ethica.rs`, tested in
+`crates/ethos/tests/ethica_philia.rs`) maps `ethos::ἦθος::φιλία::Φιλητόν`
+bijectively with `ethica::Φιλητόν` and into `ethica::ΦιλίαςΕἶδος` without
+mapping `ΚρίσιςΦιλίας` into `ethica::ΣχέσιςΦιλίας`, keeping R-40's boundary
+between public deed folds and inner goodwill. `ethos-cli`
+continues to take `ethica` as a dev-dependency for the Lean witness binding
+(`tests/ethica_lean.rs`) and the differential Bekker test
+(`tests/ethica_bekker.rs`, driven by `tests/emit_locators.py`). A division
+that needs `alloc`, an `ethos` type, or a quoted _Politics_ passage belongs in
+`ethos`, not here.
+
+== The backend split and the Sync bridge
+
+The burn `Backend` trait is `Send + Sync`, but its associated
+`FloatTensorPrimitive` is bound only `TensorMetadata + 'static`. burn's `Param`
+is therefore `Send` but *not* `Sync`, for every backend including `NdArray`. The
+port is `Βουλευτικόν: Send + Sync`, so any adapter that holds models must be
+`Sync`. Two consequences:
+
+* *A `Sync` bridge is unavoidable.* The models sit behind a `spin::Mutex`, which
+  is `Sync` when its contents are `Send`. Inference (`forward(&self)`) does not
+  mutate, so the deliberation path takes the lock uncontended. The in-flight
+  code used `Arc<Mutex<…>>`; the inner `Arc` was redundant (sharing happens once,
+  at `Arc<dyn Βουλευτικόν>` in `ΠερὶΠάροχος`) and is dropped.
+* *The backends are still separated, for correctness not for `Sync`.* Model
+  *definitions* (`EthicalClassifier<B>`, `EmbeddingAutoencoder<B>`) stay generic
+  over `B: Backend` so `ethos-train` can train them under `Autodiff<NdArray>`.
+  The inference *adapter* is concrete over the plain `NdArray` backend, so it
+  never drags the autodiff graph (weight and semantics) onto the read path.
+
+== The checkpoint contract
+
+`ethos-train` writes model weights; `ethos-infer` reads them. The two crates must
+agree on exactly two things, both single-sourced in `ethos-infer::μηχανή` (which
+owns the model definitions), so they cannot drift:
+
+* *Format.* `CheckpointRecorder` is burn's named-MessagePack recorder at full (f32)
+  precision: self-describing and backend-agnostic. A module trained under
+  `Autodiff<NdArray>` is projected with `.valid()` onto plain `NdArray` before
+  saving, so the records the reader reconstructs match exactly.
+* *Architecture.* A burn `Record` stores weights, not shape, so the loader must
+  rebuild each model at the identical width. `EMBED_DIM`, `CLASSIFIER_INPUT`
+  (`= EMBED_DIM + ETHOS_TAG`, the classifier's ἦθος-tagged input), `CLASSIFIER_HIDDEN`,
+  and `AUTOENCODER_HIDDEN` are constants in `μηχανή`; `νέον`, `from_checkpoint`, and the
+  training harness all reference them, so even the ἦθος-tag term cannot drift between
+  the two crates (it was formerly a bare `EMBED_DIM + 2` written on each side). The two
+  hidden-width constants and both public model constructors use `NonZeroUsize`; only the
+  constructors erase that proof for burn, so a zero-width layer cannot enter the contract.
+
+A `Checkpoint` is a directory holding one file per model (`classifier`,
+`autoencoder`); `ΜηχανικὸνΒουλευτικόν::from_checkpoint` rebuilds the models and loads
+the records, mapping a burn `RecorderError` into `ΜηχανῆςΛάθος::ἈποτυχίαΠαραδείγματος` at
+the trust boundary (which already crosses into the domain's `ΒουλεύσεωςΛάθος`). The
+invariant, that a checkpoint round-trips losslessly into the adapter, is covered by
+an `ethos-train` test comparing the loaded faculty against the exact in-memory
+instances that were saved.
+
+The current loop is a deterministic synthetic smoke: each model overfits one fixed
+batch via burn's optimiser directly (Adam with cross-entropy / MSE), so loss visibly
+falls and the gradient path is proven wired. `TrainConfig` admits only non-zero step
+counts, and the returned `LossHistory` preserves that fact by storing its first loss
+separately; checkpoint summary construction therefore has total first/last access
+without indexing. Every history value is finite: the training loops stop at the first
+NaN or infinity with a typed `TrainingError` carrying the model and one-based step,
+and `train_and_save` wraps that cause in `TrainError` before writing either model.
+Real dataset adapters and the burn `Learner` are deferred to the Slice 5 remainder;
+see link:../todos.adoc[todos.adoc]. A checkpoint is burn plumbing with no Aristotelian
+referent, so `Checkpoint`, `CheckpointRecorder`, and `from_checkpoint` are English by
+the naming convention.
+
+== The provider as deliberative boundary
+
+`ΠερὶΠάροχος` is the agent's deliberative context: it owns the one deliberative
+faculty (`Arc<dyn Βουλευτικόν>`), the clock (`Χρονιστής`), and the station
+identity. Three consequences follow, each retiring an earlier ad-hoc convention:
+
+Matter admitted through this boundary is finite by construction. `Περί::νέον`
+rejects the first NaN or infinite embedding coordinate with an indexed domain
+error; the provider validates both existing matter and a faculty's returned
+embedding, and the wire decoder applies the same constructor. Embedding length
+remains a faculty-specific constraint and is checked by `ΠερὶΠάροχος`, not baked
+into the raw matter type.
+
+* *Identity is per-provider, not a process global.* `νέος` takes a `Ταὐτότης` (a
+  `NonZeroU32` newtype) explicitly. The clock's only construction failure is a
+  zero station id (minerva `ClockError::InvalidStationId`), which the newtype
+  makes unrepresentable, so the constructor is panic-free _by type_. The former
+  `static ΤΑΥΤΟΤΗΣ` + `ἀρχικοποίησις_ταὐτότητος` (a process-wide `AtomicU32` whose
+  unset/zero state *panicked* `νέος` via action at a distance) is gone.
+* *One deliberative capability, borrowed; φρόνησις is not its type.* There is a
+  single βουλευτικόν, the provider's. The agent (`Πράττων`) does not own a
+  second; it borrows the provider's via `ΠερὶΠάροχος::βουλευτικόν()` and
+  deliberates through it. VI.5
+  defines φρόνησις as a true rational practical disposition, and VI.9 names
+  correctness of deliberation εὐβουλία; the port models operations belonging to
+  that field without claiming the whole disposition. The earlier `Φρόνησις` port
+  and characterless `Φρόνιμος` ZST were retired because neither type could prove
+  its name. `Πράττων` may be vicious, so it is not itself a φρόνιμος. A later
+  trained judgement may refine the same capability boundary without adding a
+  second deliberator.
+* *Sealing lives here, at commit.* The σφραγίς attests authorship, which only the
+  provider can, so sealing belongs at the provider's commit boundary, not in
+  deliberation. `Πράττων::πράττειν` therefore emits an _unsealed_ πρᾶξις. This
+  is type-enforced: `Πρᾶξις<T, Σ>` carries a sealing-state typestate
+  (`Ἀσφράγιστος` → `Ἐσφραγισμένη`), the builder yields `Πρᾶξις<T, Ἀσφράγιστος>`,
+  and `ΠερὶΠάροχος::σφραγίζειν` performs the transition. The seal is a real Ed25519
+  signature (64 bytes) over the committed content (end, leading virtue, co-engaged positions,
+  the optional `ἀνθ_οὗ` response link, the optional corrective `ἕλξις`, the
+  `Περί` including its πρὸς οὕς, the deed's addressees, and the `Kairos`, whose
+  kairotic tag carries deliberation's ὅτε-judgement, length-prefixed under a
+  domain-separation tag), minted
+  with the provider's injected `ἸδίαΚλείς` and verified by `Πρᾶξις::ἐπαληθεύειν` against
+  the
+  matching `ΔημοσίαΚλείς` (`verify_strict`). Verification is asymmetric: a holder of
+  the public key can check a seal but cannot forge one. The accessor and the verify
+  method exist only on the sealed state, so verifying an unsealed πρᾶξις is a
+  compile error. (The γνῶμαι trail is deliberately outside the commitment; the seal
+  attests authorship and integrity of the declared deed content, not the interior
+  choice or deliberation path.) A sealed πρᾶξις is also an
+  immutable *value*: the judgment log is a plain `Vec` accumulated through
+  `&mut self` on the unsealed state only, so nothing can be appended after commit
+  (the earlier interior-mutability `Mutex` left a mutation channel open on the
+  sealed state and is retired).
+
+== The disposition boundary (Ἕξις)
+
+NE II.1 grounds formation through like activities, II.4 the conditions under
+which the agent acts virtuously, and II.5 disposition toward passions. The
+hidden vector, recurrence, projection, capability, and public-evidence boundary
+are system design.
+
+The agent's character is a port, not a value the domain computes. `Ἕξις` holds an
+opaque fixed-length hidden state (`Box<[f16]>`, backend-agnostic like `Περί`'s
+ἔνθεσις). The `Ἑκτικόν` port declares its dimension as `NonZeroUsize` before actor
+construction and owns the transition: `ἐθίζειν` steps the state from a completed
+deed (habituation). Projection follows the row shape: `προβάλλειν` takes a
+`Τριάς` and returns `ἨθικὴΚατάστασις`, where `Μέσον` means no lean;
+`προβάλλειν_περὶ_δικαιοσύνης` returns `ῬοπὴΔικαιοσύνης`, either no lean or
+a lean toward injustice. Its conversion to the deliberative state cannot
+produce deficiency. The actor selects the method from the aim's row (R-29).
+An actor always has a non-empty state whose length cannot change. The disposition is
+a deterministic hand-rolled recurrence today and a recurrent-neural
+(LSTM) hidden state once a model exists, with no change to the domain, exactly as
+`Βουλευτικόν` brackets contextual judgement. `Ἕξις` is a joint carrier: one hidden
+vector for every row, with the per-virtue lean read as a projection. In the
+deterministic adapter each deed updates only its own row (co-engaged catalogue positions are
+empty), so the rows are separable today: natural-virtue bookkeeping (VI.13
+1144b35-1145a2), not κυρία ἀρετή (R-32). Firmness grows only from like deeds,
+whose realised kind equals the row's projected kind before the update; an unlike
+deed moves the lean and leaves the firmness (R-32). Habituation turns on the leader, not the aim: character
+forms from what the deed realised (ἐκ τῶν ἔργων), so an agent that aims at the mean
+but keeps leading with an excess settles toward that excess. On the `Πράττων` path
+the leader is what the `Βουλευτικόν` deliberates (when it undertakes, it
+returns a `Βούλευμα` of a leader plus co-engaged catalogue positions) and may differ
+from the caller-supplied aim, which `Πρᾶξις<T>` carries typed and unchanged.
+Elsewhere it is whatever the sealing station declared: the builder is public,
+and the seal attests authorship, not deliberation. That
+preservation does not certify a right aim: VI.12 1144a7-9 assigns its rightness
+to virtue, while the API also admits vicious aims.
+
+The deterministic recurrence is realised in `ethos-infer` by `ΜηχανικὸνἙκτικόν`: a
+saturating update, whose rate falls with firmness, of one `HEXIS_DIM` vector (a signed inclination and
+a firmness per virtue, at the row ordinal). The settling rate, nonzero floor, primary/support weights,
+unlike-deed firmness weight (default 0, R-32), and projection dead zone form an
+explicit, tunable `HabituationCurve`. II.1-4
+motivates formation, destruction, preservation, and firm settlement, but the
+recurrence and numeric defaults are model choices. Its builder admits only finite
+unit-interval scalars, a floor no greater than the base rate, and a support weight no
+greater than the primary weight; the per-step rate and firmness are clamped so the
+inclination stays in `[-1, 1]`. The adapter only forwards the
+`Σύμβολον` it is handed, never minting one, so the capability boundary below holds across
+the port. An LSTM hidden state drops into the same port later, with no domain change.
+
+Passions are not an input to that port today. R-18/R-19/R-22 and the A-5 ruling packet
+(link:passions.adoc[hedonic evidence and the πάθη boundary]) select narrow,
+activity-associated pleasure or pain and an evidential-only first consumer,
+deferring a differentiated-πάθη model. Diagnostic, corrective, motivational,
+formative, and activity-modifying relations remain distinct: an observation
+alone supplies no intrinsic valence or disposition delta. The observation and
+any future interpretation are agent-owned capability data outside every public deed,
+fold, runtime diagnostic, and projection. `Ἐπιγινομένη::{Ἡδονή, Λύπη}`
+is the landed qualitative self-report. One report does not deny concurrent
+affect in another respect or supply a net balance (R-45). The opt-in
+`πράττειν_πρὸς_σκέψιν` path returns an owned, non-cloneable wrapper
+around the exact unsealed deed; it can be consumed either back into the deed or
+into one `ΣημεῖονἝξεως` which itself consumes back before sealing. No actor
+borrow spans host collection, no pending state or history enters `Πράττων`,
+and absence constructs no domain value. Ordinary `πράττειν` delegates through the
+same core and releases the wrapper immediately. The sign does not itself
+authorise an ethical assessment of the deed or identify whether the affect is
+justifiably related to the relevant activity. R-22 therefore requires a separately
+warranted contextual assessment before any future interpretation. No evidential
+interpreter has landed, and deed-only habituation remains the implemented
+contract. R-45 supersedes P-9's accepted-advice/polarity reader. A possible
+pre-seal consumer would retain independent simulator premises of ethical
+activity quality and proper pleasure under the same activity description,
+and issue only a local evaluation conditional on those premises and report
+accuracy. Its source, description binding, and result shape remain open;
+there is no automatic adverse pain or stable-disposition result.
+
+The projection is *live in deliberation*, so the circle has feedback in both
+directions: `Βουλευτικόν::βουλεύεσθαι` receives the projected lean as a
+concrete `ἨθικὴΚατάστασις` about the aim's virtue (type-honest: the row is the
+aim's own; the aim stays `&dyn`, genuinely polymorphic), and the interim
+burn adapter composes the deed's leader from the aim's κατάστασις and the
+lean via the domain's `ἨθικὸνΦάσμα::πραγματοῦσθαι_κατὰ_ἦθος`: on a triad the
+saturating three-valued composition (`ἨθικὴΚατάστασις::συντιθέναι` +
+`Τριάς::κατὰ_κατάστασιν`; the mean is the identity, the contraries cancel), on
+justice's dyad no cancellation (justice only from a mean aim with no lean).
+The interim `Βούλευμα` carries no co-engaged `φάσματα`. Slice 4's classifier
+will select catalogue positions from the situation and replace the composition
+(over the ἔνθεσις plus the `ETHOS_TAG` features); the composition remains the
+deterministic fallback. Catalogue labels do not represent practical means:
+those require a separate action-to-end contract (S-6, R-44). This is character-conditioned *realisation*: character shows in the
+public record only through the deeds it pulls (ruling R-10 in
+link:../owner-comments.adoc[owner-comments.adoc]).
+
+Appearance is a separate, interior operation (ruling R-21). The total
+three-state transform `α - χ` is
+`ἨθικὴΚατάστασις::φαίνεσθαι_κατὰ_ἦθος`: it composes the considered position
+with the contrary of the relevant projected character position. Its
+`ἨθικὸνΦάσμα` lift remaps only within the considered good's triad, and is
+`None` on justice's dyad. The direct
+II.8 cases are the mean appearing as one extreme to an observer at the other;
+the remaining cells are the model's uniform saturating completion. A caller
+may record the result in a `Γνώμη`, whose values are already apparent goods.
+Nothing applies the transform to a deed, mutates `Ἕξις`, or assumes that one
+projected position governs heterogeneous apparent catalogue positions.
+
+The model assigns judgement of II.6's circumstance ὅτε δεῖ to the faculty;
+`Βούλευμα` carries that judgement as `καιρικόν`. `Πράττων::πράττειν`
+threads it into the deed
+builder, which mints the sealed `Kairos` with that tag — so the one
+qualitative dimension of the stamp is caller-supplied end to end (minerva's
+tag semantics), and `Κοινωνός::κοινοῦν` propagates it into the broadcast
+stamp. The interim adapter renders no judgement (`0`, like the empty
+φάσματα): judging the ὅτε is the classifier's per-situation read, and a
+hand-rolled rule would launder a placeholder into semantics. The deed's
+*addressees* (πρὸς οὕς) travel the other door: a given of the situation, they
+live on the `Περί` (`πρός`/`πρὸς_οὕς`, `ΔημοσίαΚλείς` entries, default empty)
+and are sealed and carried with it (ruling R-11 in
+link:../owner-comments.adoc[owner-comments.adoc]).
+
+The response link is caller-declared action content, not a circumstance or a
+deliberative inference (R-20). Because it enters outside `Βουλευτικόν`, it
+does not represent the agent's interior προαίρεσις. `Πράττων::πράττειν`
+initiates with no antecedent; `Πράττων::ἀνθυπηρετεῖν` requires the caller to
+supply one owned `Σφραγίς`. Both, plus their pre-seal hedonic-inspection
+variants, share one private action core. The actor retains no graph or pending
+choice, and it does not require the target deed to be locally present;
+dangling links remain valid under eventual delivery.
+The action boundary returns `ΠράττοντοςΛάθος`, which preserves a typed
+`ΒουλεύσεωςΛάθος` or `ΠράξεωςΛάθος` cause so callers can distinguish a
+faculty failure from an invalid deed without parsing diagnostics.
+
+Deliberation may also desist (ruling R-33; III.3 1112b24-26). The port
+returns `Βουλευθέν<Βούλευμα, ΑἰτίαΤοῦἈφίστασθαι>`: undertake with the
+composite, or desist with a reason, `Ἀδύνατον` (III.3's own case) or
+`ΤέλοςἈνασκεπτέον` (the given end is to be re-examined as a means to a
+further end; it carries no new end). Desisting is an `Ok` outcome; every
+`ΒουλεύσεωςΛάθος` variant stays a procedure fault. Each agent entry point
+returns `Βουλευθέν<Πρᾶξις<T>, Ἄπρακτον<T>>`, or the hedonic-inspection
+wrapper in place of the deed, and `πειθαρχεῖν` the same over `ἨθικὸνΦάσμα`.
+The private core matches the port outcome before any builder exists, so a
+desist mints no stamp, builds no deed, and never calls `ἐθίζειν`; the pull
+guard still runs first. On an undertaking, the core builds the deed at its
+one build site and declares it `Ἑκούσιον::Προβεβουλευμένον` itself, since it
+deliberated; `Βούλευμα` carries no kind, so no faculty can declare otherwise
+(R-39). `Ἄπρακτον<T>` hands back the caller's aim and matter
+unchanged, has no public constructor, cannot be sealed, and leaves no
+record. The interim adapter's plain method never desists: its inherent
+`ΜηχανικὸνΒουλευτικόν::συντιθέναι` returns a bare `Βούλευμα`, which the
+trait method wraps. On the brief path it desists with `ΤέλοςἈνασκεπτέον`
+when the agent's accepted pulls are contrary or do not fit the aim (R-35,
+below); `Ἀδύνατον` waits for a faculty that reads the situation (the Slice 4
+classifier).
+
+*Capability boundary.* The disposition is enclosed twice. `Πράττων` (the acting
+agent, ὁ πράττων) holds its `Ἕξις` in a private field with no getter, and the raw
+state is reachable only through a `Σύμβολον` capability token whose constructor is
+module-private, so only `Πράττων` mints one. Deliberation reads only a _projection_
+of the character (the faculty receives an `ἨθικὴΚατάστασις`, never the `Ἕξις`), and
+judgement (`Κανών`/`Κρίσις` public deed criteria) accepts only a
+`ΒεβαιωμένονΠεπραγμένον` and the key of the one agent judged, never a detached leader
+or the disposition. The wrapper proves that the sealed record's signature was
+checked. The result reports satisfaction of its retained rule on those deeds
+(R-30). Access to private disposition remains structurally excluded.
+`Πράττων::πράττειν` joins
+II.1's formation with II.4's agent-side conditions: the deed mutates character
+(write) and character shapes deliberation (read), emitting an unsealed πρᾶξις
+the provider seals at commit, or nothing when deliberation desists.
+
+== The corrective loop (παιδεία)
+
+`ἦθος::παιδεία::Σωφρονιστής` closes the II.9 arc the composition left open:
+corruption was demonstrable (character pulls the deed away from the aim) but
+nothing principled chose the cure. The adviser diagnoses the agent's lean by
+*inverting the composition on public data*: each deed's record carries both
+the aim and the realised leader, and the three-valued algebra runs backwards
+(mean aim ⇒ the realised state is the lean; contrary aim realising the mean ⇒
+the pull is still working; an extreme aim realising itself discloses nothing,
+saturation). It then prescribes the mean as the next end with the lean's
+contrary as a separate pull (the warped-wood rule, R-31). Each deed is read
+through its effective aim `τέλος ⊕ ἕλξις`, so a mean end with a pull discloses
+exactly as the former contrary aim did. It takes the row (`Ἠθική`); on justice's dyad, where no
+contrary exists, it prescribes justice itself and never ἀδικία. It is advice,
+not compulsion, and it reads deeds only: the verified deeds of the one agent
+whose key it is given, each seal once, in sealed-`Kairos` order (seal bytes
+break ties), so arrival order and other sealers' deeds change nothing. It
+never reads the `Ἕξις`: the hidden state therefore *lags* the record, so a bounded
+overshoot is the deliberate price of deed-before-doer: each saturated pull run is
+exactly the adviser's memory, and at the default memory of 3 the advised agent
+realises deficiency on 4 deeds and rebounds once by 3 (R-32). That lag and the
+danger of holding the pull too long belong
+to the model; II.9 does not state them. Three arms through the real burn stack
+pin the geometry: advised → heals and stands at the mean; never-releasing →
+bends past straight into the opposite vice; naive mean-aiming → incurable (ruling R-14 in
+link:../owner-comments.adoc[owner-comments.adoc]).
+
+`σωφρονίζειν` returns an opaque `Συμβουλή` rather than an aim alone. It carries
+subject, virtue row, configured memory, and `ΑἰτίαΣυμβουλῆς`: no triad, no
+disclosure within the selected window, or the exact borrowed verified deed and
+inferred lean. A mean aim supported by a mean disclosure differs from a fallback
+mean aim. The end and pull are derived from that basis, so callers explicitly
+take `τέλος()` and `ἕλξις()` before acting, and act through
+`Πράττων::πράττειν_μετὰ_ἕλξεως` when a pull is proposed. The kernel drags the
+projected lean before deliberating (`ῥοπή ⊕ ἕλξις`) and passes the mean end
+unchanged; by `Μ ⊕ (λ ⊕ ε) = ε ⊕ λ` the leader and the habituation input equal
+those of the former contrary aim (R-31). `ῥοπή` remains the lean-only query over the same
+search. Both were intentional pre-release API breaks: R-27 kept CLI output and
+recommended aims unchanged; R-31 keeps every realised deed and names the pull
+separately in the CLI. The result owns no history and attests neither
+consideration nor acceptance. Its witness explains the selected inversion,
+not completeness of the supplied evidence or a diagnosis of stable character.
+
+Admission of raw `πρᾶξις` requests remains fallible. The declared target and
+optional pull are bound in a private `DeclaredAim<T>` carrier retained by
+the admitted typed deed; fixed erasure preserves both in the record, encoding
+the target by name. A pull requires a recognized triadic mean, and an unknown
+target name is valid only without a pull. The carrier retains the checked pair
+behind immutable projections. This type certifies coherence with the existing model,
+not contextual rightness or successful correction. II.9 1109b4-7 distinguishes
+pull direction from the mean sought, and the realised leader may differ. The
+carrier refinement changes neither public APIs nor wire v4.
+
+R-18/R-19 keep private hedonic evidence outside this adviser. A future
+first-person corrective must consume a separately ruled diagnosis through its
+own agent-owned capability; raw pleasure or pain cannot enter this public-deed
+algorithm.
+
+== The account channel (νουθέτησις)
+
+`ἦθος::νουθέτησις` lets an assessment reach the agent as a reason it must
+answer (R-34, promoting P-1 and P-4): «μηνύει καὶ ἡ νουθέτησις» (I.13
+1102b33-34). What the speaker delivers is a `Λεχθέν` of the three kinds P-1
+names (R-36, R-37): the adviser's `Συμβουλή`, the one public judgement with
+an exact deed basis and a practical conclusion; a verdict, of character
+(`κρίσις::ΤεκμηριωμένηΚρίσις`) or of friendship
+(`φιλία::ΤεκμηριωμένηΚρίσιςΦιλίας`); or ratified ἔνδοξα as a decree
+(`νόμος::Ψήφισμα`). The verdicts arrive in carriers only
+their folds build, `Κανών::κρίνειν_μετὰ_τεκμηρίων` and
+`ΚανὼνΦιλίας::κρίνειν_μετὰ_τεκμηρίων`, which keep exactly the deeds counted:
+the subject's, deduplicated, in stamp-then-seal order, or the pair's in seal
+order, never a third party's. The character carrier also keeps, apart, the
+subject's deeds its counting rule set aside (P-11, R-39). A decree arrives as R-28 built it: the
+assembly's drain issues the released proposal with its account
+(`ἈφεθεῖσαΠρότασις`, holding the counted endorsements), `Ψήφισμα::νέον`
+joins it to its verified deed, which gives the row, and
+`Νουθέτησις::ἐκ_ψηφίσματος` delivers it; no new carrier exists. Three states
+stay three types. A
+`Νουθέτησις<'α, Παραδοθεῖσα>` is delivered by a declared, unsigned speaker
+(anyone, the agent included). `κρίνειν(&Ἐρώτημα)` turns it into a
+`Νουθέτησις<'α, Κριθεῖσα>`, which keeps the question, after checking per
+kind: the advice's subject (R-24) and row, a verdict's subject, that the
+subject is one of a friendship verdict's pair, or a decree's row alone, since
+a decree concerns a matter, not a person; σύνεσις judges and does not
+command (VI.10 1143a10). Only a considered admonition can be answered:
+`ἀποκρίνεσθαι(Μέρος, Ἀπόφανσις, Λόγος)` returns an `Ἀπόκρισις` (not `Clone`)
+that names the part, the declaration (accept, object, at a loss), and the
+grounds (borrowed verified deeds in seal order, each seal once, or a visible
+absence). Advice states the disclosed lean (`ΠερὶῬοπῆς`) and the proposed
+pull (`ΠερὶἝλξεως`); a verdict states its rule satisfaction
+(`ΠερὶΠληρώσεως`) and, when non-empty, its counted deeds (`ΠερὶΤεκμηρίων`),
+and a character verdict, when non-empty, the deeds it set aside as declared
+undeliberated (`ΠερὶἈπροβουλεύτων`);
+a decree states its ratification (`ΠερὶΠληρώσεως`, κυρία by construction)
+and, when non-empty, its counted endorsements (`ΠερὶΤεκμηρίων`; a
+zero-threshold rule ratifies with none). A part the assessment did not
+state cannot be answered.
+
+`Φάσεις<'α>` is the brief: one question, the answers in the agent's order,
+each considered against a question about the brief's subject (one partner's
+answer to a friendship verdict cannot stand in the other's brief), no
+duplicate (speaker, assessment, part; a verdict is the same assessment when
+equal and counted from, and setting aside, the same seals, a decree when
+equal), two speakers
+kept. It is not
+`Clone`. `προτεινόμενα()` yields only accepted pulls, as `(mean τέλος,
+Ἕλξις)`, each once, in catalogue order; nothing is counted. The candidate
+projection and the reader share the private `ΔεχθεῖσαιἝλξεις` set: none,
+one direction, or both. This bounds the candidate representation without
+allocation. Repeated acceptance adds no weight; opposed directions remain
+present and cause reconsideration under R-35. These are information-set
+laws, not increasing ethical warrant as more answers arrive. A verdict
+proposes nothing: its answers are recorded, and their only effect is the
+deed's stamp, which follows every deed the carrier keeps, counted or set
+aside (R-36, R-39). A decree proposes nothing and cites no deed, so its
+answers move not even the stamp: neither its ledger release stamp nor its
+deed's stamp reaches the agent's clock, since the endorsement layer never
+drives the deed layer (R-37, invariant 3). `πειθαρχεῖν` stays the only path
+from law to deed. The brief reaches deliberation
+only through `Πράττων::πράττειν_μετὰ_φάσεων`. That method rejects, in this
+order and before projection, a brief about another agent or row
+(`ΠράττοντοςΛάθος::ἈλλότριονἘρώτημα`), a brief answering a decree whose
+matter (`ὕλη()`) is not the deliberation's `Περί` prototype, by exact string
+equality (`ΠράττοντοςΛάθος::ἈλλοτρίαὝλη`, the first such decree in answer
+order; R-38), and a brief citing evidence stamped at the clock's physical
+ceiling, where `after` no longer dominates
+(`ΠράττοντοςΛάθος::ἈνυπέρβλητοςΧρόνος`). Advice and verdicts are not
+matter-scoped. The shared kernel then calls `Βουλευτικόν::βουλεύεσθαι_μετὰ_φάσεων`
+instead of `βουλεύεσθαι`. The S-3 drag, the S-8 match, and the single
+habituation on undertake are unchanged, and no answer habituates. The deed
+keeps the caller's `T`; the brief may lead the faculty to a candidate leader
+or to `ΤέλοςἈνασκεπτέον`, never to another end («ἡ γὰρ ἀρχὴ ἐν ἡμῖν», III.3
+1112b27-28). A pull the faculty applies to the lean is declared on the
+result (`Βούλευμα::μετὰ_ἕλξεως`), and the kernel seals it beside the aim
+as R-31 seals the corrective pull, so the adviser still reads the
+correction. The sealed pull has one source: a declared pull that is not
+among the brief's candidates for the aim, or that comes off the brief path
+or beside the caller's pull, is rejected before the stamp
+(`ΠράττοντοςΛάθος::ἝλξιςἌνευἈποδοχῆς`). The deed is stamped `after` the latest stamp the brief cites,
+through a crate-internal builder knob, so no cited evidence postdates it;
+a verdict cites its counted deeds, a friendship verdict only the pair's,
+and a decree none.
+The brief is moved in and dropped at the end of the call: the episode closes,
+and the outcome carries no `'α`, so the borrowed deeds may be dropped while
+the deed lives on.
+
+The port method has a default body that ignores the brief. The interim
+adapter overrides it with one weight-free rule that any faculty may reuse,
+`Φάσεις::ἀναγινώσκειν(τέλος) -> Ἀνάγνωσις` (R-35). With no candidate for
+the aim's row it deliberates as without the brief. With exactly one
+direction fitting the aim (the aim is the candidate's mean) it drags the
+projected lean as the corrective path does, `ῥοπή ⊕ ε`, composes, and
+declares the pull, so the deed equals the corrective path's in τέλος,
+ἡγεμονικόν, and sealed pull, and draws the same next advice. Otherwise
+(contrary pulls, or an aim off the mean) it desists with
+`ΤέλοςἈνασκεπτέον`. The rule reads only the agent's declared answers, never
+the situation or the `Ἕξις`, and counts directions, not answers (R-4,
+invariant 4). The ordinary paths (`πράττειν`, `ἀνθυπηρετεῖν`, `πράττειν_μετὰ_ἕλξεως`,
+`πειθαρχεῖν`) never call it. Nothing in the module is sealed, encoded, or
+sent; the brief changes no `Πεπραγμένον` field or version, and no judge or
+fold can receive a brief.
+
+== The κοινωνία boundary (the deed feed)
+
+VIII.9 supplies association around shared ends, not a network protocol; the
+feed and causal-delivery semantics are system design.
+
+Deeds are public; the ethos *event* is therefore the sealed deed and nothing
+else (never a `Γνώμη`, never `Ἕξις`/`Μηχανικόν` state — ruling R-1 in
+link:../owner-comments.adoc[owner-comments.adoc]). `ἦθος::κοινωνία` owns the
+multi-station seam:
+
+* *`Πεπραγμένον`* is the committed deed's wire form: exactly the sealed
+  commitment (aim *name*, `ἡγεμονικόν`, co-engaged positions, `ἀνθ_οὗ`, `ἕλξις`, the declared
+  kind `ἑκούσιον`, the `Περί`, the `Kairos`) plus
+  the σφραγίς and the sealer's `ΔημοσίαΚλείς`, so it is self-verifying —
+  `ἐπαληθεύειν` rebuilds the same single-sourced `κανονικὸν_μήνυμα` the seal
+  signed. It is type-erased by design: the aim's `T` never crosses a process
+  boundary (judgement reads `ἡγεμονικόν`; the aim survives as its committed
+  name). The γνῶμαι are *not* carried: outside the sealed commitment, they
+  cannot be attested cross-station. Versioned strict codec
+  (`ὀκτάδες`/`ἀπὸ_ὀκτάδων`), like the ledger's περίβλημα; version 3 added the
+  pull as one strict byte after the `ἀνθ_οὗ` section and rejected version 2
+  (R-31). A pull on an aim that is not a triad's mean is malformed even under a
+  valid signature, as the builder also refuses it. Version 4 adds the declared
+  kind (`Ἑκούσιον`) as one strict byte after the pull, 1 deliberated
+  beforehand and 2 undeliberated, any other value (zero included) malformed,
+  and rejects version 3 without migration (R-39). The kernel sets the kind
+  where it builds the deed, after deliberation; the public builder requires it
+  as a constructor argument, with no default. These are declarations of
+  provenance within the simulation's non-compulsion admission scope, not
+  proof of knowledge of particulars or Aristotelian voluntariness (R-45).
+* *`ΒεβαιωμένονΠεπραγμένον`* is the in-memory proof that a `Πεπραγμένον` passed
+  signature verification. Deserialisation returns the untrusted wire type; only
+  verification constructs the proof. `Κανών` and `Σωφρονιστής` accept this type directly,
+  preventing callers from substituting unauthenticated `ἡγεμονικόν` labels or aims.
+* *`Χάριτες`* is the exchange graph over public deeds. It is a validated,
+  owning aggregate: construction consumes the candidate records, verifies them into
+  `ΒεβαιωμένονΠεπραγμένον` nodes,
+  rejects conflicting records with one seal, then canonicalises and deduplicates
+  them by that sealed identity. Its `Ἀνταπόδοσις` edges are a total projection of
+  the sealed `ἀνθ_οὗ` fields. Whether an edge is attached (`συνημμέναι`) or
+  unattached (`ἀσύναπτοι`) is derived from
+  the owned node set, not mutable status; eventual delivery can therefore resolve
+  a dangling link by reconstructing the aggregate with the newly received deed.
+  For one key, `ἀναπόδοτα` lists the deeds others sealed toward it (its key in
+  their `πρὸς_οὕς`) that no deed sealed by that key names as `ἀνθ_οὗ`, once
+  each, in the graph's seal order (S-14). The list is a set-function of the
+  verified record, so replicas holding the same deeds list the same candidates
+  in the same order. Only the recipient's own reply removes a deed, whomever it
+  addresses; a key's own deeds are never its candidates. The caller may pass a
+  candidate's seal to `Πράττων::ἀνθυπηρετεῖν` (R-20); nothing ranks the list
+  by value, count, or recency, and nothing calls a candidate owed (R-40). The
+  reader is not delivered through the account channel: it is neither a
+  judgement nor a `Λεχθέν`, and a part for it would need a ruling.
+* *`Κοινωνός`* is a station's membership in the deed feed: a minerva
+  `Producer<Arc<DynClock>>` (the S73 shared-clock carrier and S291's explicit
+  erased source boundary; the knowledge
+  `VersionVector` lives inside it) plus a `CausalIdeal<ΒεβαιωμένονΠεπραγμένον>` reception
+  buffer. The membership *binds to its station at construction* (it takes the
+  provider's clock and public key in `νέος`): unlike `Πράττων`, which borrows
+  the provider per call and carries no cross-call station state, a κοινωνός
+  accumulates knowledge whose meaning is per-station, so a per-call borrow
+  would let two providers' counters mix — the same counter-meaning hazard the
+  two-vectors note below guards. `κοινοῦν` mints the broadcast `Event` via
+  `Producer::produce` on the shared clock (the earlier hand re-roll is retired;
+  the seam request in link:minerva-feedback.adoc[] is closed). `δέχεσθαι` is
+  the receive trust boundary, in security order: verify the record's Ed25519
+  seal (no state touched on failure), then `Producer::try_observe` under a
+  bounded forward skew — the S73 all-or-nothing receipt: on rejection neither
+  clock nor knowledge moves, so no dependency is ever covered that the stamp
+  order does not dominate — then `try_insert` under a bounded capacity; both
+  bounds in a tunable English-named `ReceptionBounds` (the `HabituationCurve`
+  precedent), with the on-full *policy* left to the caller (the error returns
+  the event). `παραλαμβάνειν` drains deeds in causal order: no effect before
+  its cause reaches the reader (`Κανών` judging a peer's deeds, ἐπικύρωσις
+  endorsing them).
+
+* *`Πολίτευμα`* is the feed's participation register (owner-comments R-9):
+  recognised station keys, each bound to its clock `Ταὐτότης`. The
+  passages behind the name supply the citizen's participation (Pol. III.1)
+  and the constitution's ruling element (III.6), not a key registry; this is
+  the model's concrete capability boundary. The two
+  identities need a register to meet — the seal proves the *key*, the stamp
+  merely *claims* a station — so a rostered `Κοινωνός`
+  (`μετὰ_πολιτεύματος`) additionally checks, between seal verification and
+  `try_observe`, that the sealing station is a citizen (`ΞένοςΣταθμός`
+  otherwise) and that both carried station ids — the sealed deed `Kairos`
+  and the unsealed event stamp — equal the registered one
+  (`ἈλλοτρίαΤαὐτότης`), closing station-id spoofing for rostered feeds in
+  both its forms (forged transport stamp; sealed impersonation under one's
+  own key). No πολίτευμα = open reception, today's default (deeds are
+  public; the ξένος may watch). The same register answers proposal
+  authority as caller policy (`πολίτης(προτείνας)` before
+  `εἰσφέρειν_πρότασιν`) while proposing itself stays open by model policy
+  (epistolae D-3); endorsement authority remains the separate `Κατάλογος`
+  (consent ≠ peering: a tier κατ' ἀξίαν vs a station binding). The register
+  is a local community's configuration, not the polis prior by nature, and
+  orders no ends (R-42).
+
+The deed feed and the endorsement ledger are *parallel carriers by design*:
+κοινωνία (metis: deed content, causal delivery) beside ἐπικύρωσις/ἀναγραφή
+(pinax: seals and votes only, anti-entropy). Deed content in the pinax ledger
+would break the settled seal-only invariant (epistolae D-2), and pinax has no
+cross-stream causal gate; conversely the deed feed carries content because
+deeds are public — deed-before-doer hides the `Ἕξις`, never the ἔργον. Honest
+limits: transport sits below ethos (as with pinax anti-entropy); the
+verification-work flood is not closed by the roster (seals are verified before
+membership, authenticity-before-authority, and a flood may claim a rostered
+key — the defense is transport/peer-auth); the event envelope beyond the
+stamp's station id (its physical/logical parts, the `deps` vector) is
+unsealed, so a hostile transport can delay delivery (liveness, never
+forgery); and the register is deliberately local policy config, not
+replicated state — two stations may lawfully hold different πολιτεύματα.
+
+== The judgement folds (κρίσις, ἐπικύρωσις, φιλία)
+
+Three non-learned judgement faculties share one shape — a deterministic fold
+over already-verified public evidence, with tunable text-inspired model
+thresholds and a verdict that carries its own evidence — and differ only in what they
+transpose:
+
+[cols="1,1,2,2",options="header"]
+|===
+| Faculty | Judges | From | Verdict
+
+| `κρίσις::Κανών`
+| one *agent*
+| that agent's signature-verified deeds (its key + `ΒεβαιωμένονΠεπραγμένον`; other sealers skipped; folds their `ἡγεμονικόν`)
+| `Κρίσις` (subject + exact `Κανών`, its counting rule included + evidence + the set-aside count; `πληροῖ_τὸν_κανόνα` derives satisfaction of its retained rule)
+
+| `ἐπικύρωσις::ΚανὼνΚυρώσεως`
+| one *deed*
+| the selected catalogue + proposal seal + borrowed examined endorsements (`Ἔνδοξον`, owning the immutable catalogue and proposal seal; minted only by `Κατάλογος::ἐξετάσαι`)
+| `Κύρωσις` (the proposal seal + κυρία + tiers)
+
+| `φιλία::ΚανὼνΦιλίας`
+| one *pair*
+| a validated `Χάριτες` graph (`σταθμός` × `πρὸς_οὕς` + attached response edges)
+| `ΚρίσιςΦιλίας` (exact `ΚανὼνΦιλίας` + sealed reciprocity evidence + directional counts + both `Κρίσεις`; the same rule-scoped predicate)
+|===
+
+Family rules, held by all three: *verification upstream* (the fold counts,
+never verifies — `Κατάλογος::ἐξετάσαι`, `Κοινωνός::δέχεσθαι`, and
+`Χάριτες::ἐκ_πεπραγμένων` are the trust
+boundaries, and the folds accept only what verification mints:
+`ΒεβαιωμένονΠεπραγμένον` through its `TryFrom`, `Ἔνδοξον` only through `ἐξετάσαι`);
+*never the `Ἕξις`* (deed-before-doer); and *set-determinism* —
+verdicts are functions of the evidence set (`Κανών` and the `Σωφρονιστής` keep one
+sealer's deeds, deduplicate them by seal, and order them by sealed `Kairos` then seal
+bytes; `Χάριτες` canonicalises and deduplicates deeds by seal; `Κρίσις` orders its
+virtue evidence by catalogue), so stations
+holding the same records and configured rules render the same verdicts in any arrival order, the
+same convergence family as the κυρία fold and the νομοθεσία
+(property-tested). `ΚανὼνΦιλίας` composes `Κανών` (the τελεία φιλία is τῶν
+ἀγαθῶν, so each party's whole record is judged by the inner standard) by asking it
+once per party key over the shared graph, which is why the per-agent partition and
+deduplication live in `Κανών` itself rather than in its callers. A key identifies
+the sealer, so actors sharing one provider share a public identity; it does not
+prove one biological person or virtuous choice (R-24). Under R-30, character
+and friendship verdicts own their exact rule snapshots; their conclusions are
+derived from those rules and the recorded counts. They expose each existing
+condition, so simultaneous failures remain visible without selecting a new
+insufficiency or negative-character policy. Equality includes the rule, even
+when two rules yield the same counts and Boolean. `σπουδαῖος()` and `τελεία()`
+are intentionally removed; `πληροῖ_τὸν_κανόνα()` reports only rule satisfaction.
+The CLI presents that claim with its thresholds. Beside each verdict,
+`κρίνειν_μετὰ_τεκμηρίων` returns a carrier that keeps exactly the counted
+deeds, borrowed and built only by the fold (`ΤεκμηριωμένηΚρίσις`,
+`ΤεκμηριωμένηΚρίσιςΦιλίας`, R-36); `κρίνειν` delegates to it. `Κανών`
+retains a fourth field, the counting rule `Ἀπαρίθμησις` (R-39): after the
+shared selector and before both the count and the carrier it keeps, by
+default, only deeds declared deliberated beforehand. A later ignorance
+assessment does not negate that provenance; R-45 supersedes P-10 (3)/S-17's
+automatic exclusion plan without changing the selector. The `Κρίσις` reports how
+many it set aside (an observation, never a condition of satisfaction, but
+part of equality), and the character carrier keeps those deeds as a second
+borrowed set, the two partitioning the selected deeds (P-11). The selector,
+and with it `Σωφρονιστής`, reads every deed. `ΚανὼνΦιλίας` changes no code:
+each party's inner verdict follows the inner rule, while ἅλες, εὔνοια,
+reciprocity, and the friendship carrier read every pair deed. R-30 and R-36
+changed no counts, thresholds, seal bytes, or private access; R-39 changes
+the seal bytes (the kind is sealed) and, by default, which deeds are counted,
+and no threshold or private access. Ratification selects the
+requested catalogue and proposal before party deduplication and returns the
+proposal seal even for empty evidence (R-25/R-26). `Κατάλογος` resolves
+first-entry-wins duplicates, sorts by public key, and owns an immutable shared
+slice. Equal normalized key/tier maps denote the same catalogue context;
+allocation identity and input order after duplicate resolution do not matter.
+An examined endorsement retains that snapshot through an inexpensive `Clone`,
+so its tier cannot be reinterpreted by a different catalogue. It is no longer
+`Copy`. Re-examining a signed testimony under another catalogue deliberately
+produces evidence for that other context: the signature binds the proposal,
+not the local authority policy. A private authenticated receipt retains that
+signer/proposal pair through catalogue classification. Source-linked
+proofs establish the classification and exact issued fields; authentication
+and public-wrapper invocation remain outside that proof. Catalogue equality does not identify a unique
+polis, epoch, or constitution. The detached `Κύρωσις` retains the proposal and
+numerical result, but drops the catalogue, rule, and selected evidence. Its
+`κυρία` field reports the configured condition; it is neither permission nor
+a release receipt. A later consumer needing recomputable grounds must retain
+those inputs separately or use a future scoped assessment. See
+link:evidence-orders.adoc#claim-boundaries[the claim boundaries]. A learned judge, if ever
+wanted, extracts to a port behind which these folds are the deterministic
+default — the `Βουλευτικόν`/`Ἑκτικόν` pattern.
+
+== The enactment machine (ἐκκλησία)
+
+Here enactment means once-only internal release of proposals satisfying the
+participation rule. `ἐπικύρωσις::Ἐκκλησία` is a minerva `Ideal` run over an
+ethos-owned gate, `ΠύληΚυρώσεως` (`impl metis::Gate`). Release establishes no
+external effect or permission to cause one. The
+name follows the scheduled meeting called `κυρία` in Ath. Pol. 43.4 and the
+authoritative deliberative organ of Pol. IV.14; neither passage supplies the
+gate or its replay semantics. The
+gate's fused `Dep` is the `Εἰσφερόμενον` — either an examined endorsement
+(`Ἔνδοξον`, whose catalogue and proposal seal key the distinct-party tally)
+or a proposal (catalogue + seal + the *local* `ΚανὼνΚυρώσεως`; gated until
+that context's tally satisfies it, terminally stale once enacted there). The assembly examines every `Μαρτυρία` at
+its own trust boundary (`Κατάλογος::ἐξετάσαι`) before insertion, and stamps
+each proposal's requirement with its *own* catalogue and κανών, never the
+proposer's. The raw gate can carry several catalogue contexts independently;
+the high-level assembly owns exactly one fixed catalogue. A private checked
+intake helper receives the examination result. Source-linked proofs show exact
+error propagation with an unchanged assembly, stale-vote replay as a no-op,
+and exact append for fresh successful evidence. Classification composes with
+this helper to preserve pending issuance and proposal scope. Authentication
+and invocation through public wrappers remain reviewed/tested boundaries;
+physical allocation and arbitrary initial queue provenance are not proved.
+Finite histories now compose proposal intake, classified insertion, rejection,
+streaming, and bulk release. Source-linked proofs preserve the fixed catalogue/
+rule and evidence invariants, grow information, and prevent any output from
+being returned again. The actual constructor establishes initial invariants
+for these histories. Every output remains accepted by the final tally query;
+later votes can increase its counts without changing historical verdict rows.
+Each call retains explicit logical capacity premises. The source-linked
+selector proof chooses the least packed stamp among currently admissible
+pending occurrences, retaining the earliest current position on ties. The
+release contract carries that same occurrence through swap-removal and advance.
+This is neither causal order nor original-arrival stability: swap-removal
+changes positions, and an advance may enable an older-stamped proposal. These
+are operational facts about the selected civic rule, not ethical warrant.
+Because the S27b machine is fully generic (`Event<T, D>`; the impl chooses
+`Dep` and `Progress`), the endorser's 32-byte `ΔημοσίαΚλείς` rides in the
+ethos `Dep` and progress is keyed by `(catalogue, proposal seal)` in the ethos
+`Progress`. Votes and completion marks use componentwise inclusion, so one
+context neither contributes to nor stales another (R-26). This is an information
+order, not a ranking of ethical merit; link:evidence-orders.adoc[] records its
+laws and the Minerva proof frontier. Thus
+the "keyed `Progress`" upstream request dissolved into caller code
+(link:minerva-feedback.adoc[], S23b disposition). Three consequences:
+
+* *The gate is monotone; revisability stays in the fold.* Endorsements only
+  accrue and enactment marks are terminal (PRD 0009 R1: `stale` terminal and
+  disjoint from `deliverable`; the threshold is monotone so `deliverable ||
+  stale` is up-closed). Retractions are *not* fed to the machine: the
+  revisable κυρία verdict remains the ledger fold. A caller may re-check that
+  fold before acting on a release (the Solon check) — policy above the
+  machine, without its determinism guarantee.
+* *Enactment order after complete intake is a function of the record multiset.*
+  Event stamps are the evidence's *ledger* `Kairos` (pinax never re-stamps on
+  merge). Stations that supply the same complete batch, catalogue, and rule
+  before draining enact the same proposals in the same order, independent of
+  that batch's arrival order. This is property-tested with permutation,
+  duplicate feeds, and agreement with the `κυρῶσαι` kernel. Interleaved intake
+  preserves once-only output and acceptance; later arrivals cannot reorder
+  releases already returned, so an online order-independence claim does not
+  follow. The claim is
+  *wireable from the public surface*: `ἐπικύρωσις::ἀναγινώσκειν` (the
+  γραμματεύς who reads to the people and council, Ath. Pol. 54.5) reads a
+  proposal's stream out of the converged pinax archive into an `Ἐκκλησία`, each record
+  under its own ledger stamp — so a station that received the records by
+  anti-entropy, not the one that appended them, feeds its assembly
+  identically (previously only the appender ever saw the `Kairos` that
+  `μαρτυρεῖν`/`προτείνειν` return). Retractions are skipped by design (the
+  gate stays monotone); malformed, forged, or unauthorised entries are
+  skipped silently, as in `κυρία`, each assembly examining testimony against
+  its *own* `Κατάλογος`. The composed claim — same records ⇒ same session,
+  same νόμοι, through deed feed, anti-entropy, assembly, and register
+  together — is property-tested end to end (`tests/properties/πόλις.rs`).
+* *Conflict resolution sits above the machine.* The machine releases every
+  κυρία proposal exactly once, `Kairos`-minimal first; it never merges two.
+  Concurrent conflicting κύριαι (same matter) are ranked ordinally by the
+  caller — weighted κῦρος first, `Kairos`/kairotic tiebreak (owner-comments
+  R-7) — over the release stream and the read-only `ἕτοιμαι` frontier view
+  (minerva S25). No PRD 0008 `Resolver` seam is pulled; the one thing such a
+  seam would add is *selective release* at the frontier, which the first real
+  consumer (the standing law, next section) turned out not to need.
+
+== The standing law (νομοθεσία): the enactment consumer
+
+`ἦθος::νόμος` is the layer above the assembly — the release stream's first
+real consumer, and the concrete wiring of R-7's ordinal conflict rule
+(owner-comments R-8). It joins the two parallel carriers at the trust
+boundary: `Ἐκκλησία::λύειν_μετὰ_τεκμηρίων` issues an opaque
+`ἈφεθεῖσαΠρότασις` containing the proposal stamp and an owned
+`ΛόγοςΚυρώσεως`. The account retains the exact catalogue, rule, canonical
+selected admitted witnesses, and numerical verdict after this drain. Its seal
+comes from that verdict, so there is no second subject field to disagree.
+`Ψήφισμα::νέον` takes the issued record and deed content (`Πεπραγμένον`),
+checks their seal identity and the deed's signature, then retains both.
+A detached `Κύρωσις`, caller-supplied clock, or unreleased assessment cannot
+construct a decree. This intentionally breaks the pre-release constructor
+and removes the two now-unrepresentable verdict errors (R-28).
+VI.8 1141b27-28 supplies the particular practical outcome; the issuance and
+ownership discipline is computational. It proves this internal release, not
+an external institution's authority, present permission, or ethical rightness.
+Each ψήφισμα is one particular enactment (NE V.10's decree, fitted to its matter
+like the Lesbian rule); the `Νομοθεσία` register keeps, per matter (the
+deed's `Περί` πρωτότυπον), the one decree that *prevails*; that decree is
+the κοινωνία's νόμος for that matter.
+
+* *The ordinal pick is a total order, so the register is again a fold.*
+  `Ψήφισμα::κρατεῖ` ranks by `Κύρωσις` weight first (κατ' ἀξίαν: the
+  weightier ratification prevails), then by `Kairos` (lex posterior — on
+  equal κῦρος the later decree stands; the stamp embeds the kairotic tag
+  *type-wise*, but ledger stamps mint it 0 by pinax's posture, so it is
+  value-inert here — the live kairotic is the deed's, R-11), with
+  a residue of seal bytes and tier counts. If those tie, normalized catalogue
+  entries, the rule tuple, and canonical witness keys distinguish retained
+  accounts. This final ordering is a reproducible selection, not additional
+  ethical or institutional weight. Because "prevails" is a
+  strict total order, per-matter max is commutative, associative, and
+  idempotent: stations holding the same ψηφίσματα converge on the same νόμοι
+  in any feed order, duplicates included (property-tested). They converge
+  as a set, not as an iteration order: `Νομοθεσία::νόμοι()` yields the laws
+  in the order each matter was first laid down (a superseding decree takes
+  its predecessor's place), which can differ between stations, so any
+  listing or history of the register must be canonical, by matter, as
+  `κρίνειν_ὁμόνοιαν` sorts (P-12). The shape is a
+  sandwich — combinable verdict (κυρία fold) → once-only release (the
+  machine) → combinable standard (this register); only the middle layer is
+  not a merge, and only a caller running a genuinely irreversible external
+  effect needs its once-only guarantee.
+* *Read the κύρωσις after the full drain.* Release can occur before later
+  endorsements are delivered, so the release-time tally may omit votes.
+  Both bulk methods collect all ready releases before reading final progress.
+  `λύειν` returns lightweight numerical tuples; `λύειν_μετὰ_τεκμηρίων`
+  additionally retains the selected evidence for the decree consumer.
+  Previously streamed releases are not returned again. Later intake remains
+  possible, so the owned record certifies the snapshot after this call, not
+  closure against all future evidence. Cloning it copies historical evidence;
+  it neither repeats release nor grants a single-use external action permit.
+* *Keep grounds at the consumer boundary.* `ΚανὼνΚυρώσεως::λογίσασθαι`
+  filters by exact catalogue and proposal, deduplicates by signer before
+  allocation of the owned evidence slice, sorts by key bytes, and invokes the
+  existing numerical fold. `Ἐκκλησία::λόγος_κυρώσεως` snapshots current
+  progress without a release claim. Retained size is linear in distinct
+  selected signers, bounded by the catalogue; duplicates do not increase it.
+  Input traversal and batch size are not globally bounded by this type.
+  The immutable catalogue storage is shared; each account owns its evidence
+  slice. Signatures are not copied: these are locally admitted values, not
+  independently re-verifiable serialized certificates. No wire changes.
+* *The model requires no less κῦρος for supersession.* Weight-before-time
+  means a later, lighter decree does not displace a standing heavier one; changing the law
+  takes at least equal authority, and only then does recency decide. Pol. II.8
+  1269a14-24 motivates this conservatism by warning that easy change weakens law,
+  whose strength is the habit of obedience. It also says some laws must
+  sometimes change; it supplies neither immutability nor an ordering rule.
+  This is deliberately not pure lex posterior.
+* *The law habituates through the citizen's own deed.* The standing decree's
+  `ἡγεμονικόν` is what the νόμος prescribes; a citizen acts toward it via
+  `Πράττων::πειθαρχεῖν(νόμος, περί, πάροχος)`, which takes the decree's
+  `ἡγεμονικόν` as the τέλος and the citizen's own `Περί` as the matter. The
+  `Περί`'s `πρωτότυπον` must equal the decree's ὕλη (the `Νομοθεσία` key); a
+  foreign matter is rejected with `ΠράττοντοςΛάθος::ἈλλοτρίαὝλη` before
+  deliberation, so no habituation follows. A decree delivered as a reason to
+  answer meets the same check and error in `πράττειν_μετὰ_φάσεων` (R-38). The citizen's addressees,
+  embedding, and system pass through unchanged and are sealed with the deed,
+  so a universal law can meet a particular it did not foresee (V.10
+  1137b13-14); equity, which would correct that misfit, is ruled a person's
+  state shown in a deed with an account (R-43) and has no type, and its
+  institutional form is held for the owner. X.9 1180a19-24
+  characterises law as coercive reason from practical wisdom and intellect;
+  II.1 1103b1-5 grounds legislators' habituation of citizens. I.13 1102b25-30
+  supplies only the psychological analogy and the root of the method name:
+  the appetitive part listens to and obeys reason. The decree-to-`τέλος`
+  mapping, matter binding, and deed-only hidden-state boundary are model
+  choices. What the obedient deed *realises* is the command
+  as pulled by the citizen's character (the composition above), so the law
+  habituates the unformed and is honestly limited against the settled vicious.
+* *The Solon check stays caller policy*, exactly as at the machine: re-check
+  the revisable κυρία fold before feeding a ψήφισμα (or before any external
+  effect); the register itself is idempotent and safe to rebuild, so
+  once-only matters only to effects beyond it.
+
+The CLI's `enact` subcommand runs the whole pipeline: two proposals over one
+matter, ledger-stamped ratification at different weights, once-only release
+through the `Ἐκκλησία`, and the νομοθεσία fold picking the weightier decree.
+
+=== Concord as a canonical register diff
+
+`Νομοθεσία::κρίνειν_ὁμόνοιαν` judges political concord between two
+standing-law registers. It sorts both register views by the exact matter
+string and merges them once. Equal decrees contribute their matter key; a decree present on only
+one side remains side-labelled evidence; two unequal decrees for one matter
+form an opaque `ΔιαφορὰΝόμου`, whose constructor preserves the same-matter
+invariant. The resulting `ΚρίσιςὉμονοίας` is concordant only when its
+common evidence is non-empty and every discrepancy class is empty. Empty
+registers therefore do not manufacture agreement.
+
+The comparison does not reopen the trust boundary: every register entry is
+already a verified `Ψήφισμα`. Exact decree equality is intentional. Matching
+commands with different enactments remain a conflict until the convergent
+register fold selects the same standing decision. Canonical ordering makes the
+verdict a deterministic function of the two register values, independent of
+their insertion histories; swapping the inputs preserves the boolean and
+common evidence while swapping directional evidence.
+
+== Naming convention: Greek public, English internal
+
+* Public items that name an Aristotelian concept are Ancient Greek: the ports,
+  the domain types, and adapter types that _are_ an Aristotelian thing
+  (`ΜηχανικὸνΒουλευτικόν` is a βουλευτικόν; `ΜηχανικὸνἙκτικόν` is an ἑκτικόν).
+* Implementation mechanics with no philosophical referent are English, because
+  they answer to burn, not to Aristotle: `EthicalClassifier`,
+  `EmbeddingAutoencoder`, `InferenceBackend`, `EMBED_DIM`, `f32_from_usize`.
+* The reader is assumed fluent in Ancient Greek; comments use the term Aristotle
+  would use where one exists, and English where the concept is purely
+  computational (tensor, backend, embedding dimension).
+
+== Lint policy
+
+The domain crate denies the full clippy suite (`all`, `pedantic`, `nursery`,
+`cargo`) plus `forbid(unsafe_code)` and `deny(unused_results)`: it is the
+published contract and pays for that rigor. The private adapter crates deny
+correctness lints and forbid unsafe, but only _warn_ on `pedantic`/`nursery` so
+burn interop stays ergonomic. `clippy::cargo` is dropped for the private crates
+(they intentionally carry minimal manifest metadata).
+
+== Repository conventions
+
+* Documentation is AsciiDoc (`.adoc`), not Markdown; the index is
+  link:../DOCS.adoc[DOCS.adoc] at the workspace root, and session working
+  instructions live in link:../AGENTS.md[AGENTS.md].
+* `todos.adoc` at the workspace root tracks the next slices and links here;
+  strategic directions beyond the queue live in link:avenues.adoc[].
+* The wasm `getrandom` backend cfg lives in `.cargo/wasm.toml` and enters a build
+  only when the caller selects that capability with `cargo --config
+  .cargo/wasm.toml`; it is not ambient Cargo state. The cfg alone is not enough:
+  getrandom 0.3 also needs its `wasm_js` _feature_, activated by the `wasm`
+  cargo feature (`getrandom_wasm = ["dep:getrandom"]`). A wasm build that uses `rand`
+  must therefore enable `--features wasm`; the published `no_std` contract build
+  (`--no-default-features`) pulls neither `rand` nor `getrandom`.

@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ethos",
+    "crates/ethica",
+    "crates/ethos-infer",
+    "crates/ethos-train",
+    "crates/ethos-cli",
+]
+
+# Shared metadata. The published members are `ethos` (AGPL-3.0-only) and
+# `ethica` (MIT OR Apache-2.0, dependency-free, never depends on `ethos`); the
+# adapter/binary crates set `publish = false` in their own manifests.
+[workspace.package]
+edition = "2024"
+authors = ["Will <will@lupum.io>"]
+repository = "https://github.com/LupumLabs/wolfgang"
+
+# Versions are pinned once here and referenced with `{ workspace = true }`. Shared
+# pins keep port-crossing types from drifting: burn tensors and the `half`/`ndarray`
+# embeddings, minerva's clock, and `spin::Mutex` (the last two sit in the domain's
+# public API as much as the embeddings do). Single-consumer runtime pins may also
+# live here when central audit visibility matters.
+[workspace.dependencies]
+ethos = { path = "crates/ethos", version = "0.1.0", default-features = false }
+ethica = { path = "crates/ethica", version = "0.1.0" }
+ethos-infer = { path = "crates/ethos-infer", version = "0.1.0" }
+burn = { version = "0.18.0", default-features = false }
+half = { version = "2.6.0", default-features = false, features = ["alloc", "num-traits"] }
+ndarray = { version = "0.16.1", default-features = false }
+minerva = { path = "../minerva", default-features = false }
+# pinax ledger; path-dep like minerva while co-evolving (reverts to a version pin at ethos's
+# release). Helen materialized worktrees use an ignored local `.helen/elenchus`
+# workspace with symlinks to the live sibling crates, not hardcoded manifest paths.
+# default-features = false drops pinax's serde adapter. The host WAL still uses pinax's
+# feature-free Event frame; ethos owns only the opaque Μαρτυρία payload codec.
+plethos = { path = "../plethos", default-features = false }
+spin = "0.10.0"
+# Host key persistence uses the RFC 8410 PKCS#8 envelope. The domain continues
+# to consume only seed bytes through its own opaque key type.
+ed25519 = { version = "2.2.3", default-features = false }
+getrandom = { version = "0.3.3", default-features = false }
+libc = "0.2.174"
+rustix = { version = "1.0.8", default-features = false }
+zeroize = { version = "1.8.1", default-features = false }
+# Adapter observability. Only adapter/host crates should depend on it; `ethos`
+# stays `no_std` and tracing-free.
+tracing = "0.1.41"
+# Dev-only (property tests). Pinned once so the `ethos` and `ethos-infer` suites
+# cannot drift onto different proptest versions; never a runtime dependency.
+proptest = "1.11.0"

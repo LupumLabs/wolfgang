@@ -1,0 +1,874 @@
+= Ethos: Avenues — the strategic charter beyond the work queue
+:toc: macro
+:toclevels: 2
+
+Where link:../todos.adoc[todos.adoc] and the
+link:open-questions.adoc#queued-slices[canonical queue] track slices (work
+with a shape), this file tracks *directions* (work whose shape a future session must still
+draw). Each avenue records why it is worth pursuing, what it waits on, the
+grounding a slice should start from, and the traps already identified — so a
+session picking one starts from the frontier, not from zero. Avenues are
+ordered roughly by readiness, not importance. When an avenue turns into
+slices, move the shaped part to the canonical queue and leave the remainder
+here.
+
+Written 2026-07-02 (the Διομήδης sessions), with the implementation boundary
+refreshed 2026-09-29. Read alongside link:../owner-comments.adoc[] (rulings
+R-1..R-26) and the conventions in link:../AGENTS.md[].
+
+toc::[]
+
+== A-1. The relational fabric: χάρις, ἀντιπεπονθός, and the response-link
+
+*Why.* R-11/R-13 gave deeds a *toward whom* and pairs a friendship verdict,
+but the record still cannot say that one deed *answers* another. Aristotle
+holds the polis together by proportional reciprocity — τῷ ἀντιποιεῖν γὰρ
+ἀνάλογον συμμένει ἡ πόλις (V.5 1132b33) — and places the Χάριτες' shrine
+conspicuously:
+one must both return a service and oneself begin one (1133a3-5, ἀνθυπηρετῆσαι
+and ἄρξαι). The implementation turns those movements into a bounded event
+grammar: deeds name at most one antecedent, or record none. V.5 does not
+prescribe the reference field or its cardinality.
+
+*The link itself: LANDED (ruling R-15; see the Χάρις Completed row).* The
+sealed, optional `ἀνθ_οὗ: Option<Σφραγίς>` on the deed — the seal of the
+πεπραγμένον it reciprocates — is built: it joins the commitment
+(`κανονικὸν_μήνυμα`) and the `Πεπραγμένον` codec exactly as πρὸς οὕς rode
+`Περί`, set through `ΠρᾶξιςΟἰκοδόμος::ἀνθ_οὗ`, default `None` (no declared
+antecedent, treated by the model as ἀρχηγική). What
+remains is ordered by ambition.
+
+* *The exchange graph: LANDED (`Χάριτες`).* Construction consumes a concrete
+  deed vector, verifies every seal before publishing the aggregate, rejects two
+  different records claiming one seal, and canonicalises order and duplicate
+  observations. The graph owns those verified records and derives attached versus
+  unattached `Ἀνταπόδοσις` edges (`συνημμέναι`, `ἀσύναπτοι`) from their sealed
+  links. A missing target stays unattached and becomes attached when a later
+  reconstruction includes it.
+* *Pairwise reciprocity: LANDED (`ΚανὼνΦιλίας`).* The friendship fold consumes
+  `Χάριτες`, and `ἀντιφίλησις` requires an attached response edge whose two
+  deeds are sealed by the pair and addressed to one another. Mutual addressing
+  without an actual response remains goodwill evidence, not reciprocity.
+* *Requital candidates: LANDED (S-14, under R-40).* `Χάριτες::ἀναπόδοτα`
+  lists, for one key, the deeds others sealed toward it that no deed sealed by
+  that key answers, in seal order: candidates for `ἀνθυπηρετεῖν`, ranked by
+  nothing and called owed by none. Only the recipient's own reply removes a
+  deed, whomever it addresses, so giving onward answers too.
+* A future graph judgement for V.5's κατ' ἀναλογίαν across requital chains.
+
+* *The agent path: LANDED (ruling R-20).* Initiating action remains
+  `Πράττων::πράττειν`; requital is the distinct
+  `Πράττων::ἀνθυπηρετεῖν`, which requires one caller-chosen `Σφραγίς`.
+  The actor retains no graph or pending choice, and the parallel hedonic-inspection
+  path preserves the link through the owned pre-seal capability. The CLI friendship
+  scenario exercises both actor paths.
+
+*Traps.* (a) Do not let the response-link smuggle in an economy: V.5's
+νόμισμα (money as the measure making goods commensurable) needs a *value
+dimension* the record deliberately lacks; a link is provenance, not a price,
+and never a balance (R-40): no reader computes what is owed. The candidate
+reader lists and never weighs; a ranking by value, count, or recency, or a
+netting of one key's list against another's, is this trap's ledger.
+(b) A dangling `ἀνθ' οὗ` (seal never seen) must be legal — the feed is
+eventually consistent; treat it like a not-yet-delivered cause, never an
+error. (c) One deed may answer one deed; resist `Vec<Σφραγίς>` until a real
+case demands it. `Option` keeps commitments bounded and edges unambiguous;
+multiple antecedents can be answered with multiple deeds. This cardinality is
+an implementation choice, not a rule inferred from grammatical number in V.5.
+
+== A-2. Unequal φιλίαι, dissolution, and ὁμόνοια
+
+*Why.* R-13 shipped the τελεία kernel with equal parties. Aristotle's richer
+cases are ready extensions of the same fold, each with a crisp computational
+referent now that `Φιλικά` is a typed per-direction count:
+
+* *καθ' ὑπεροχήν φιλίαι (VIII.7):* father/son, ruler/ruled — the ἀνάλογον:
+  the εὔνοιαι need not be equal but must be *proportional* to worth. The
+  `Τάξις` tiers (`Σοφός`/`ΕἷςΤῶνΠολλῶν`) already model κατ' ἀξίαν weighting in
+  ἐπικύρωσις; a proportional variant of `ΚανὼνΦιλίας` could take a ratio or
+  reuse tiers. Wait for a consumer; do not invent the proportion constant.
+* *Dissolution (VIII.5; IX.3):* prolonged absence may produce forgetfulness
+  (1157b10-13), while a lost basis, incurable vice, or great divergence can
+  justify dissolution (1165b1-36). Neither passage supplies a window, decay,
+  or automatic ending rule. The judgement already recomputes over the growing
+  `Χάριτες` record it borrows; if A-6 later selects a temporal rule, reuse it
+  here rather than inventing a second one.
+* *ὁμόνοια (IX.6): LANDED (ruling R-16).* The
+  `Νομοθεσία::κρίνειν_ὁμόνοιαν` judgement compares two standing-law registers in canonical matter
+  order. Concord requires at least one common exact decree and no absent or
+  conflicting law; the verdict separates common matters, one-sided decrees,
+  and paired conflicts. This is deliberately a public-decision proxy, not a
+  claim that matching registers prove shared choice, action, or every civic
+  advantage named at IX.6.
+
+*Traps.* (a) No balance (R-40). Unequal friendship and dependence are
+designed as giving onward, to others than those one received from, and as
+giving to one who cannot return; friendship seeks «τὸ δυνατὸν … οὐ τὸ κατʼ
+ἀξίαν» (VIII.14 1163b15). A debt or a settlement read off `ἀνθ_οὗ` is the
+economy A-1's trap (a) forbids. (b) The pair verdict's evidence is no
+stronger than a utility friendship also leaves (R-40); a proportional
+variant inherits that grade.
+
+== A-3. The deployment day (plethos's driver): the roster facet and one config surface
+
+*Why and what.* Ruled as posture in R-12; this avenue is its build list for
+the day `plethos` ships the host-side anti-entropy driver. (a) Grow the
+`Πολίτευμα` a roster facet: transport addressing keyed by citizen entry, a
+derived view handed to the driver as an injected seam — never a peer list the
+driver owns. (b) One deployment config: `SessionConfig`-family ceilings
+beside `ReceptionBounds` (`max_forward_skew`, `capacity`) — one surface, one
+trust boundary. (c) The CLI polis demo (the M3 follow-up): two stations over
+a real byte pipe, deed feed + ledger anti-entropy + assembly + register +
+standing law, end to end. The composed in-process claim is already
+property-tested (`tests/properties/πόλις.rs`); the demo's value is the seam
+exercise and the operator surface, not new truth.
+
+*Traps.* The three-views-of-one-fact hazard plethos named (driver peer table,
+pinax R11 stability set, the register) — any second list is a future identity
+bug. And the verification-work flood stays transport's problem (R-3/R-9);
+do not bolt rate-limiting into the domain.
+
+== A-4. The burn track, when a corpus exists (Slices 4-5 done right)
+
+*Why parked.* R-4: any labelling rule inventable today restates the interim
+heuristic, and training on it would launder the placeholder into weights.
+This avenue records what a *real* unblocking looks like, so the day one
+appears nobody re-derives the bar.
+
+*The bar for a corpus.* It must carry information the composition does not
+already encode: situations (`Περί` texts/embeddings) with human judgements of
+the *leading virtue realised* — per-situation, so the classifier can make the
+leader diverge from the aim *by reading the ἔνθεσις*, not merely by
+character. If the labels are derivable from (aim, character) alone, decline
+again (same R-4 logic).
+
+*What the classifier owes when it lands* (all port-shaped already):
+`Βούλευμα` with situation-dependent `φάσματα` (catalogue positions, not yet
+τὰ πρὸς τὰ τέλη; S-6, R-44);
+a judged `καιρικόν` (design it *together with* the `ETHOS_TAG` feature block
+— one read of the situation, several judged circumstances); possibly a read
+of `πρὸς_οὕς` (whom the deed faces is input to ὡς δεῖ). It inherits the brief
+rule (R-35): on `βουλεύεσθαι_μετὰ_φάσεων` it reads the situation and
+composes with `Φάσεις::ἀναγινώσκειν`, one read of the situation plus the
+brief, and learns no reading of the agent's answers of its own. The
+composition stays as the deterministic fallback behind the same port — never
+delete the weight-free path. *Ripples to re-check:* the `Σωφρονιστής`'s disclosure
+algebra assumes the composition is the live deliberation (R-14 honest limit
+c) — under a classifier it becomes a heuristic and the adviser needs a
+re-grounding pass; the R-10 emergence tests pin the fallback, not the
+classifier. The LSTM-backed `Ἑκτικόν` is the same story one port over
+(sequence-model the deed history; drop in behind `Ἑκτικόν`; the
+`HabituationCurve` recurrence stays as fallback).
+
+== A-5. The πάθη gap (the missing half of II.5)
+
+*Why.* Virtue concerns πάθη τε καὶ πράξεις (II.5 1105b25-26, II.6 1106b16) —
+and the model has only πράξεις. This is the largest honest fidelity gap
+still standing. It is *load-bearing* in two places: II.9 tells the agent to
+read its lean from pleasure and pain (the σωφρονιστής substitutes deeds,
+R-14); and the pleasure-in-the-act criterion (II.3 1104b3: the sign of the
+disposition is the pleasure or pain attending the ethically specified deed) is
+the text's own evidential relation. It is not a one-occurrence test of a formed
+state. R-19 now represents the private occurrence, but no interpreter yet turns
+that sign into an evidential conclusion.
+
+*First boundary: RULED AND LANDED (R-18/R-19); interpretation gate RULED
+(R-22).* The ruling packet is
+link:passions.adoc[hedonic evidence and the πάθη boundary]. R-18 selects narrow,
+activity-associated hedonic evidence and an evidential-only first consumer;
+defers a differentiated-πάθη model; keeps corrective, motivational, formative,
+and activity-modifying relations separate; and rejects both intrinsic valence
+and an observation-to-`ἕξις` delta. The observation and any derived
+interpretation are agent-owned capability data excluded from seals, codecs,
+feeds, public folds, runtime diagnostics, and projections. Public judgement and R-14's
+`Σωφρονιστής` remain deed-only. R-19 lands an explicit two-case self-report
+and an additive, owned pre-seal capability which structurally associates at
+most one report with the exact unsealed deed. It adds no interpreter or state
+transition; ordinary `πράττειν` behavior remains unchanged.
+
+R-22 records the primary-text review's limiting result. The landed sign owns
+the deed but does not independently warrant its ethical assessment or identify
+whether the pleasure or pain belongs to the relevant activity rather than an
+incidental or competing one. One
+well-contextualised occurrence may support weak episodic or directional
+evidence, never a stable virtue-or-vice attribution. A future interpreter must
+therefore receive a separately authorised contextual assessment or return
+insufficient context. These are necessary premises; the particular reading
+also needs its inferential grounds. A susceptibility claim needs grounds for
+its projection beyond the occasion (R-22's 2026-09-29 clarification).
+
+*What remains.* An evidential interpreter needs a concrete authority and
+representation for the contextual assessment, then an evidential rule or corpus;
+formation, correction, wider affect values, late admission, and bounded
+retention each require another ruling. Aristotle supplies none of their
+computational weights, conflict policy, failure behavior, or storage lifecycle.
+No pleasure/pain multiplier is invented merely to animate the landed input.
+R-45 supersedes link:open-questions.adoc#p-9[P-9]'s accepted-advice/polarity
+reader. Catalogue mean labels and acceptance supply neither contextual
+goodness nor proper pleasure; painful cost and a noble end are different
+aspects, within and outside courage. A possible pre-seal episode could retain
+independent simulator premises of ethically good activity and pleasure proper
+to it under the same description. X.5 1175b24-28 supports only a local
+conditional evaluation, with report accuracy also conditional. Source,
+description binding, and consumer shape remain open. No adverse pain rule,
+projection to a stable disposition, or post-seal retention amendment lands.
+
+== A-6. Temporal judgement: recency, the complete life, and the closed record
+
+*Why.* `Κανών` recomputes over every deed its caller supplies, and
+`ΚανὼνΦιλίας` recomputes over the `Χάριτες` record it borrows; neither applies
+a temporal window or owns the evidence lifecycle. Three texts pose qualitative
+temporal constraints: the εὐδαίμων is stable yet can be displaced by μεγάλαι
+καὶ πολλαὶ τύχαι (I.10
+1100a10-1101a13); prolonged absence may produce forgetfulness of friendship
+(VIII.5 1157b10-13), while IX.3 1165b1-36 treats dissolution after a lost
+basis or change of character; and law draws its force from obedience formed
+over time even though some laws must sometimes change (Pol. II.8
+1269a14-24). None prescribes one temporal algorithm. These are related design
+questions, not one rule supplied by the text:
+
+* *Recency weighting* for `Κανών`/`ΚανὼνΦιλίας`: a `Kairos`-aware window or
+  decay is one candidate, not a textual requirement. Design once and reuse it
+  in both if a consumer justifies it (see A-2). I.10 supplies only the
+  stability-and-reversal analogy already bounded in the fidelity
+  doc's κυρία adaptation, (c).
+* *The complete life* (I.10, βίος τέλειος): εὐδαιμονία is out of scope.
+  Answer (link:open-questions.adoc#p-4[P-4], ruled R-34): no
+  closed-record verdict type and no closure authority. Aristotle calls the
+  living blessed if the conditions hold and will hold, hedged as humans
+  (I.10 1101a16-21), and defines no terminal record, signature, or
+  irrevocable verdict. Every character verdict is a provisional reading of
+  the record so far, and any whole-life evaluator is scoped to the δευτέρως
+  life (X.8 1178a9-10). The faithful piece is an account channel, the agent
+  giving reasons when put to the question, not a closure: landed for advice
+  (R-34) and, with the deeds each verdict counted, for both verdicts (R-36).
+  If P-4 is declined, the closure questions return: who may close, how
+  closure is authenticated, and how late, duplicate, or post-close deeds
+  behave.
+* *The kairotic in judgement:* deeds now carry a judged ὅτε (R-11); no fold
+  reads it yet. When one does, remember pinax ledger stamps are tag-0 —
+  deed-axis only. Neither carrier is an Aristotelian recency function.
+
+== A-7. Fidelity deepening: the peristyle pass and the displacement model
+
+* *The peristyle pass: COMPLETE for the current public surface.* Every
+  load-bearing citation in `aristotle-fidelity.adoc` and the domain
+  rustdoc maps through link:peristyle-coverage.adoc[the durable crosswalk] to a
+  completed, tracked source scope and verdict. Merely apt citations were
+  demoted consistently. This is now a change invariant rather than queued
+  cleanup: verify each new citation against the primary text before landing it,
+  and distinguish textual claims from names, analogies, qualitative
+  constraints, and model mechanisms.
+* *The appearance-displacement model: LANDED (R-21).* Realisation remains
+  `α + χ` on the deed path. Appearance is the separate total three-state
+  transform `α - χ`, lifted within the considered good's triad and available
+  to values recorded in γνῶμαι. II.8 directly supplies how the mean appears
+  from either extreme; the other cells and saturation are explicit model
+  completion. The transform reads a caller-supplied relevant character
+  position, never the hidden `Ἕξις`, and neither mutates nor enters a deed.
+  Justice's dyad has no triad, so its lift is `None` (R-23).
+* *ἀκρασία (VII)*: still out of scope. An interior γνώμη trail may become
+  relevant evidence, but disagreement with the realised leader is insufficient:
+  the trail is neither προαίρεσις nor evidence of knowledge operative in action.
+  VII.3 1147a10-35 and VII.8 1151a5-20 require distinguishing the use of
+  knowledge, appetite, and action's relation to choice. Any future internal
+  assessment must preserve those distinctions; the unattested trail supplies
+  no new public evidence or access to `Ἕξις`.
+* *Whole-book review: RECORDED (2026-09-29).* The
+  link:en-book-review.adoc[review across all ten books] distinguishes local
+  citation accuracy from conceptual coverage. Its recommended next design
+  slice specifies purpose, judgement, revision, and action through cases from
+  II, III, VI, VII, and IX. The current `Γνώμη` trail is not consumed by the
+  actor. R-14 already supplies an outer feedback loop: `ethos correct` uses
+  deed-derived advice as a later aim. What is missing is structured reception
+  of assessments, their reasons, and revision of considered judgements. Define
+  that contract before new types or consumers. Keep formation, deliberative
+  history, and observers' evidence distinct; neither opinion counts nor a
+  hedonic sign supplies ethical truth.
+  Whole-life activity (I/X), justice's relations (V), and shared activity
+  (VIII/IX) remain explicit scope questions. This is a recommendation, not a
+  new ruling or inference mechanism. Submitted research prompts stay frozen.
+* *Judgement contract: RECORDED (2026-09-29).* The
+  link:judgment-revision.adoc[case-and-contract specification] separates
+  assessments of action, explicit revision, actor reception, and formation.
+  Eight histories test the distinctions. Compatible immutable evidence can
+  grow by inclusion while a derived interpretation is withdrawn or qualified;
+  no gate finality or ethical monotonicity follows. Next select a concrete
+  consumer and its target, access, capacity, and retention contract before
+  implementation. The existing deed/opinion matter invariant is now enforced
+  on post-construction additions as well as builder insertion. That bounded
+  API repair does not adopt an assessment-history policy. R-27 now gives the
+  existing public corrective consumer an inspectable advice result: subject,
+  row, memory, and exact borrowed disclosure evidence or explicit absence.
+  Recommendations are unchanged; grounds survive until the caller projects
+  the aim. The actual window can lose a disclosure as evidence grows, a tested
+  limit on monotonicity. This does not select a general assessment-history or
+  actor-response policy. The separate source-linked Correction lane now
+  characterizes the existing inverse by unique admissible forward preimages.
+  Its justice premise is now enforced by the two-case faculty return type;
+  the extracted conversion has exactly that mean/excess image (R-29).
+  The actual post-parse selector is now proved against eligible filtering,
+  the memory prefix, and first disclosure with its exact witness. Authentication,
+  actor filtering, deduplication, ordering, and name parsing remain upstream.
+  The advice constructor, accessors, and projections have eleven guarded contracts:
+  supplied model values are retained, the aim stays in its row, and correction
+  is conditional on the same disclosed lean. Changed tendencies, missing
+  evidence, and justice are explicit limits. A carried witness-label model
+  does not establish authenticity, Rust identity, or actor reception.
+
+* *Public claim boundary: LANDED (R-30).* Character and friendship verdicts
+  retain exact rule snapshots and expose existing conditions independently.
+  `πληροῖ_τὸν_κανόνα()` replaces the unqualified virtue/complete-friendship
+  predicates; CLI output includes the thresholds. All numerical decisions,
+  including zero-threshold cases, remain unchanged. This does not select a
+  new insufficiency policy or supply practical warrant. Actor reception
+  arrived with R-34; since R-36 a carrier keeps each verdict's counted deeds
+  beside it, so verdicts too reach the agent as reasons to answer, recorded
+  and never operative.
+* *Architectural audit and open-text policy: RECORDED (2026-10-09).*
+  link:open-questions.adoc[] records a seventeen-item audit against EN,
+  corrects the documented overclaims (declared leader, circumstances, joint
+  carrier, akratic-like profile, obedience's lost particulars), and proposes
+  rulings P-1..P-14 that resolve the open points through MacIntyre's public,
+  relational structures behind a Thomist firewall. P-1..P-4 are promoted
+  (R-32..R-34, amended through R-38), P-10 in part with P-11 (R-39), and
+  P-8, P-6, P-7, and P-5 in part (R-40..R-43, docs only); S-2..S-14 and
+  S-16 landed, including S-6 (R-44). R-45 supersedes S-15's advice/polarity
+  reader and S-17's automatic ignorance exclusion; independent premise and
+  review-consumer designs remain open. S-18 stays gated on P-12, S-19 on
+  P-13 (attributed accounts and scoped assessments), and S-20 on P-14
+  (preparatory correction) in link:../todos.adoc[todos.adoc].
+
+== A-8. Release engineering (the day ethos ships)
+
+The standing list, so the release session has a checklist: revert the
+minerva/plethos path pins to version pins (the crates.io release is where
+the integration gap resurfaces — see memory/tracker); freeze the seal
+message and `Πεπραγμένον`/περίβλημα formats (v1 becomes contract at release;
+adopt the ecosystem's pledge discipline — no v2 without notice, the minerva
+addendum precedent); decide the `docs.rs` story for Greek identifiers
+(rendering is fine; discoverability may want English aliases in doc text);
+MSRV policy; and re-run the full verification battery against *published*
+upstreams, not the sibling trees. Until then, breaking changes remain free —
+spend them well.
+
+== A-9. Surface and observability (small, steady)
+
+* CLI demos have landed: `friendship` has two stations exchange addressed deeds and
+  renders attached response evidence, each station's requital candidates
+  (`ἀναπόδοτον` lines, one per deed, never counted), plus the verdict; `correct` demonstrates the
+  `σωφρονίζειν` arc from corruption through deed-derived advice to recovery, rendering
+  every aim/realised pair.
+* *CLI station-key handling: LANDED (ruling R-17).* `key init` persists a
+  Linux/macOS owner-only canonical PKCS#8 key, `key show-public` renders its public
+  identity, and `--key` loads it for every single-station command. Generation
+  and I/O remain in `ethos-cli`; the domain still accepts seed bytes only.
+  Fixed keys remain explicit demo defaults when `--key` is absent.
+* *CLI deed circumstances: LANDED.* Every single-station matter/deed path accepts
+  bounded, repeatable `--to <64-hex-public-key>` only alongside `--key`, attaches
+  the typed identities to `Περί` without reordering or deduplication, and renders
+  them from the resulting matter/deed. Deed paths also render the faculty-produced
+  kairotic; there is deliberately no caller override, so the interim adapter is
+  shown honestly as `0` (no judgement). `correct` seals and verifies each action
+  before rendering these circumstances.
+* Observability: the adapter `tracing` events exist; an exporter belongs in
+  host code when a sink exists. `ClockStats`/`has_concerning_skew` via
+  `χρονιστής()` is still unwired — pair it with the first long-running host.
+
+== A-10. Source-linked proofs for the evidence boundary
+
+*Why.* The actor/proposal/catalogue repairs (R-24..R-26) make judgement's
+inputs explicit. The next useful order-theoretic step is to verify those
+finite evidence operations, without mistaking a monotone information order
+for ethical improvement. Minerva is already a direct `no_std` dependency;
+its proof harnesses offer a method as well as a scheduler.
+
+*First slice: LANDED.* link:../proofs/README.adoc[The counting pilot] extracts
+three actual production operations with pinned Charon/Aeneas, checks raw
+and Greek-quoted output identity, and proves eight lifecycle contracts:
+initialization, duplicate/fresh steps, invariants, replay, exact verdicts,
+and threshold preservation. External byte-key/Arc models and capacity
+premises are explicit; the theorem footprints exclude admitted proofs.
+Proof tooling adds no runtime dependency or invented faculty semantics.
+
+*Second slice: LANDED.* The public fold and its actual loop are extracted.
+Twelve further theorems establish context equality, selection before
+counting, finite-trace correspondence, a verified slice traversal,
+preservation of the count invariant and exact selected-key membership, and
+foreign-context insertion independence. `Issued` states the catalogue/tier
+premise explicitly. All twenty theorem footprints exclude admitted proofs.
+The Arc model is justified only for the reached reflexive equality; Rust
+conformance tests cover separate allocations and conflicting duplicates.
+
+*Third slice: LANDED.* Twelve more guarded theorems establish exact tier
+sums and capped weight over the selected party set, uniqueness of the full
+verdict, and whole-fold permutation, replay, and evidence-growth laws.
+The generic public-root tally theorem requires a bounded finite traversal;
+the slice theorem discharges it. `IssuedAt` requires classification of each
+selected record. All thirty-two theorem footprints exclude admitted proofs.
+Rust conformance checks add full-range weights, saturation, and the
+zero-threshold/empty-evidence boundary. No runtime or API change.
+
+*Fourth slice: LANDED.* The gate and progress comparisons are extracted.
+Twenty-six additional guarded theorems prove scoped lookup, exact query and
+eligibility decisions, duplicate no-ops, completion updates and replay,
+and station independence, for fifty-eight guards overall. Proposal
+eligibility retains the tally's classification premise. The Rust gate
+refactors preserve its API and operation order; a mixed-operation oracle
+covers replay, permutation, independent contexts, and stations. Completion
+marking is not an admission certificate.
+
+*Fifth slice: LANDED.* Thirty-nine additional guarded theorems establish
+and preserve the gate invariant, characterize fresh vote updates and exact
+information growth, and connect actual `PartialEq`/`PartialOrd` to information
+inclusion. Actual advancement is monotone and replay-idempotent; any two
+issued inputs commute under extensional progress equality, with explicit
+logical room for two updates. There are ninety-seven guards overall. No
+runtime, API, external-model, pin, or dependency change; no admission or
+scheduler claim.
+
+*Sixth slice: LANDED.* Seven additional guarded theorems connect actual
+eligibility/stale observations to the local region contract: terminal
+staleness, disjoint eligibility/staleness, and upward-closed stability.
+The combined theorem starts from the actual ascending partial comparison
+and evaluates all four observations, for 104 guards overall. Valid stored
+progress supplies the classification premise; queried candidates need no
+issuance or capacity premise. Actual advancement still needs both. No
+runtime, API, model, or dependency change.
+
+*Seventh slice: LANDED.* Five further guarded contracts connect Minerva's
+actual generated generic scheduler to the extracted Ethos gate through a
+reflexively checked record adapter, for 109 guards. Selection establishes
+admission or quiescence. Release removes exactly the selected occurrence,
+advances with its descriptor, preserves gate/pending validity and logical
+room, and makes that input stale. This is typed composition of separately
+extracted definitions, not a FIFO theorem or end-to-end outer-drain proof.
+The proof-only Minerva dependency is pinned and its full extraction checks
+are reused; runtime behavior, APIs, dependencies, and philosophy are unchanged.
+
+*Eighth slice: LANDED.* Two further guarded contracts compose successful
+actual release calls, for 111 guards. Finite traces preserve state/queue
+validity, information growth, remaining logical room, and terminal staleness
+of released descriptors. Released count plus final queue length is conserved.
+With initial logical room for queue length plus one, a trace reaches actual
+None and quiescence with no more releases than initial pending occurrences.
+Waiting/stale entries may remain. No insertion-interleaved, outer-drain,
+physical-resource, or Rust-termination claim is made.
+
+*Ninth slice: LANDED.* Eight guarded contracts connect the actual
+proposal-only loop, timed wrapper, and public `ἐπιτελεῖν` to an exact release
+trace prefix, for 119 guards. Silent vote releases precede the first proposal
+or scheduler None; the latter certifies quiescence. Catalogue/rule are
+preserved. The ordinary opaque dependency interface reuses generated Minerva
+carriers/body through one gate adapter and two explicit field-accessor models.
+Private source refactoring preserves borrowing and operation order. No public
+API, behavior, runtime dependency, brand, or Horatio check changed.
+
+*Tenth slice: LANDED.* Nine guarded contracts connect actual bulk `λύειν`
+to complete release traces and ordered, one-for-one final-progress tallies,
+for 128 guards. The whole assembly is unchanged by a second drain without
+intervening updates. Two explicit source phases replace unsupported
+combinators; result/evaluation order is preserved, with linear storage and
+known-count output reservation, but allocator equivalence is not claimed.
+One reviewed external model reads Minerva's progress field. Public tests
+cover partial drains, replay, full tallies, retained stamps, and repetition.
+R-8's read discipline remains; its minimal-crossing-prefix explanation is
+qualified by a stamped-after-votes regression.
+
+*Eleventh slice: LANDED.* Seven guarded contracts, for 135 total, connect
+actual assembly construction and proposal intake to fixed catalogue/rule
+scope. Completed replay is a whole-state no-op without a capacity premise;
+live input is exact append with unchanged progress. Exact release, finite
+traces, and bulk drain preserve scope. Two reviewed Minerva default/insert
+models reuse the actual gate and Vec operations. A named clone avoids a
+backend temporary defect; no public behavior or API changed. Testimony
+intake is excluded after a scratch extraction hit an unsupported lifetime
+constraint; no fabricated signature or endorsement model was added.
+
+*Twelfth slice: LANDED.* Six more guarded contracts, for 141 total, connect
+actual admission and evidence growth to distinct accepted bulk outcomes.
+Returned contexts were uncompleted initially and completed finally. Actual
+proposal replay of any returned seal preserves the whole final assembly at
+any stamp without additional capacity. Intermediate completion establishes
+uniqueness; fixed catalogue/rule scope connects admission with final tally.
+A property covers duplicate proposals with different stamps, zero thresholds,
+saturating weights, and post-completion replay. No production, extraction,
+external-model, or policy change was needed.
+
+*Thirteenth slice: LANDED.* Four more guarded contracts, for 145 total,
+connect source catalogue lookup, membership classification, and private
+post-authentication issuance to the existing `Issued` premise. A private
+receipt carries the authenticated signer and proposal; the chosen catalogue
+supplies the tier. Exact absence/error and all issued fields are proved.
+Explicit source lookup avoids the pinned lifetime obstruction; one reviewed
+Arc dereference model and named backend temporaries suffice. Two properties
+cover arbitrary conflicting rosters and signature-error precedence for both
+evidence kinds. Public behavior and API are unchanged. Receipt creation,
+crypto, public examination/intake, and arbitrary queue provenance are not
+proved by the arbitrary Lean receipt carrier.
+
+*Fourteenth slice: LANDED.* Five more guarded contracts, for 150 total,
+connect the actual checked-intake helper to Minerva insertion and compose it
+with actual post-authentication classification. Examination errors and stale
+votes preserve the entire assembly without capacity premises. Successful
+nonstale input is one exact append; pending issuance and proposal scope are
+preserved, with unchanged catalogue, rule, and progress. Only append needs
+logical capacity. A public property exercises real mixed examination failures
+between partial release and a later valid vote. No new external model,
+public API, runtime behavior, dependency, or policy. Initial arbitrary queue
+provenance, authentication, and public-wrapper invocation remain explicit
+limits; the composition's receipt is not an authentication certificate.
+
+*Fifteenth slice: LANDED.* Ten more guarded contracts, for 160 total,
+compose finite histories of proposal intake, classified insertion, rejected
+examination, public streaming, and bulk drain. Streaming results now project
+from an exact actual release trace. The session preserves fixed catalogue/
+rule, structural invariants, and information growth; outputs are globally
+distinct, fresh initially, completed finally, and still accepted by the actual
+final tally query. Final replay is a no-op. The actual constructor establishes
+initial invariants for these histories. A mixed multi-phase property checks
+partial outputs and exact full-drain output sets/tallies against a separate
+arithmetic oracle, including new intake while earlier work remains pending.
+Per-call capacity, arbitrary receipt authenticity, and public-wrapper
+invocation remain explicit. No production or policy change; finite session
+safety does not imply online order independence or fairness.
+
+*Sixteenth slice: LANDED.* Two additional guarded contracts, for 162 total,
+connect the actual stamp comparator and finite scan to current-frontier
+priority. The selected occurrence has a least packed stamp among admissible
+pending events; earlier admissible indices have strictly larger stamps. The
+same certificate now accompanies exact release swap-removal and advance.
+The existing admission-only theorem remains a projection. Public tests cover
+component ordering, equal stamps after swap-removal, and blocked older
+proposals later enabled by votes. Current queue position is not original
+arrival order, and successive minima need not form a globally sorted stream.
+No runtime, public API, policy, extraction, external model, or dependency change.
+
+*Correction companion: LANDED.* A separate extraction lane reuses the pinned
+Charon/Aeneas and Lean tooling for the existing finite forward/inverse algebra.
+Five guarded contracts establish totality, exact singleton admissible preimages,
+the meaning of abstention, and the typed justice conversion's exact image, with
+a raw justice collision showing why the projection premise matters. R-29 makes
+the faculty's justice domain structural through an intentional trait API break.
+The 162 Count contracts retain their scope. This
+adds no inference policy, external model, dependency, or private-state access.
+Six additional guarded contracts cover the actual post-parse selector: eligible
+filtering before the memory bound, first disclosure, exact witness and unique
+admissible preimage, absence, zero-memory short-circuit, and preservation when
+memory grows for a fixed ordered history. A successful finite iterator trace
+is explicit. The source adapter's authentication, subject filtering,
+deduplication, ordering, and parsing remain outside the extraction boundary.
+Memory bounds search depth, not upstream intake work or storage. Eleven further
+contracts cover the actual advice projection and its conditional composition
+with selected evidence. A new witness-label type model is never inspected;
+Count's existing public-key type is reused. Constructor retention concerns
+supplied model values, not authenticated deed bytes or Rust reference identity.
+No new function model or ethical inference is assumed. Changed-lean overshoot
+and noncorrecting unknown/justice fallbacks are checked counterexamples.
+Six additional contracts now cover the actual accepted-direction insertion
+and enumeration: exact support, replay, commutation, representation
+extensionality, duplicate-free bounded output, and the order of opposed pulls.
+Six further guarded contracts adopt the actual accepted-response projection:
+totality, the exact part/declaration/statement condition for `Some`, no pull
+from either verdict kind or decrees, metadata independence, the extracted
+advice's contrary direction, and one-step composition with finite insertion.
+That step preserves exactly old support union the received direction. The outer
+verdict/decree records are now source-derived for compatibility checking;
+uninspected lower payload labels establish neither evidence contents,
+authentication, nor Rust identity.
+The freely constructible Lean records carry no source-constructor validity
+claim. Eight more guarded contracts now prove the complete actual response
+fold and public reader. The fold is total on its modeled finite slice and its
+support is exactly the directions received by some supplied response. The
+reader is total with R-35's exact three branches, including row mismatch,
+empty support, the mean-aim singleton, and nonempty reconsideration cases.
+Equal support, permutation, and replay preserve that result. No new function
+model is introduced. Eleven further contracts prove the actual public candidate
+constructor, concrete next/back-state and size hints: exactly once for each
+received direction, row-mean pairing, excess before deficiency, at most two
+yields, then permanent None. Equal support, permutation, and replay preserve
+the owned cursor. Catalogue-index agreement uses an explicit triad premise.
+Ten further contracts prove actual scope projection for all four statement
+kinds, total/exact subject-before-row checking with error payloads, and the
+production response helper's original-subject binding after statement success.
+The original considered row is irrelevant. These checks supply relevance to the
+streaming admission stages below; they do not verify the borrowed constructor.
+Eight further contracts prove the
+actual finite `permits_pull` gate and immutable `DeclaredAim<T>` projections.
+An absent pull is allowed, including with an unknown aim. A present pull
+requires a known triadic mean aim; both justice positions reject pulls. The
+getters return the retained aim and pull. These facts do not establish Rust
+constructor admission or ethical correctness.
+
+Ten more contracts prove actual pull-source selection and owned candidate
+adoption. `Keep` preserves the caller pull when the faculty supplies none;
+`Check` handles a faculty-only pull; two present sources reject while
+retaining the faculty value, even when equal. For `Check`, source cursor
+search compares each yielded aim and direction to the target with scalar
+comparisons, and adoption succeeds exactly for the row mean plus a direction
+received from an actual response. The staged result preserves caller
+provenance; equal support, response permutation, and membership-preserving
+replay preserve the result, and support growth preserves a fixed faculty
+adoption. Either direction passes membership at a row mean when both are
+supported, while the R-35 reader still desists. The selector proof adds no
+aim or brief premise to `Keep`; the actor's earlier mean guard and later
+`DeclaredAim` gate remain outside that theorem.
+
+A further 23 contracts cover the production streaming collector, its ordered
+prior-response scan, and the actual speaker/statement-comparator/part key.
+Finite success is characterized exactly; first refusal needs only an admitted
+prefix and current input, and the first scan hit assumes nothing about later
+comparisons. Traces and modeled vector capacity are explicit. The same source
+collector is called by the public constructor, whose borrowed instantiation
+still reaches `RegionsHierarchy.ml:180` before boxing. Full statement identity,
+concrete wiring, boxed preservation, and lifetimes remain native-tested, with
+four additional public cases. Stock's direction support does not determine
+these duplicate keys. See
+link:../proofs/README.adoc#_streaming_brief_admission[].
+
+The production lanes contain seventeen exact-guarded Stock contracts, Count's
+162 and Correction's 104, for 283 guarded contracts. The current helper graph
+passes one `ἨθικὸνΦάσμα` aim through the actual reader, lean drag and realization; no
+`RealizationPlan` or second completion-aim input remains. The twelve contracts
+in `StockComposition` cover exact branch outcomes, actual four-field results,
+totality/uniqueness, full-`Result` extensionality, permutation and replay,
+same-aim selected admission, fixed-lean correction, and stale-tendency
+overshoot. Five `StockObservation` contracts characterize complete actual
+Result equality for fixed queries and the conditional singleton query-change
+case; the equality table is in
+link:../proofs/README.adoc#_complete_stock_outcome_observations[]. The laws
+compare supplied finite-model briefs and do not establish support reachability,
+Rust admission, continuation/update sufficiency, or actor/`Ἕξις` conclusions.
+The full contract crosswalk remains at
+link:../proofs/README.adoc#_stock_reader_drag_and_same_aim_realization[].
+The helper theorem proves `stock_selected_admitted` for its supplied aim. The
+outer `Πράττων` actor separately converts generic `T` in its `Check` branch
+for candidate adoption; that call and its connection to the helper input stay
+outside the theorem. Dynamic dispatch, borrowed-brief handoff, logging, outer
+error/effect order, actor state mutation and habituation remain
+native/source-inspected. Practical means, choice, deed and ethical warrant
+remain separate boundaries.
+
+*Historical verification and portability snapshot (2026-11-05; before the
+single-aim refactor).* The prior helper graph reproduced all seventeen outputs
+in default and source-built modes. The exact-patch Unicode-safe Aeneas derivative
+was required for Correction, Stock and all-lane extraction; Count alone
+supported the original emitter. The full Lean build checked 255 exact axiom
+guards in 1756 jobs, and 56 Python guards plus four Unicode fixtures passed.
+The combined verifier passed in a relocated workspace with clean Minerva
+`9881bc65`, preserving exact output/source-span comparisons. These results
+remain prior-run evidence, not verification of the current Stock graph.
+
+The historical outcome-observation clean-pin full default Lean build passed all
+260 guards in 1757 jobs before streaming brief admission. At that snapshot, all
+23 Lean files under `EthosExtract`, including the seventeen adopted outputs, and
+all 648 source/extractor/config files were byte-identical to the
+pre-observation candidate. Default and source-built extraction matched all
+seventeen outputs on `9af207a`; the combined default verifier also checked
+upstream Minerva there. The prior isolated full default verifier passed 255
+guards, seventeen outputs and upstream checks at clean Minerva `9881bc65`, before
+the five observation guards. These older results precede the current
+delayed-evidence reproduction below. The live checkout still refuses its moved revision. The historical portability
+baseline above remains useful; other Minerva revisions require separate pin
+review.
+
+The candidate cursor consumes the existing canonical array and retains
+empty padding for exact size hints. Correction extraction requires one exact,
+audited unused builtin `Iterator.size_hint` declaration-name warning and rejects
+all other warning/error diagnostics; Count retains warnings-as-errors. The actual concrete
+overrides are emitted and proved, not the generic Iterator dictionary. Exact
+shared-declaration checks reuse Count's two types and derived key equality;
+all-lane sharing uses fresh prior-lane raw outputs; Correction-only and
+Stock-only runs use tracked Count and Correction owner raw outputs respectively.
+Byte-key model adequacy remains a premise of source correspondence;
+no compatibility function is an external model.
+
+The Stock lane follows the actual private `ethos-infer` production path:
+the `Βουλευτικόν` brief override projects the typed aim once, then
+`realize_brief` uses that same enum value for the source reader and realization.
+The finite helper theorem does not include the outer `Πράττων` actor's separate
+`Check`-branch projection for candidate adoption, dynamic dispatch, logs or
+effects. The helpers do not read the machine classifier or `Ἕξις`. Shared
+Correction declarations pass exact name, kind, metadata and pinned syntax-tree
+checks; qualification rebasing preserves comments and strings. The prepared
+`Stock.TypesExternal` bridge admits only `import Correction.Types`, so no
+external type model is added.
+
+*Next boundary.* Authentication/public-wrapper invocation requires an explicit
+source/model contract before adding external models. Physical resources and
+continuing-arrival fairness remain separate contracts; no arbitrary receipt
+or local stamp minimum establishes them.
+The source/test/proof crosswalk is link:evidence-orders.adoc[].
+
+The separate private delayed-evidence experiment has genuine rich and
+sample-only integration-test consumers. Both use the same nine-state session,
+production ternary composition and catalogue under one bound triad and one of
+three stipulated dynamics. The original 21 contracts cover exact filtering,
+finite prefixes, nonempty one-step queries and a reachable stale-pull witness.
+The source `consume_sample` unions actual rich-consumer images after removing
+only the completed output. `ObservationErasure.prefix_comparison` proves joint
+inclusion and, for rich-consistent finite prefixes, equal current marginals
+and query classes. Historical witnesses and inconsistency detection can be
+lost, as shown in the
+link:../proofs/README.adoc#sample-only-observation[source/test/proof crosswalk]
+and link:evidence-orders.adoc#observation-erasure[consumer boundary].
+
+The historical rich-only verifier snapshot at clean pinned Minerva `9881bc65`
+passed 83 Python guards, all twenty-one outputs, upstream checks, and 304
+exact axiom guards in the full Lean build (1761 jobs). The observation-erasure
+snapshot passed all 21 output comparisons with both emitters. Its isolated default
+verifier at clean pinned Minerva `9881bc65` passed 85 Python guards, regenerated
+all 21 outputs, ran upstream checks, Unicode and relocation fixtures, and
+checked all 316 exact axiom guards in the full default Lean build (1762 jobs).
+The twelve added guards concerned observation erasure; the seventeen production
+outputs remained unchanged. Native verification passed
+15 focused tests, 449 workspace tests, Clippy, wasm and rustdoc. Paired
+compatible-history search has 6/12/41 pairs and 72/102/490 edges, including
+21 disturbed pairs with unequal joint beliefs.
+Inclusion compares information at one occasion, not a temporal change law.
+Source extraction and the conditional same-aim Stock application boundary are
+documented in link:../proofs/README.adoc#_private_delayed_evidence_experiment[].
+The repeated-regulation slice now uses actual rich and sample consumers with
+causal policies and one continuing `Run`. Frozen and Assimilation guarantee
+middle completed outputs from the second activity onward; initial uncertainty
+makes that cutoff sharp. Infinite run existence covers every initial current
+lean and stage schedule. A frozen excess can remain excess while repeated
+compensation regulates its outputs. Disturbed instead supplies one actual
+infinite adverse run against every known deterministic full-history policy,
+refuting even pathwise eventual permanence, rather than only a uniform cutoff.
+See the link:../proofs/README.adoc#repeated-regulation[theorem crosswalk].
+The full default Lean build passes 1764 jobs and all 347 exact guards, including
+31 new guards for the two modules. Current native checks pass 21 focused
+and 455 workspace tests, all-target Clippy, domain wasm/rustdoc and 85 Python
+guards; extraction retains 21 outputs and seventeen unchanged production
+artifacts.
+Production habituation correspondence and authority to apply advice remain
+separate work; command queues or weaker delivery assumptions require a new
+channel model.
+The regime-family slice lifts the known law to an unknown fixed one: a
+private `Family` carries one exact belief per law, updated by the existing
+single-law filters and never unioned (RQ14 §4.1). `RegimeFamily` proves that
+the Disturbed component contains the other two in every reachable family,
+rich or coarse, because Disturbed emulates Assimilation by zero disturbance
+and Frozen by cancelling the realized pull. No history therefore names Frozen
+or Assimilation: RQ14 T2 without enumeration. Native BFS matches the bundle's
+69/85 full and 22/24 Frozen/Assimilation families on every triad. See the
+link:../proofs/README.adoc#regime-family[regime-family crosswalk].
+The certificate slices add that checker, now in RQ18's T0 format: the
+caller binds row, interface, start and goal; the certificate carries only
+choices, stop claims and report slots; the checker computes beliefs and
+height in one forward and one backward pass, with a tree mode (one parent)
+and a DAG mode (exact joins), and `Certificate.check_positive_sound` proves
+acceptance sound for one certificate before every law, initial state and
+run of the interpreter that runs. A separate trap checker gives negative
+evidence (`trap_disjoint`, `trap_bounded_sound`), and `standing` refines
+`Unresolved` into winning-unresolved, trapped and budget-stopped. Synthesis
+stays in the test oracle. The RQ14 trees, RQ18's DAGs and its full-family
+traps are tracked fixtures, accepted on every triad. See the
+link:../proofs/README.adoc#certificate[certificate crosswalk]. Durability
+(continuation certificates), antichain covers and the unbounded negative
+theorem remain open.
+The attribution experiment (RQ17, P-13 proposed) is a second private target
+with its own lane. Attributed accounts and scoped assessments live in a
+64-slot grow-only store keyed by symbolic seal; validity is the least
+dependency closure by Kleene rounds; heads are the valid, signed, same-stream
+records that nothing supersedes; signedness is minted once by `examine`.
+`Attribution` proves the merge laws (commutativity under no conflict),
+insertion commutation and delivery-order independence of store and heads,
+closure monotonicity, leastness and fixed point, pending-then-valid, the
+antichain and retire-nothing results, the profile join and the label, and
+evaluates the report's head examples in the kernel. A fixture checks that
+RQ15's two histories meet every public judge alike, with records or without.
+See the link:../proofs/README.adoc#attribution[attribution crosswalk]. The
+public records, chains as evidence and the last-writer view's proof wait on
+P-13.
+
+*Traps.* Minerva's extracted release root is `Ideal<u64, Fifo>`; its theorem
+is not generic over Ethos's gate. Its scoped-process results are an analogy
+for preserving distinct authority contexts, not a translation of civic
+institutions into π-calculus. Do not duplicate an upstream gate or invent a
+new learned judgement to make extraction easier. Broader scheduler proofs,
+compiler adequacy, resource bounds, dynamic catalogues, and formalisation of
+Aristotle's doctrine are separate projects.
+In the delayed-evidence lane, private lemmas of one Lean module cannot be
+named from the next; restate short value lemmas locally rather than widening
+a verified neighbour. Concrete evaluation of extracted runs stalls at
+`read_discriminant` under `decide` and `rfl`: discriminants are `Isize` and
+indices `Usize`, whose width is the opaque platform word, so the kernel cannot
+reduce them either. Use `simp` with the lean equality lemma for a few steps;
+for whole trees, evaluate restatements proved equal to the extracted bodies
+with `decide +kernel`, never `native_decide`. Do not assume a coarse witness ends in the rich witness's
+family: erasure can keep extra old leans with the same terminal answer.
+Keep regime components separate; a union over laws is a different, weaker
+belief. Do not make the attractor search an extraction root; check the
+certificate and keep synthesis in the oracle. A table checker that rewalks
+shared children is exponential in the table: a 64-node chain sharing its
+successor at two reports needs `2^63` leaf visits. Require forward indices
+and visit each node once (T0, with exact joins for a DAG) rather than
+budgeting a walk; never trust the table's shape. Never read the goal, the
+interface or the start from the certificate: the slice 2 checker did, so a
+current-lean tree satisfied a regime caller; the caller binds them now and
+`goal_binding` proves it. A rejected certificate is not an impossibility
+result, and a trap is a separate checker, never the positive one with a
+negated predicate; do not report either confusion. Array writes on
+by-value arrays lower (`Array.update`); a slot loop that returns its scratch
+by value needs one `large_enum_variant` allowance in Clippy. A `?` on `Option` in an
+extracted helper brings the `Try` machinery into the lowering; match
+explicitly. Charon emits a recursive helper as a `partial_fixpoint`, which
+neither the kernel nor `decide` unfolds: prove an unfolding characterization
+by induction, and evaluate through a step-bounded copy.
+In the attribution lane, never let a supersession or a status join pick a
+winner: concurrent heads are an antichain, and "at most one head" is not
+closed under union. Do not merge heads; merge the raw store. Do not let the
+closure reject a record whose parent has not arrived: two replicas then
+diverge on equal deliveries. Do not store the profile as evidence or read
+live warrant off it; a defeater-defeater is not a join. Do not hand a world
+fact to a fold, and do not add a stipulation or "no account" constructor to
+the evidence sum. Aeneas cannot expand a `match` on a slot read through a
+reference; bind it to a local first. An `(x || y) && z` chain duplicates
+`z` at every disjunction in the lowering; move each disjunctive test into a
+helper. A one-field tuple struct lowers to a reducible alias, so Lean sees
+no privacy: the single mint is Rust's private field, not a Lean theorem.
+`seal` is a Lean keyword; quote the generated field and rename binders.
+
+== Anti-avenues (named so nobody wanders in)
+
+* *No transport in the domain.* Settled twice (epistolae; R-3/R-9 honest
+  limits). Replication, peer-auth, and flood defense live below ethos.
+* *No second identity authority.* R-12. The Πολίτευμα is the register.
+* *No invented interim semantics.* R-4's principle generalises: when a value
+  needs judgement the system cannot yet make (kairotic, φάσματα, utility/
+  pleasure kinds, proportion constants), carry the honest default and leave
+  the judgement to the named future source. Plumbing yes, values no.
+* *No reading the Ἕξις.* Ever. Every faculty so far survives on deeds alone;
+  a feature that needs the hidden state is mis-designed (the πάθη avenue
+  included — interior state may *write* habituation, but judgement reads
+  deeds).
+* *No wrapper crates over pinax/minerva.* Use substrate types directly;
+  alias structure names to Greek only where the domain already does.
+* *No practice type and no internal-good score: PROPOSED, not in force*
+  (link:open-questions.adoc[the candidate correspondences]). Three standing
+  positions bear on it and already bind, each at its scope: the verdict
+  folds read deeds, and the only external tally any fold reads is
+  ratification's endorsement weight (R-41); the endorsement layer never
+  drives the deed layer, and the model distributes no external good (R-42);
+  and authority is not warrant (F-4, standing through R-25, R-26 and R-28).
+  Endorsement weight is an external tally like honor, which seems «ἐν τοῖς
+  τιμῶσι μᾶλλον εἶναι ἢ ἐν τῷ τιμωμένῳ» (I.5 1095b24-25). The prohibition
+  itself is a design decision no ruling makes, binding only once the owner
+  rules: a practice grouping of matters needs an account of internal goods
+  the text does not supply, practitioners' standing would tally speakers,
+  and the deed carries no οὗ ἕνεκα.
+* *No Thomist premises: PROPOSED, not in force* (the
+  link:open-questions.adoc#firewall[firewall]). Two lines restate standing
+  positions and already bind: authority is not warrant, since ratification
+  records provenance and decision, never truth (R-25, R-26, R-28); and
+  εὐδαιμονία stays out of scope. The rest bind only once the owner rules:
+** no natural-law precept type, and no table of offences in its place:
+   `Νομοθεσία` is the per-matter standing law (R-8), which prescribes a
+   leader and judges, compels, or penalises no one;
+** no final-end object; whole-life verdicts stay provisional and scoped to
+   the δευτέρως life (P-4);
+** no infused or theological virtues and no transcendent common good;
+** no biological or metaphysical grounding of the telos; the text is the
+   posited ἀρχή.

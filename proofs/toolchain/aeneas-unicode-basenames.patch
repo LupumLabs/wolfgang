@@ -1,0 +1,14 @@
+diff --git a/src/extract/ExtractBase.ml b/src/extract/ExtractBase.ml
+index f8290e400746ab1baf19632ee9ea446de6ec74f4..a610f8b2ee6ea912289f5bb7e7aef83abdc13bb9 100644
+--- a/src/extract/ExtractBase.ml
++++ b/src/extract/ExtractBase.ml
+@@ -2087,7 +2087,8 @@ let ctx_compute_var_basename (span : Meta.span) (ctx : extraction_ctx)
+     let cl = String.split_on_char '_' cl in
+     let cl = List.filter (fun s -> String.length s > 0) cl in
+     [%sanity_check] span (List.length cl > 0);
+-    let cl = List.map (fun s -> s.[0]) cl in
++    (* Non-ASCII initials span bytes; callers disambiguate the ASCII fallback. *)
++    let cl = List.map (fun s -> if Char.code s.[0] < 128 then s.[0] else 'x') cl in
+     StringUtils.string_of_chars cl
+   in
+   (* If there is a basename, we use it *)
