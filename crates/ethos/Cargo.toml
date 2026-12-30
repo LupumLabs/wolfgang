@@ -25,7 +25,7 @@ minerva = { workspace = true }
 # Workspace-pinned beside minerva (the analogous path-dep over the shared substrate).
 plethos = { workspace = true }
 # Ed25519 seal (σφραγίς): the provider signs the committed πρᾶξις; verifiers check
-# it with the public key. default-features = false keeps it no_std/wasm-clean — we
+# it with the public key. default-features = false keeps it no_std/wasm-clean: we
 # only sign/verify from supplied key bytes, never generate, so no getrandom is
 # pulled. `zeroize` wipes the secret signing key on drop.
 ed25519-dalek = { version = "2.2.0", default-features = false, features = [
