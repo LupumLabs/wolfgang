@@ -59,31 +59,46 @@ releases; extensible enums are `#[non_exhaustive]`.
 
 ## Quick Start & Verification
 
-From a workspace checkout with sibling `../minerva` and `../plethos` trees:
+Standalone commands that work directly on a fresh clone (no sibling checkouts
+required):
 
 ```sh
-# Standalone ethica tour (228 divisions, ΔΙΑΓΡΑΦΗ, const Bekker loci)
-cargo run -p ethica --example tour
+# Standalone kalos document & media workspace
+(cd kalos && cargo test --workspace --locked)
 
+# Primary-text Aristotle citation gate (cached editions under docs/citations/)
+python3 -I -B proofs/citations.py --report
+
+# Install the published zero-dependency ethica crate in any Rust project
+cargo add ethica
+```
+
+To run `ethica` tests directly from this checkout without sibling repositories
+(matching `.github/workflows/ci.yml`), stage `crates/ethica` outside the root
+workspace:
+
+```sh
+STAGE=$(mktemp -d) && cp -a crates/ethica/. "$STAGE/"
+cargo test --manifest-path "$STAGE/Cargo.toml"
+cargo run --manifest-path "$STAGE/Cargo.toml" --example tour
+rm -rf "$STAGE"
+```
+
+From a multi-repo workspace checkout with sibling `../minerva` and `../plethos`
+trees alongside this directory:
+
+```sh
 # CLI division, book, and Bekker locus inspection
 cargo run -p ethos-cli -- inspect --divisions --books
 cargo run -p ethos-cli -- inspect --locus "EN II.7 1107a33"
 
-# Workspace tests, lints, docs, and wasm32 contracts
+# Full root workspace tests, lints, docs, and wasm32 contracts
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
-cargo build -p ethica --target wasm32-unknown-unknown
 cargo --config .cargo/wasm.toml build -p ethos --no-default-features --target wasm32-unknown-unknown
 
-# Standalone kalos document & media workspace (no sibling checkouts required)
-(cd kalos && cargo test --workspace --locked)
-
-# Offline standalone package check for ethica
-cargo package -p ethica --offline
-
-# Primary-text citation gate and Rust-to-Lean witness verification
-python3 -I -B proofs/citations.py --report
+# Rust-to-Lean witness verification
 cargo test -p ethos-cli --test ethica_lean
 (cd proofs && lake build Ethos.Verification.Divisions)
 ```
@@ -103,10 +118,10 @@ cargo test -p ethos-cli --test ethica_lean
 
 | Repository | License | Scope |
 | :--- | :--- | :--- |
-| [**`LupumLabs/wolfgang`**](https://github.com/LupumLabs/wolfgang) (this repo) | `AGPL-3.0-only` | IDE, ops-oriented agent runtime, display/conversion, editing, and coordination (`wolfgang`, `luff`, `polis`, `ethos`, `kalos`, `kalos-display`, alongside permissive `ethica`). |
-| [**`LupumLabs/lupum`**](https://github.com/LupumLabs/lupum) | `MIT OR Apache-2.0` | Permissive core: 5-crate SDK/gateway (`lupum`, `lupum-plugin`, `maximum`, `maximus`, `lupi`), CRDT/messaging (`rhapsody`, `rhapsode`, `fora`), and foundational kernels (`wolves`, `beowulf`, `minerva`, `cubical`, `lupo`, `hce`, `anna`, `plethos`, `titania`, `wolfgang-mcp*`). |
+| [**`LupumLabs/wolfgang`**](https://github.com/LupumLabs/wolfgang) (this repo) | `AGPL-3.0-only` | Aristotelian ethics/policy runtime and document/media conversion (`ethos`, `kalos`, `kalos-display`, alongside permissive `ethica`). |
+| [**`LupumLabs/lupum`**](https://github.com/LupumLabs/lupum) | `MIT OR Apache-2.0` | Permissive core: 5-crate SDK/gateway (`lupum`, `lupum-plugin`, `maximum`, `maximus`, `lupi`), CRDT/messaging (`rhapsody`, `rhapsode`, `fora`), and foundational kernels (`wolves`, `beowulf`, `minerva`, `cubical`, `dogfood`, `lupo`, `hce`, `anna`, `plethos`, `titania`, `wolfgang-mcp*`). |
 | [**`LupumLabs/marcellus`**](https://github.com/LupumLabs/marcellus) | `AGPL-3.0-only` | Scientific solvers, RLVR environments, ML, and simulation rendering (`max`, `navier`, `stokes`, `mhd`, `fusion`, `helena`, `chiaroscuro`). |
-| [**`LupumLabs/merci`**](https://github.com/LupumLabs/merci) | `AGPL-3.0-only` | Proof-oriented CI, review gates, and remote execution (`merci`, `helen`, `halina`). |
+| [**`LupumLabs/merci`**](https://github.com/LupumLabs/merci) | `AGPL-3.0-only` | Proof-oriented CI, RFC 9162 receipt ledgers, and Lean graph tools (`merci`, `mercies`, `merciful`, `merciless`, `merci-ui`). |
 
 ## License & Commercial Licensing
 
