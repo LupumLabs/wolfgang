@@ -4,7 +4,7 @@
 [![docs.rs](https://docs.rs/kalos/badge.svg)](https://docs.rs/kalos)
 
 Kalos is a document conversion, file-display, media-analysis, and shader toolkit
-used across the **Marcellus** editor (`almanaculum`) and the **Lupum** platform
+used across the **Marcellus** editor and the **Lupum** platform
 ([lupum.io](https://lupum.io/)).
 [`kalos-display`](https://github.com/LupumLabs/wolfgang/blob/main/kalos/crates/kalos-display/README.md)
 ([crates.io](https://crates.io/crates/kalos-display)) provides bounded rasters,

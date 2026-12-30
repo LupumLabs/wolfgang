@@ -153,7 +153,7 @@ edition text is embedded in the crate.
 
 Dual-licensed under either:
 
-- [Apache License, Version 2.0](LICENSE-APACHE)
-- [MIT License](LICENSE-MIT)
+- [Apache License, Version 2.0](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/LICENSE-APACHE)
+- [MIT License](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/LICENSE-MIT)
 
 at your option (`MIT OR Apache-2.0`).
