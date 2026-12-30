@@ -49,6 +49,7 @@ pub fn asciidoc_args(
     let mut filter_arg = OsString::from("--lua-filter=");
     filter_arg.push(filter.as_os_str());
     args.push(filter_arg);
+    args.push("--".into());
     args.push(input.as_os_str().to_owned());
     args
 }
@@ -124,6 +125,28 @@ mod tests {
         assert!(
             args.iter()
                 .any(|arg| arg.to_string_lossy().starts_with("--lua-filter="))
+        );
+    }
+
+    #[test]
+    fn leading_dash_asciidoc_input_is_passed_after_end_of_options() {
+        let args = asciidoc_args(
+            Path::new("--lua-filter=evil.docx"),
+            Path::new("/tmp/f.lua"),
+            WrapColumn::default(),
+            AsciiDocProfile::Standalone,
+        );
+        let sep = args
+            .iter()
+            .position(|arg| arg == "--")
+            .expect("pandoc args must include -- before positional input");
+        assert_eq!(
+            &args[sep + 1..],
+            &[OsString::from("--lua-filter=evil.docx")]
+        );
+        assert!(
+            !args[..sep].contains(&OsString::from("--lua-filter=evil.docx")),
+            "input path must never appear before --: {args:?}"
         );
     }
 

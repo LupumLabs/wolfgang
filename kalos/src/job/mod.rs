@@ -1,7 +1,7 @@
 mod input;
 mod options;
 
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 
 pub use input::{InputDocument, InputDocumentError};
@@ -101,13 +101,19 @@ impl Job {
     }
 
     fn path_with_extension(&self, extension: &str) -> PathBuf {
-        let stem = self.input().file_stem().unwrap_or_default();
+        let mut name = self
+            .input()
+            .file_stem()
+            .map(OsStr::to_os_string)
+            .unwrap_or_default();
+        name.push(".");
+        name.push(extension);
         let dir = self
             .out_dir
             .as_deref()
             .or_else(|| self.input().parent())
             .unwrap_or_else(|| Path::new(""));
-        dir.join(stem).with_extension(extension)
+        dir.join(name)
     }
 
     /// Output directory normalized for filesystem and tool APIs.
@@ -135,6 +141,8 @@ impl Job {
     pub fn latex_args_to(&self, header: &Path, output: &Path) -> Vec<OsString> {
         let mut header_arg = OsString::from("--include-in-header=");
         header_arg.push(header.as_os_str());
+        let mut output_arg = OsString::from("--output=");
+        output_arg.push(output.as_os_str());
         vec![
             "--from=docx".into(),
             "--to=latex".into(),
@@ -142,9 +150,9 @@ impl Job {
             "--wrap=auto".into(),
             format!("--columns={}", self.columns.get()).into(),
             header_arg,
+            output_arg,
+            "--".into(),
             self.input().as_os_str().to_owned(),
-            "--output".into(),
-            output.as_os_str().to_owned(),
         ]
     }
 }
@@ -202,12 +210,48 @@ mod tests {
         let job = Job::new(input("/briefs/rq49.docx"));
         let header = Path::new("/tmp/header.tex");
         let staging = Path::new("/tmp/private.tex");
+        let staged_args = job.latex_args_to(header, staging);
+        assert!(staged_args.contains(&OsString::from("--output=/tmp/private.tex")));
         assert_eq!(
-            job.latex_args_to(header, staging).last(),
-            Some(&staging.into())
+            &staged_args[staged_args.len() - 2..],
+            &[OsString::from("--"), OsString::from("/briefs/rq49.docx")]
         );
-        assert_eq!(job.latex_args(header).last(), Some(&job.tex_path().into()));
+        assert!(
+            job.latex_args(header)
+                .contains(&OsString::from("--output=/briefs/rq49.tex"))
+        );
         assert_eq!(job.tex_path(), Path::new("/briefs/rq49.tex"));
+    }
+
+    #[test]
+    fn dotted_and_double_dot_docx_names_keep_their_full_stem() {
+        let dotted = Job::new(input("report.v1.docx"));
+        assert_eq!(dotted.tex_path(), Path::new("report.v1.tex"));
+        assert_eq!(dotted.asciidoc_path(), Path::new("report.v1.adoc"));
+        assert_eq!(dotted.html_path(), Path::new("report.v1.html"));
+
+        let double_dot = Job::new(input("..docx"));
+        assert_eq!(double_dot.tex_path(), Path::new("..tex"));
+        assert_eq!(double_dot.asciidoc_path(), Path::new("..adoc"));
+        assert_eq!(double_dot.html_path(), Path::new("..html"));
+    }
+
+    #[test]
+    fn leading_dash_docx_input_is_passed_after_end_of_options() {
+        let job = Job::new(input("--lua-filter=evil.docx")).with_out_dir("-out");
+        let args = job.latex_args(Path::new("/tmp/header.tex"));
+        let sep = args
+            .iter()
+            .position(|arg| arg == "--")
+            .expect("pandoc args must include -- before positional input");
+        assert_eq!(
+            &args[sep + 1..],
+            &[OsString::from("--lua-filter=evil.docx")]
+        );
+        assert!(
+            args[..sep].contains(&OsString::from("--output=-out/--lua-filter=evil.tex")),
+            "output flag must bind value with = before --: {args:?}"
+        );
     }
 
     #[cfg(unix)]
