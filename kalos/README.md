@@ -20,6 +20,10 @@ animation, image decoding, and GPU execution are opt-in features. Alma/Marcellus
 finder plugin integration is recorded in
 [DISPLAY_PROGRESS.adoc](https://github.com/LupumLabs/wolfgang/blob/main/kalos/DISPLAY_PROGRESS.adoc).
 
+> **Standalone Use & Dependencies (`std`, `#![forbid(unsafe_code)]`, `AGPL-3.0-only`):**
+> Use `kalos` standalone via `cargo add kalos@0.1.2` (or `cargo install kalos`) to render research briefs into AsciiDoc, HTML, LaTeX, and PDF.
+> Zero sibling crate dependencies (uses only `asciidoc-html5` and `typst-syntax`; optional external `pandoc`/`pdflatex` tools are invoked only when rendering PDF or DOCX outputs).
+
 ## Platform Integration (Marcellus and Lupum)
 
 - **Marcellus editor (`kalos-display` plugin)**: Registers the host-owned

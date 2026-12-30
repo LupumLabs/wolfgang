@@ -41,8 +41,9 @@ commands:
   The [`kalos/`](kalos/) workspace (`kalos` and `kalos-display`) is also
   self-contained and builds with `(cd kalos && cargo test --workspace --locked)`.
 - **Root workspace currently uses sibling path dependencies:** Root
-  `Cargo.toml` currently pins `minerva = { path = "../minerva" }` and
-  `plethos = { path = "../plethos" }` while co-evolving with
+  `Cargo.toml` currently pins `minerva = { path = "../minerva" }` (causal
+  concurrency primitives) and `plethos = { path = "../plethos" }` (append-only
+  receipt ledger) while co-evolving with
   [`LupumLabs/lupum`](https://github.com/LupumLabs/lupum). Running root
   workspace builds (`ethos`, `ethos-infer`, `ethos-train`, `ethos-cli`)
   requires those sibling repositories beside this checkout until those entries
@@ -84,8 +85,9 @@ cargo run --manifest-path "$STAGE/Cargo.toml" --example tour
 rm -rf "$STAGE"
 ```
 
-From a multi-repo workspace checkout with sibling `../minerva` and `../plethos`
-trees alongside this directory:
+From a multi-repo workspace checkout with sibling `../minerva` (causal
+concurrency primitives) and `../plethos` (append-only receipt ledger) trees
+alongside this directory:
 
 ```sh
 # CLI division, book, and Bekker locus inspection

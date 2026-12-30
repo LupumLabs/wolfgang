@@ -15,6 +15,10 @@ duplicate-free bijection. Alongside the divisions, `ethica` provides
 - **Three-layer verified**: primary-text quotes checked against public-domain editions (Bywater 1894 EN, Bekker 1837 Topics) by `proofs/citations.py` (normalized quotation matching and separate locator checks, permitting explicitly tracked unchecked entries), exhaustive Rust bijection and per-type completeness tests, and witness blocks derived from the public API matched byte-for-byte against `proofs/Ethos/Verification/Divisions.lean` via `crates/ethos-cli/tests/ethica_lean.rs` (checked in Lean 4).
 - **Searchable in English and Greek**: flagship types, traits, catalogue entry points, and all 26 module variants carry English and transliterated `#[doc(alias = "...")]` annotations for `docs.rs` search.
 
+> **Standalone Use & Dependencies (`#![no_std]`, no `alloc`, `#![forbid(unsafe_code)]`, `MIT OR Apache-2.0`):**
+> Use `ethica` standalone via `cargo add ethica@0.1.0` for machine-checked Aristotelian division bijections and `const`-parsed Greek/Latin Bekker citation locators.
+> Zero runtime dependencies (`wasm32-unknown-unknown` clean); permissive `MIT OR Apache-2.0` foundation usable independently of `AGPL-3.0-only` crates.
+
 ---
 
 ## Quick Start (`#![no_std]`, no `alloc`)
