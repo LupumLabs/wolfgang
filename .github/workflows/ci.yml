@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  kalos:
+    name: Kalos (Format, Clippy, Docs, Tests, Wasm32)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: kalos
+
+      - name: Install Pandoc 3.15 and Asciidoctor
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ruby-asciidoctor
+          curl -fsSL https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz \
+            | sudo tar -xz --strip-components=1 -C /usr/local
+          pandoc --version | head -n 1
+          ruby -rasciidoctor -e 'puts Asciidoctor::VERSION'
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path kalos/Cargo.toml --all -- --check
+
+      - name: Clippy (default workspace)
+        run: cargo clippy --locked --manifest-path kalos/Cargo.toml --workspace --all-targets -- -D warnings
+
+      - name: Clippy (kalos-display gif,apng,decode)
+        run: cargo clippy --locked --manifest-path kalos/Cargo.toml -p kalos-display --features gif,apng,decode --all-targets -- -D warnings
+
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --locked --manifest-path kalos/Cargo.toml --workspace --no-deps
+
+      - name: Workspace tests (default)
+        run: cargo test --locked --manifest-path kalos/Cargo.toml --workspace
+
+      - name: Display feature tests (gif,apng,decode)
+        run: cargo test --locked --manifest-path kalos/Cargo.toml -p kalos-display --features gif,apng,decode
+
+      - name: Wasm32 check (kalos-display gif,apng,decode)
+        run: cargo check --locked --manifest-path kalos/Cargo.toml -p kalos-display --features gif,apng,decode --lib --target wasm32-unknown-unknown
+
+  ethica:
+    name: Ethica (Standalone no_std, Docs, Tests, Wasm32, Citations)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+
+      - name: Stage standalone ethica crate
+        # Root Cargo.toml currently references sibling ../minerva and ../plethos
+        # while ethos co-evolves; ethica itself is zero-dependency and standalone.
+        run: |
+          rm -rf "$RUNNER_TEMP/ethica"
+          mkdir -p "$RUNNER_TEMP/ethica"
+          cp -a crates/ethica/. "$RUNNER_TEMP/ethica/"
+
+      - name: Clippy
+        run: cargo clippy --manifest-path "$RUNNER_TEMP/ethica/Cargo.toml" --all-targets -- -D warnings
+
+      - name: Documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --manifest-path "$RUNNER_TEMP/ethica/Cargo.toml" --no-deps
+
+      - name: Tests
+        run: cargo test --manifest-path "$RUNNER_TEMP/ethica/Cargo.toml"
+
+      - name: Wasm32 no_std check
+        run: cargo check --manifest-path "$RUNNER_TEMP/ethica/Cargo.toml" --target wasm32-unknown-unknown
+
+      - name: Primary-text citation gate
+        run: python3 -I -B proofs/citations.py

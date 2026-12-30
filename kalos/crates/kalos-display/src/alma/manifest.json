@@ -1,0 +1,8 @@
+{
+  "identity": "kalos",
+  "wit_world": "alma:editor/plugin@0.2.11",
+  "requested_capabilities": {
+    "finder.preview_image": true
+  },
+  "wake_subscriptions": ["task-completed"]
+}

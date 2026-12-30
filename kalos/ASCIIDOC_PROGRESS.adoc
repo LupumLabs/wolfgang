@@ -1,0 +1,52 @@
+= AsciiDoc Compatibility Progress
+
+== 2026-09-03: Preserve sibling list structure
+
+Invariant:: Top-level sibling list nodes in Pandoc's document tree remain
+siblings after AsciiDoc serialization and in both HTML renderers. Adjacent list
+siblings outside the document root fail before serialization.
+
+Completed:: The structural filter now emits a neutral AsciiDoc comment between
+adjacent ordered, unordered, or description lists. Code-only bullet artifacts
+are still merged into their preceding list item before the boundary decision.
+Adjacent lists in a nested block container fail explicitly. AsciiDoc's ancestor list
+continuation is whitespace-sensitive, and its neutral open blocks cannot nest
+or safely contain a literal `--` line from ordinary code.
+Differential coverage now exercises a DOCX round trip containing inline
+formatting, links, quotes, mixed and nested lists, a description list, a table,
+literal code, and a footnote.
+
+Decision:: Kalos continues to use `asciidoc-parser` through
+`asciidoc-html5`. Renaissance provides grammar-neutral source-proof machinery,
+not an AsciiDoc grammar or renderer, so adding it would duplicate the parser
+boundary without closing this compatibility gap. Its differential-testing
+method is useful here and is applied against Asciidoctor 2.0.26.
+
+Risk:: Compatibility is proven for Kalos-generated syntax, not every AsciiDoc
+construct. Nested sibling-list runs are rejected. Parser warnings remain
+bounded diagnostics and do not fail HTML publication.
+
+Verification:: `cargo fmt --all -- --check`;
+`cargo clippy --all-targets -- -D warnings`; `cargo test --all-targets`
+(84 passed). Helen's first review found that top-level
+comment boundaries did not preserve nested sibling lists; nested sibling runs
+now fail before ambiguous serialization. Its second review found that
+serialization preceded heading profiles and that writer-empty blocks hid
+emitted list adjacency; profiles now run first, silent blocks are normalized,
+and both cases have regressions. Its third review found recursive delimiter
+collisions and an identified empty `Div` misclassified as silent; nested list
+runs now fail explicitly, and identified empty structures remain writer-visible.
+Its fourth review found the remaining
+hand-written visibility rules disagreed with Pandoc for whitespace-only text,
+empty quotes, and empty verse blocks; boundary detection now delegates that
+decision to Pandoc's AsciiDoc writer. Its fifth review rejected styled example
+blocks because they changed presentation. Its sixth review showed that neutral
+open blocks collide with literal code; the final boundary rejects all nested
+sibling runs and separately proves delimiter-like code in one nested list. Its
+seventh review found that a nested container could bypass the immediate list-item
+guard; normalization now touches only the document root, followed by validation
+of every descendant block sequence.
+
+Recommended next slice:: Add image and complex-table cases when representative
+DOCX fixtures exist. Fix any mismatch at the owner boundary rather than adding
+a second text parser to Kalos.

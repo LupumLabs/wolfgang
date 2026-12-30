@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+  />
+  <title>Kalos · Optical studies</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --paper: #dcd8c9;
+      --dim: #96978c;
+      --line: #343a32;
+      --lime: #d9ed9c;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #10150f;
+      color: var(--paper);
+      font:
+        14px/1.5 ui-sans-serif,
+        system-ui,
+        sans-serif;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+    }
+    button,
+    select {
+      color: inherit;
+      background: none;
+      border: 1px solid var(--line);
+      cursor: pointer;
+    }
+    button:hover,
+    button:focus-visible,
+    select:focus-visible {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+    header {
+      height: 88px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding: 0 40px;
+    }
+    .brand {
+      font:
+        35px Georgia,
+        serif;
+      letter-spacing: -2px;
+    }
+    .brand span {
+      color: var(--lime);
+    }
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font:
+        10px ui-monospace,
+        monospace;
+      color: var(--dim);
+    }
+    .edition {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .led {
+      width: 6px;
+      height: 6px;
+      background: var(--lime);
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 9px;
+    }
+    main {
+      max-width: 1600px;
+      margin: auto;
+      padding: 34px 40px 24px;
+    }
+    .intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font:
+        38px/1.1 Georgia,
+        serif;
+      font-weight: normal;
+      margin: 10px 0 0;
+      letter-spacing: -1px;
+    }
+    .intro p {
+      max-width: 330px;
+      color: var(--dim);
+      font-size: 12px;
+      margin: 0;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      border: 1px solid var(--line);
+    }
+    .stage-area {
+      min-width: 0;
+      background: #090c09;
+    }
+    .stage-top {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      border-bottom: 1px solid #242a22;
+      font:
+        10px ui-monospace,
+        monospace;
+      letter-spacing: 1px;
+      color: var(--dim);
+    }
+    .stage {
+      height: min(63vw, 650px);
+      min-height: 360px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background: radial-gradient(ellipse at center, #22271e 0%, #090c09 65%);
+    }
+    .frame {
+      position: relative;
+      display: inline-flex;
+      max-width: 100%;
+      max-height: 100%;
+      transform-origin: center;
+      box-shadow: 0 14px 70px #0008;
+    }
+    .frame img {
+      display: block;
+      max-width: 100%;
+      max-height: 650px;
+      object-fit: contain;
+      user-select: none;
+    }
+    .frame .reference {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      clip-path: inset(0 50% 0 0);
+    }
+    .divider {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      height: 100%;
+      width: 1px;
+      background: var(--lime);
+      pointer-events: none;
+    }
+    .divider:after {
+      content: "↔";
+      position: absolute;
+      top: 50%;
+      left: -13px;
+      border: 1px solid var(--lime);
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      text-align: center;
+      background: #131a10;
+      color: var(--lime);
+    }
+    .stage-bottom {
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-top: 1px solid #242a22;
+      padding: 12px 18px;
+      color: var(--dim);
+      font-size: 11px;
+    }
+    .stage-bottom input {
+      flex: 1;
+      min-width: 50px;
+      accent-color: var(--lime);
+    }
+    .stage-bottom button {
+      padding: 4px 10px;
+    }
+    .controls {
+      border-left: 1px solid var(--line);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    .controls select {
+      width: 100%;
+      padding: 9px;
+      margin: 10px 0 24px;
+      background: #161d14;
+    }
+    .mode-list {
+      display: grid;
+      gap: 5px;
+      margin-top: 12px;
+    }
+    .mode {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      padding: 11px 12px;
+      border-color: transparent;
+      gap: 12px;
+    }
+    .mode small {
+      font:
+        10px ui-monospace,
+        monospace;
+      color: var(--dim);
+    }
+    .mode[aria-pressed="true"] {
+      border-color: #687548;
+      background: #29331d;
+      color: var(--lime);
+    }
+    .mode[aria-pressed="true"] small {
+      color: var(--lime);
+    }
+    .note {
+      margin-top: auto;
+      padding-top: 24px;
+    }
+    .note h2 {
+      font:
+        21px Georgia,
+        serif;
+      margin: 0 0 10px;
+    }
+    .note p {
+      font-size: 12px;
+      color: var(--dim);
+      margin: 0;
+      min-height: 60px;
+    }
+    .note a {
+      display: inline-block;
+      font-size: 11px;
+      color: var(--lime);
+      text-decoration: none;
+      margin-top: 15px;
+    }
+    .filmstrip {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .thumb {
+      text-align: left;
+      padding: 0;
+      border: none;
+    }
+    .thumb img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      filter: brightness(0.7);
+    }
+    .thumb[aria-pressed="true"] img {
+      border-color: var(--lime);
+      filter: none;
+    }
+    .thumb span {
+      display: block;
+      font:
+        9px ui-monospace,
+        monospace;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding-top: 8px;
+      color: var(--dim);
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 28px;
+      color: var(--dim);
+      font:
+        10px ui-monospace,
+        monospace;
+    }
+    kbd {
+      font: inherit;
+      border: 1px solid var(--line);
+      padding: 1px 5px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      header {
+        padding: 0 20px;
+        height: 70px;
+      }
+      .edition .eyebrow:last-child {
+        display: none;
+      }
+      main {
+        padding: 22px 16px;
+      }
+      .intro {
+        align-items: start;
+        gap: 16px;
+      }
+      .intro p {
+        display: none;
+      }
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .controls {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+      .mode-list {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stage {
+        height: 70vw;
+        min-height: 280px;
+      }
+      .frame img {
+        max-height: 70vw;
+      }
+      .filmstrip {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .note {
+        padding-top: 20px;
+      }
+      footer {
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+  <header>
+    <div class="brand">kalos<span> /</span></div>
+    <div class="edition">
+      <div class="eyebrow"><i class="led"></i>Optical laboratory</div>
+      <div class="eyebrow">Study 001 · Form & light</div>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <div class="eyebrow">A catalogue of ways to see</div>
+        <h1>One source. Eight readings.</h1>
+      </div>
+      <p>
+        Architecture meets the organic. Explore the same pixels as transmitted
+        light, etched line, printed ink, and cast metal.
+      </p>
+    </div>
+    <section class="workspace" aria-label="Image comparison">
+      <div class="stage-area">
+        <div class="stage-top">
+          <span id="caption">01 / ORIGINAL</span><span>WGSL · GPU RENDER</span>
+        </div>
+        <div class="stage">
+          <div class="frame">
+            <img
+              id="render"
+              src="0-original.png"
+              alt="Selected shader rendering"
+            /><img
+              id="reference"
+              class="reference hidden"
+              src="0-original.png"
+              alt="Original image for comparison"
+            />
+            <div class="divider hidden" id="divider"></div>
+          </div>
+        </div>
+        <div class="stage-bottom">
+          <button id="compare" aria-pressed="false">Compare</button
+          ><span>Original</span
+          ><input
+            aria-label="Original comparison width"
+            id="split"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            disabled
+          /><span>Selected</span>
+        </div>
+      </div>
+      <aside class="controls">
+        <label class="eyebrow" for="study">Source window</label
+        ><select id="study" aria-label="Source crop"></select>
+        <div class="eyebrow">Rendering mode</div>
+        <div class="mode-list" id="modes"></div>
+        <div class="note">
+          <h2 id="title">Original</h2>
+          <p id="description"></p>
+          <a id="download" href="0-original.png" download>Save rendering ↗</a>
+        </div>
+      </aside>
+    </section>
+    <nav
+      class="filmstrip"
+      id="filmstrip"
+      aria-label="Rendering thumbnails"
+    ></nav>
+    <footer>
+      <span>Fixed shaders · Local pixels · No network</span
+      ><span
+        ><kbd>←</kbd> <kbd>→</kbd> change mode &nbsp; <kbd>Space</kbd> hold
+        original</span
+      >
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const catalogue = [
+      [
+        "original",
+        "Original",
+        "A direct reading of the source. Premultiplied-alpha interpolation preserves the edges of translucent detail.",
+      ],
+      [
+        "glass",
+        "Illuminated glass",
+        "Saturated color and a restrained, local halo turn bright structures into transmitted light.",
+      ],
+      [
+        "engraving",
+        "Engraving",
+        "Crosshatched shadows and contour ink on a warm paper ground. A study in structure without color.",
+      ],
+      [
+        "blueprint",
+        "Blueprint",
+        "Fine luminance gradients become cyan linework on a measured blue field.",
+      ],
+      [
+        "relief",
+        "Bronze relief",
+        "Image gradients become surface normals. A fixed raking light reveals a patinated bronze impression.",
+      ],
+      [
+        "halftone",
+        "Halftone",
+        "Local tone becomes the radius of a printed dot. Plum ink on an uncoated, warm paper.",
+      ],
+      [
+        "prism",
+        "Prismatic lens",
+        "Radial channel separation brings a chromatic rim to the source without moving the center.",
+      ],
+      [
+        "kaleidoscope",
+        "Kaleidoscope",
+        "A sixfold angular fold remaps the source into a new radial structure. The image supplies every color.",
+      ],
+    ];
+    const $ = (id) => document.getElementById(id);
+    let selected = 0,
+      study = 0,
+      comparing = false,
+      holding = false;
+    const imagePath = (mode) => `${study}-${catalogue[mode][0]}.png`;
+    for (let i = 0; i < __STUDY_COUNT__; i++) {
+      const option = document.createElement("option");
+      option.value = i;
+      option.textContent =
+        i === 0 ? "Complete source" : `Detail ${String(i).padStart(2, "0")}`;
+      $("study").append(option);
+    }
+    catalogue.forEach((entry, i) => {
+      const button = document.createElement("button");
+      button.className = "mode";
+      button.innerHTML = `<small>${String(i + 1).padStart(2, "0")}</small><span>${entry[1]}</span>`;
+      button.onclick = () => select(i);
+      $("modes").append(button);
+      const thumb = document.createElement("button");
+      thumb.className = "thumb";
+      thumb.innerHTML = `<img src="0-${entry[0]}.png" alt="${entry[1]} thumbnail"><span>${String(i + 1).padStart(2, "0")} / ${entry[0]}</span>`;
+      thumb.onclick = () => select(i);
+      $("filmstrip").append(thumb);
+    });
+    function select(index) {
+      selected = index;
+      holding = false;
+      update();
+    }
+    function update() {
+      const entry = catalogue[selected];
+      $("render").src = imagePath(holding ? 0 : selected);
+      $("reference").src = imagePath(0);
+      $("caption").textContent =
+        `${String(selected + 1).padStart(2, "0")} / ${entry[0].toUpperCase()}`;
+      $("title").textContent = entry[1];
+      $("description").textContent = entry[2];
+      $("download").href = imagePath(selected);
+      $("reference").classList.toggle("hidden", !comparing || holding);
+      $("divider").classList.toggle("hidden", !comparing || holding);
+      $("compare").setAttribute("aria-pressed", String(comparing));
+      $("split").disabled = !comparing;
+      [...$("modes").children].forEach((el, i) =>
+        el.setAttribute("aria-pressed", String(i === selected)),
+      );
+      [...$("filmstrip").children].forEach((el, i) => {
+        el.setAttribute("aria-pressed", String(i === selected));
+        el.querySelector("img").src = imagePath(i);
+      });
+      clip();
+    }
+    // Complementary clips: each side composites one image over the stage.
+    function clip() {
+      const value = Number($("split").value);
+      $("reference").style.clipPath = `inset(0 ${100 - value}% 0 0)`;
+      $("render").style.clipPath =
+        comparing && !holding ? `inset(0 0 0 ${value}%)` : "none";
+      $("divider").style.left = `${value}%`;
+    }
+    $("study").onchange = (event) => {
+      study = Number(event.target.value);
+      update();
+    };
+    $("compare").onclick = () => {
+      comparing = !comparing;
+      update();
+    };
+    $("split").oninput = clip;
+    document.addEventListener("keydown", (event) => {
+      if (
+        ["INPUT", "SELECT", "BUTTON", "A"].includes(
+          document.activeElement.tagName,
+        )
+      )
+        return;
+      if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault();
+        const step = event.key === "ArrowRight" ? 1 : catalogue.length - 1;
+        select((selected + step) % catalogue.length);
+      }
+      if (event.code === "Space") {
+        event.preventDefault();
+        holding = true;
+        update();
+      }
+    });
+    document.addEventListener("keyup", (event) => {
+      if (event.code === "Space" && holding) {
+        holding = false;
+        update();
+      }
+    });
+    window.addEventListener("blur", () => {
+      holding = false;
+      update();
+    });
+    update();
+  </script>
+</html>

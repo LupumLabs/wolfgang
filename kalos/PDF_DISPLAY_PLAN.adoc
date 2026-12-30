@@ -1,0 +1,113 @@
+= Kalos PDF Display
+
+== PDF-1: Execution boundary decision
+
+Status:: Proposed on 2026-09-08. The owner requested PDF display in Alma's
+existing Kalos finder seat. Renderer isolation is awaiting an owner choice;
+PDF decoding and display are not implemented.
+
+Baseline:: Alma consumes Kalos commit
+`9e135c079b8785838be3830cb003fd9b46ad1656` through the clean detached
+`../kalos-alma-9e135c07` checkout. Its source-intake record is
+`../alma/docs/audit/2026-09-07-kalos-source-intake.adoc`. The active Kalos
+checkout contains separate, uncommitted gallery work. Neither that work nor
+Alma's concurrent plugin work belongs to this change.
+
+== Invariants
+
+* Alma's filesystem owner admits the selected regular file through its existing
+  workspace policy. A renderer receives bounded bytes, never a path or URL.
+* The registration plugin receives no selected document, metadata, pixels,
+  input, or rendering authority. PDF processing is a separate host service.
+* One preview work slot remains owned until it exits. A newer selection or
+  page replaces intent, invalidates old pixels, and cancels old work without
+  accumulating requests or spawning replacement work early.
+* Publication correlates the view, finder lifetime, provider lifetime,
+  filesystem policy, immutable source, and requested page. Returning to a
+  previous page cannot revive an earlier request.
+* A document has a validated, nonzero page count. Page selection belongs to
+  that document; zero pages and an out-of-range selected page cannot be ready
+  states. Boundary navigation is a no-op and does not restart rendering.
+* Every completed page becomes the existing validated `Raster`: nonempty,
+  at most 2048 pixels per axis, exactly four RGBA8 bytes per pixel, at most
+  16 MiB. Page geometry and rotation are normalized before choosing a fitted
+  extent. PDF paper is opaque white; the surrounding letterbox remains glass.
+* The renderer cannot execute JavaScript, launch actions, resolve links, read
+  external streams or fonts, or access the network. Interactive forms, text
+  extraction, annotations editing, and document mutation are outside this slice.
+* Parser/render allocations and execution require enforced containment.
+  A bitmap-size check alone does not bound decompression, page-tree traversal,
+  font parsing, paths, or transparency groups.
+* Error types separate invalid content, unsupported/encrypted content, page
+  selection, resource exhaustion, cancellation/deadline, and backend failure
+  where the backend supplies that distinction. UI and logs use closed shapes;
+  document metadata, renderer diagnostic strings, and paths are not logged.
+
+== Renderer options
+
+Recommended: a host-owned Wasm renderer:: Compile a separate Kalos renderer
+using the current Hayro release for `wasm32-unknown-unknown`, with no WASI or
+other imports. Alma already uses Wasmtime 41.0.4 with fuel, epoch interruption,
+and store limits. Use a distinct renderer owner and empty linker; do not give
+it the plugin import table or widen the registration guest's authority.
+The first implementation must prove import absence, fixed memory/table/instance
+limits, budgeted allocation/parsing/rendering/result extraction, interruption,
+and store retirement after every trap. Host validation mints `Raster` only
+after checking output ranges and exact lengths. Limits cover guest linear
+memory and execution, not total process RSS or OS scheduling latency.
+
+Native helper alternative:: A separate process can be terminated after
+cancellation, but Poppler/PDFium require a platform installation or bundled
+native library and an explicit OS sandbox policy for filesystem/network
+isolation. Clearing the environment and passing bytes on stdin do not provide
+that sandbox. This is a different packaging and security model, not a fallback
+to activate silently when Wasm rendering fails.
+
+Retired candidate:: Direct Hayro calls in Alma's existing image worker.
+Hayro 0.7.1's `render` exposes output geometry but no caller work/allocation
+budget or cancellation. Alma's five-second image deadline bounds acceptance,
+not synchronous decoder execution; reusing it would not contain hostile PDF
+work. Native output validation and panic catching cannot fix that gap.
+
+Dependency evidence:: Hayro 0.7.1 declares Rust 1.92 and MIT OR Apache-2.0.
+Its public rendering API and dependency declarations were read from the
+downloaded crate source. Kalos currently declares Rust 1.88; Alma declares
+Rust 1.95 and pins compiler 1.97.1. Keep the renderer's toolchain/dependencies
+separate from the dependency-free display model and document converter where
+practical. The exact build/package layout and locked dependency closure require
+verification before selecting a source object for Alma. Do not pin an obsolete
+renderer solely to preserve the display library's MSRV.
+
+Sources:: https://github.com/LaurenzV/hayro[Hayro upstream];
+https://docs.rs/hayro/0.7.1/src/hayro/lib.rs.html[Hayro 0.7.1 render API];
+`../alma/src/plugin/runtime/wasmtime/adapter/runtime.rs`,
+`adapter/store_limits.rs`, and `../alma/src/plugin/runtime/wasmtime/execution.rs`.
+
+== Implementation sequence after the decision
+
+. Build the isolated renderer and its bounded byte/result contract together.
+  Begin with one requested page per disposable store; retain at most one
+  admitted source and rendered page. Preserve the 8 MiB source cap. Establish
+  memory, fuel, stack, page-count, and deadline budgets against real fixtures
+  and adversarial probes; do not claim PDF support from an ABI-only stub.
+. Review and commit the complete renderer source/package through Helen, then
+  select its full immutable source object for Alma. No mutation of the existing
+  frozen checkout or silent return to a mutable Cargo dependency.
+. Integrate PDF authorization through the capability checklist. The existing
+  `finder.preview_image` contract explicitly names JPEG/PNG, so the proposed
+  `finder.preview_pdf` grant is separate and default denied. Migrate capability
+  metadata, WIT, manifests, packaging, diagnostics, and tests together. Share
+  provider lifecycle and work-slot ownership instead of duplicating them.
+. Extend the pure finder state with document-bound page selection and distinct
+  request lifetimes. Preserve Left/Right mode cycling and file-row navigation;
+  add native page controls with visible hints, page number/count, and closed
+  loading/refusal states. Render through the existing Bevy material and device.
+. Verify the packaged component and real finder end to end, including denied
+  grants, malformed/encrypted PDFs, budget exhaustion, cancellation, page
+  boundaries, stale completion, policy replacement, revocation, and shutdown.
+  Inspect portrait, landscape, rotated/cropped, text, and scanned-page fixtures.
+  Run windowed probes, broad checks, and Helen at the complete Alma boundary.
+
+Verification so far:: Read-only source and dependency inspection. No PDF
+renderer was built or executed, no production dependency changed, and no PDF
+display test or windowed acceptance result is claimed.

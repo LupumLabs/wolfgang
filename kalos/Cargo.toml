@@ -1,0 +1,47 @@
+[package]
+name = "kalos"
+description = "Relayed research briefs to AsciiDoc, HTML, LaTeX, and PDF"
+version = "0.1.2"
+# No build script, ever: the same rule marcellus carries. Consumers may
+# digest-pin this source, and an auto-detected build.rs would execute at
+# their build time outside that pin.
+build = false
+edition = "2024"
+authors = ["Will <hello@lupum.io>"]
+license = "AGPL-3.0-only"
+repository = "https://github.com/LupumLabs/wolfgang"
+homepage = "https://lupum.io"
+documentation = "https://docs.rs/kalos"
+rust-version = "1.92"
+readme = "README.md"
+keywords = ["latex", "pandoc", "docx", "documents", "pipeline"]
+categories = ["command-line-utilities", "text-processing"]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+]
+
+[dependencies]
+# The exact pin fixes the Asciidoctor compatibility target and MSRV.
+asciidoc-html5 = "=0.1.8"
+# Parser recursion is bounded starting with the current Typst release.
+typst-syntax = "=0.15.1"
+
+[dev-dependencies]
+proptest = "1"
+
+[workspace]
+members = ["crates/kalos-display"]
+resolver = "3"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+dbg_macro = "deny"
+nursery = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_results = "deny"

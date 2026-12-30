@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Rust 1.92 with Pandoc
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+      RUST_BACKTRACE: 1
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Rust 1.92
+        run: |
+          rustup toolchain install 1.92.0 --profile minimal --component clippy,rustfmt --target wasm32-unknown-unknown --no-self-update
+          rustup override set 1.92.0
+
+      - name: Install document converters
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends asciidoctor pandoc texlive-xetex texlive-latex-extra lmodern poppler-utils
+          asciidoctor --version
+          pandoc --version
+          xelatex --version
+          pdftotext -v
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Lint
+        run: |
+          cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+          cargo clippy --locked -p kalos-display --all-targets --no-default-features -- -D warnings
+          cargo clippy --locked -p kalos-display --all-targets --features gif -- -D warnings
+          cargo clippy --locked -p kalos-display --all-targets --features apng -- -D warnings
+          cargo clippy --locked -p kalos-display --all-targets --features decode -- -D warnings
+          cargo clippy --locked -p kalos-display --all-targets --features gif,apng -- -D warnings
+
+      - name: Verify dependency-free default and gif features (kalos-display)
+        run: |
+          test "$(cargo tree --locked -p kalos-display --target all --edges normal,build --prefix none | wc -l)" -eq 1
+          test "$(cargo tree --locked -p kalos-display --no-default-features --features gif --target all --edges normal,build --prefix none | wc -l)" -eq 1
+
+      - name: Check wasm32 build (kalos-display)
+        run: |
+          cargo build --locked -p kalos-display --lib --target wasm32-unknown-unknown --no-default-features
+          cargo build --locked -p kalos-display --lib --target wasm32-unknown-unknown --features gif
+          cargo build --locked -p kalos-display --lib --target wasm32-unknown-unknown --features apng
+          cargo build --locked -p kalos-display --lib --target wasm32-unknown-unknown --features gif,apng,decode
+
+      - name: Compare bounded Typst fraction trees
+        run: |
+          typst_dir="$(mktemp -d "$RUNNER_TEMP/kalos-typst.XXXXXX")"
+          typst_archive="$typst_dir/typst.tar.xz"
+          curl --fail --location --retry 3 --max-time 60 --output "$typst_archive" \
+            https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz
+          printf '%s  %s\n' \
+            a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c "$typst_archive" \
+            | sha256sum -c -
+          tar -xJf "$typst_archive" --directory "$typst_dir" --strip-components=1 \
+            typst-x86_64-unknown-linux-musl/typst
+          cargo build --locked --bin kalos
+          python3 -B tests/typst_fraction_correspondence.py \
+            --kalos target/debug/kalos --typst "$typst_dir/typst"
+
+      - name: Test
+        run: cargo test --locked --workspace --all-features
+
+      - name: Test feature matrix (kalos-display)
+        run: |
+          cargo test --locked -p kalos-display --no-default-features
+          cargo test --locked -p kalos-display --features gif
+          cargo test --locked -p kalos-display --features apng
+          cargo test --locked -p kalos-display --features decode
+          cargo test --locked -p kalos-display --features gif,apng
+
+      - name: Compile the Typst profile with Unicode TeX
+        env:
+          KALOS_TEX_TEST_ENGINE: xelatex
+        run: cargo test -p kalos --test conversion_pipeline typst_compile:: -- --ignored

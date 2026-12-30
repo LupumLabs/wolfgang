@@ -1,0 +1,64 @@
+[package]
+name = "kalos-display"
+version = "0.1.2"
+edition = "2024"
+rust-version = "1.88"
+build = false
+authors = ["Will <hello@lupum.io>"]
+license = "AGPL-3.0-only"
+repository = "https://github.com/LupumLabs/wolfgang"
+homepage = "https://lupum.io"
+documentation = "https://docs.rs/kalos-display"
+readme = "README.md"
+description = "Bounded raster views and host-owned image shaders for Kalos"
+keywords = ["image", "wgpu", "raster", "jpeg", "mp4"]
+categories = ["graphics", "multimedia::images", "rendering"]
+include = [
+    "/src",
+    "/tests",
+    "/README.md",
+    "/LICENSE",
+]
+
+[features]
+default = []
+# The in-house GIF codec and animation compositor; no dependencies.
+gif = []
+# Animated PNG backend behind `Animation`, using the `png` crate already in the lock.
+apng = ["dep:png"]
+decode = ["dep:image", "dep:zune-jpeg"]
+gpu = ["decode", "dep:wgpu", "dep:futures-lite", "dep:libc"]
+
+[dependencies]
+image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png"], optional = true }
+png = { version = "=0.18.1", default-features = false, optional = true }
+# src/jpeg.rs mirrors this version's marker loop; the pin makes every consumer resolve it.
+zune-jpeg = { version = "=0.5.15", default-features = false, optional = true }
+wgpu = { version = "=29.0.4", default-features = false, features = ["std", "parking_lot", "metal", "vulkan", "dx12", "wgsl"], optional = true }
+futures-lite = { version = "=2.6.1", optional = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { version = "=0.2.189", optional = true }
+
+[dev-dependencies]
+# Test oracle for the in-house GIF codec: its encoder writes LZW through weezl.
+gif-oracle = { package = "gif", version = "=0.13.3", default-features = false, features = ["std"] }
+naga = { version = "=29.0.4", features = ["wgsl-in"] }
+proptest = "1.11.0"
+tempfile = "=3.27.0"
+
+[[bin]]
+name = "kalos-gallery"
+path = "src/gallery/main.rs"
+required-features = ["gpu"]
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_results = "deny"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+nursery = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+dbg_macro = "deny"

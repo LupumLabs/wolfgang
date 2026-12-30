@@ -1375,11 +1375,11 @@ without promoting the proof to authentication or source reference identity. II.9
 1109b1-7 motivates correction; it does not supply the discrete algebra, assert
 that a disclosed tendency persists, or guarantee ethical improvement.
 
-*Status (2026-10-10, S-3).* `AENEAS_ROOT=/Volumes/helio/verif/aeneas python3
+*Status (2026-10-10, S-3).* `AENEAS_ROOT=/path/to/aeneas python3
 proofs/extract.py --write` regenerated both lanes (Count unchanged; Correction
 gained `τέλος`, `ἕλξις`, `Ἕλξις`, and the effective-aim helper), the check mode
 then matched all eleven tracked outputs, and `lake build` passed with these
-contracts. The full gate `AENEAS_ROOT=/Volumes/helio/verif/aeneas python3
+contracts. The full gate `AENEAS_ROOT=/path/to/aeneas python3
 proofs/verify.py` refused before building: "Minerva proof/source revision drift;
 review the dependency before updating its pin" (the sibling is at `ceafd5a`,
 the pin at `c8d1409e`). The pin is not updated here; the complete verification
@@ -1388,7 +1388,7 @@ run is pending that review.
 *Status (2026-10-16).* The pin moved from `c8d1409e` to `9881bc65` after
 review: Minerva's Lean toolchain, Aeneas requirement, `src/metis/ideal` and
 `src/kairos/stamp` sources, and the imported Ideal lane are unchanged, and
-its extraction script keeps its interface. `AENEAS_ROOT=/Volumes/helio/verif/aeneas
+its extraction script keeps its interface. `AENEAS_ROOT=/path/to/aeneas
 python3 proofs/verify.py` then passed end to end, including Minerva's drift
 check and `lake build` (1744 jobs). No Ethos output or theorem changed.
 

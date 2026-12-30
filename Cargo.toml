@@ -7,6 +7,7 @@ members = [
     "crates/ethos-train",
     "crates/ethos-cli",
 ]
+exclude = ["kalos"]
 
 # Shared metadata. The published members are `ethos` (AGPL-3.0-only) and
 # `ethica` (MIT OR Apache-2.0, dependency-free, never depends on `ethos`); the

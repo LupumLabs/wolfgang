@@ -1,0 +1,907 @@
+= Kalos Display Progress
+
+== 2026-12-20: Single-pass APNG decoding, scanline unfiltering, and Kani proofs
+
+Implemented:: Replaced the two-pass `apng::paint` pipeline (`png::Decoder` plus
+a second `png::StreamingDecoder` inflate in `verify_zlib_end`) with a single
+`png::StreamingDecoder` pass backed by `FrameStream`, `RowSink`, register-carried
+in-place PNG scanline unfiltering (`None`, `Sub`, `Up`, `Average`, `Paeth`), and
+direct `ColorFormat` RGBA8 compositing (with sequential fast paths for `Rgba8`,
+opaque `Rgb8`, and `Indexed8`). Eliminated per-frame `png::Decoder` /
+`UnfilteringBuffer` / transform-closure allocations, cut `fdAT` CRC-32 passes
+from 6 to 1 (and `IDAT` from 2 to 1), and reused a 128 KiB inflate window plus
+two O(1)-swapped scanline buffers in `apng::Scratch`. Added unit tests, a
+proptest inverting forward PNG filtering across `bpp` `1..=8`, and 2 Kani
+symbolic proofs (`apng_paeth_exact_and_identities` and
+`apng_unfilter_row_roundtrip`, expanding the `--features gif,apng` Kani suite to
+27 verified harnesses).
+
+Invariant:: Every frame enforces exact filtered scanline byte count
+(`expected_raw_bytes`), verified `IDAT`/`fdAT` CRCs, verified zlib Adler-32
+(maintaining `region.filled <= SHIFT_AT < WINDOW` before every `update` so
+`png`'s `zlib::finish` never skips Adler-32 on a full buffer), unknown filter
+rejection (`>= 5` as `Invalid` before mutating the failing row, with `Animation`
+invalidating `Held::Nothing` on permanent failure), low-byte `tRNS` comparison
+for `< 16`-bit depths and full 16-bit `tRNS` key comparison before narrowing,
+Adam7 pass resets, and incremental fuel/cancellation resumption. Compressed-bomb
+detection still checks `total_produced > expected` before burning fuel so bombs
+refuse permanently as `Invalid`.
+
+Performance:: Release-mode APNG `Animation::render_into` per-frame min timings
+on Apple Silicon:
+* `1024x1024 RGBA8 Source`: `9.49 ms -> 5.95 ms` (`1.59x`)
+* `1024x1024 RGBA8 Over`: `10.76 ms -> 6.82 ms` (`1.58x`)
+* `1024x1024 RGB8 Source`: `10.19 ms -> 4.14 ms` (`2.46x`)
+* `1024x1024 Indexed8 Over`: `4.00 ms -> 3.60 ms` (`1.11x`)
+* `512x512 RGBA16 Source`: `2.81 ms -> 2.51 ms` (`1.12x`)
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+sets and nightly `--all-features`); full `--all-features` unit, proptest, and
+oracle suites; Kani verification of all 6 APNG harnesses (`0` failures); locked
+`wasm32-unknown-unknown` builds across all non-GPU feature sets; Rust 1.88.0
+MSRV `--locked` check.
+
+Review boundary:: `helen elenchus "perf(display): decode APNG frames in a single zlib pass"`.
+
+== 2026-12-19: Kani symbolic proofs for Timeline least-change and u64::MAX hold
+
+Implemented:: Added 2 `#[cfg(kani)]` symbolic proofs in `timed.rs`
+(`timeline_least_change_and_hold_invariants` and
+`timeline_u64_max_boundary_invariants`), expanding the crate's Kani suite from
+23 to 25 verified harnesses under `--features gif,apng` (and from 7 to 9 under
+`--no-default-features`).
+
+Invariant:: Symbolic CBMC verification proves directly against `Timeline`:
+* Across single-frame (`[16]`) and all 3-frame partitions of a 16-tick period
+  (verified equal to `Timeline::new`), both `Repeat::Forever` and
+  `Repeat::Plays(1..=4)`, and arbitrary `u64` tick queries (`0..=u64::MAX`):
+  `span` partitions `0..16` contiguously; `next_change(t) == Some(wake)`
+  guarantees `wake > t`, `at(wake) != at(t)`, `at(wake - 1) == at(t)`, and
+  `at(mid) == at(t)` for every `mid in t..wake`; and `next_change(t) == None`
+  guarantees `at(later) == at(t)` for every `later >= t`.
+* Over `u64::MAX - 255..=u64::MAX` for both `Repeat::Forever` (`[3, 7]`) and
+  overflowing `Repeat::Plays(u32::MAX)` (`[u32::MAX, u32::MAX]`, `held_from == None`),
+  `Timeline::at` and `Timeline::next_change` never overflow and satisfy the
+  exact least-change and saturation-hold invariants.
+
+Verification:: `cargo kani -p kalos-display --lib --no-default-features` (9/9
+verified, 0 failures); formatting; warning-denied Clippy (stable across all 6
+feature sets and nightly `--all-features`); full `timed` tests; locked
+`wasm32-unknown-unknown` build; Rust 1.88 MSRV `--locked` check.
+
+Review boundary:: `helen elenchus "test(display): add Kani symbolic proofs for Timeline least-change invariants"`.
+
+== 2026-12-19: Compact GIF LZW tables and pre-expanded Paint RGBA8 LUT
+
+Implemented:: Narrowed `gif::Lzw`'s `first`, `suffix`, and `string` arrays
+from `[u16; 4096]` to `[u8; 4096]` (40 KiB to 28 KiB, fitting L1 data cache),
+added a direct single-pixel path for `length == 1` literals in `Lzw::decode`,
+pre-expanded each frame's palette into a 1 KiB `[[u8; 4]; 256]` RGBA8 LUT
+once in `Paint::new` (defaulting out-of-palette entries to opaque black), and
+hoisted the transparency branch and destination row slice outside the inner
+pixel loop in `Paint::run`.
+
+Invariant:: Output RGBA8 pixels, `covered` counts, dirty hulls, LZW string
+semantics, and cancellation/budget polling are unchanged; every literal index
+is below `1 << Lzw::MAX_CODE == 256`, so `u8` storage is lossless, and `gif`
+remains zero-dependency and `unsafe`-free.
+
+Performance:: Release-mode `1024x1024` GIF decode+paint on Apple Silicon:
+* Opaque frame: `8.51 ms -> 4.53 ms` (`1.88x`, ~221 fps)
+* Transparent frame: `5.82 ms -> 4.34 ms` (`1.34x`, ~230 fps)
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+sets and nightly `--all-features`); full `gif::tests`, `animation`, and
+`kalos-display` test suites; Kani verification of all 3 GIF harnesses; locked
+`wasm32-unknown-unknown` build; Rust 1.88 MSRV `--locked` check.
+
+Review boundary:: `helen elenchus "perf(display): compact GIF LZW tables and pre-expand Paint RGBA8 palette"`.
+
+== 2026-12-19: Sequential APNG Rgba8 fast path and checkpoint/raw-byte Kani proofs
+
+Implemented:: Added a sequential `Rgba8` (`x_step == 1`) fast path in
+`apng::composite_strided_row` (single `copy_from_slice` for `Blend::Source` and
+direct RGBA8 row blending for `Blend::Over`), extracted pure
+`checkpoint_slot_limit` and `select_eviction_victim` helpers in `animation.rs`
+(computing exact post-insertion predecessor and successor neighbors in
+`(entries \ {cp}) U {candidate}`, fixing anchor-boundary and predecessor
+mis-scoring when a candidate sits beside an existing checkpoint), updated
+`apng::timeline`'s doc comment to match Q64.64 cumulative rounding, and added
+3 `#[cfg(kani)]` symbolic proofs (expanding the suite from 20 to 23 verified
+harnesses under `--features gif,apng`).
+
+Invariant:: Sequential `Rgba8` APNG row compositing is byte-for-byte and
+covered-count identical to the strided path across `Blend::Source` and
+`Blend::Over`. Symbolic Kani proofs establish directly against the Rust code:
+* `checkpoint_slot_limit`: exact refusal above 64 MiB (and at zero canvas),
+  `slots <= 16`, total composite bytes `<= 64 MiB`, and slot maximality across
+  the full `1..=NaturalSize::MAX_PIXELS` domain (`animation.rs`).
+* `select_eviction_victim`: panic-free and overflow-free across symbolic `u8`
+  frames/anchors and `u16` work values; for single-slot schedules, verifies the
+  forward-only replacement rule based on existing checkpoint work
+  (`frame > cp.frame && cp.work <= gain`); for three-slot sorted schedules with
+  non-decreasing anchors, matches an independent post-insertion schedule scorer
+  (exact same-anchor merged gap when a same-anchor successor exists,
+  tail-of-anchor estimate `2 * (cp_work - prev)` when only a different-anchor
+  successor follows, and `u64::MAX` at the tail), selecting the global minimum
+  `<= gain` or `None` iff no entry qualifies (`animation.rs`).
+* `expected_raw_bytes`: invalid color-type rejection, exact non-interlaced
+  filtered scanline count, and tight Adam7 byte bounds
+  `ceil(w * h * bpp / 8) + rows <= bytes <= floor(w * h * bpp / 8) + 2 * rows`
+  for color types `0..=8`, valid PNG bit depths `{1, 2, 4, 8, 16}`, and
+  `w, h in 1..=64` (`apng.rs`).
+
+Verification:: Kani 0.62.0 on all 3 new harnesses (`0` failures); formatting;
+warning-denied Clippy across all 6 feature sets and nightly `--all-features`;
+differential `proptest` (`sequential_rgba8_composite_matches_reference`) and
+full `kalos-display` tests; locked `wasm32-unknown-unknown` builds; Rust 1.88
+MSRV `--locked` check.
+
+Review boundary:: `helen elenchus "perf(display): optimize sequential APNG Rgba8 compositing and prove checkpoint bounds"`.
+
+== 2026-12-19: CI feature-matrix lint, tests, and dependency-free gif guard
+
+Implemented:: Extended `.github/workflows/ci.yml` to run locked Clippy
+(`-D warnings`) and locked tests across `kalos-display`'s individual feature
+sets (`--no-default-features`, `gif`, `apng`, `decode`, `gif,apng`) in addition
+to `--all-features`, and added `cargo tree --target all` checks verifying that
+the default configuration and isolated `gif` feature have zero normal or build
+dependencies across all targets.
+
+Invariant:: Feature-gate regressions, dead-code warnings under single features,
+and accidental runtime/build dependency intake under default or `gif` fail CI
+directly.
+
+Verification:: Ran every new CI step locally (`cargo clippy --locked`,
+`cargo tree --locked` normal/build dependency checks, and `cargo test --locked`
+across all five feature combinations) before gating through Helen.
+
+Review boundary:: `helen elenchus "ci(display): enforce feature matrix and dependency-free gif invariant"`.
+
+== 2026-12-19: Kani symbolic proofs for GIF, APNG, and resampling core
+
+Implemented:: Added 6 `#[cfg(kani)]` symbolic proofs across `gif.rs`,
+`apng.rs`, and `resample.rs`, expanding the crate's Kani suite from 14 to 20
+verified harnesses under `--features gif,apng`.
+
+Invariant:: Symbolic CBMC verification proves, directly against the Rust code
+within each harness's stated symbolic domain:
+* `gif::disposal_from_field` exact Chromium mapping over all 256 packed bytes;
+  `gif::Rows` interlaced row bijection and exact `Rows::last_position` early-stop
+  bound for `height in 1..=16`; and `gif::Bits::read` two-read exactness against
+  an independent LSB-first sub-block reference decoder (single-block,
+  multi-block, zero-length, and truncated chains of length `0..=5`, arbitrary
+  widths `2..=12`, `count <= 7` after successful reads and `count < width`
+  after failed reads) (`gif.rs`).
+* `apng::ADAM7_PASSES` exact per-pixel bijection and `frame_row_count` accuracy
+  over the full APNG axis domain `1..=16384`; and `PixelFormat::Rgba16`/`Ga16`
+  16-bit narrowing monotonicity, endpoints (`0 -> 0`, `65535 -> 255`), and exact
+  `c * 257` round-trip over all 65,536 `u16` samples (`apng.rs`).
+* `resample::Overlaps::scaled` strict monotonicity, in-range indices, positive
+  weights, and exact per-source (`step_src`) and per-target (`step_dst`) area
+  conservation for `1 <= parts <= cells <= 8` (`resample.rs`).
+
+Verification:: `cargo kani -p kalos-display --lib --features gif,apng` (20/20
+verified, 0 failures) and `cargo kani -p kalos-display --lib
+--no-default-features` (7/7 verified, 0 failures) with Kani 0.62.0; formatting;
+warning-denied Clippy (stable across all 6 feature sets and nightly
+`--all-features`); full tests; locked `wasm32-unknown-unknown` builds; Rust
+1.88 MSRV `--locked` check.
+
+Residual:: `--features decode` (`jpeg.rs`/`decode.rs`) cannot currently build
+under Kani 0.62.0 because its bundled April-2025 nightly predates
+`slice::as_chunks` used by `image 0.25.10`; `jpeg.rs` and `decode.rs` remain
+covered by differential and property tests.
+
+Review boundary:: `helen elenchus "test(display): add Kani symbolic proofs for GIF, APNG, and overlaps"`.
+
+== 2026-12-19: Specialized box reduction and bucketed linear sRGB encoding
+
+Implemented:: Reworked `resample::reduce_into` into a column-major
+monomorphized loop specialized across 8-bit `RGBA8`, `RGB8`, `L8`, and generic
+layouts for both `Light::Encoded` and `Light::Linear`, reduced per-axis overlap
+scales by `gcd`, replaced constant-divisor `2 * area` divisions with exact
+64-bit `ceil(2^64 / d)` reciprocals, and replaced the branching binary search
+in `linear_ratio_to_srgb` with an unrolled branchless midpoint search plus a
+1024-entry bucketed 3-step exact refinement (`linear_ratio_to_srgb_hinted`) for
+row-constant opaque coverages.
+
+Invariant:: Output is bit-for-bit identical to the textbook area-average
+formula across all 8 pixel layouts (`L8`/`LA8`/`RGB8`/`RGBA8`/`L16`/`LA16`/
+`RGB16`/`RGBA16`) and both `Light` modes, with zero `unsafe`, zero extra heap
+allocations, and identical per-row cancellation polling. For every valid
+`area in 1..=2^24`, `256 * (2 * area) * (2 * area - 1) <= 2^58 < 2^64` proves
+`exact_recip` exact; for every `coverage <= 255 * 2^24`, `floor_recip_64`
+places `color / coverage` inside `[64 * b, 64 * (b + 2))`, whose sRGB span is
+at most 7 levels everywhere (`LINEAR_BUCKET_LO`), proving the 3-step
+refinement exact.
+
+Performance:: Release-mode throughput on Apple Silicon (`reduce_into`):
+* `4032x3024 -> 2048x1536` `RGB8` `Encoded`: `333.6 ms -> 79.5 ms` (`4.2x`)
+* `4032x3024 -> 2048x1536` `RGB8` `Linear`: `629.1 ms -> 91.0 ms` (`6.9x`)
+* `2048x2048 -> 1024x1024` `RGBA8` `Encoded`: `59.6 ms -> 10.9 ms` (`5.4x`)
+* `2048x2048 -> 1024x1024` `RGBA8` `Linear`: `143.6 ms -> 40.4 ms` (`3.6x`)
+* `2048x2048 -> 1024x1024` `RGBA8` sparse `Linear`: `92.3 ms -> 16.2 ms` (`5.7x`)
+* `4032x3024 -> 720x540` `L8` `Linear`: `304.8 ms -> 14.7 ms` (`20.8x`)
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+sets and nightly `--all-features`); exhaustive tests of `LINEAR_BUCKET_LO`
+across all 1024 buckets, all 65,536 `u16` values, and boundary coverages up to
+`255 * NaturalSize::MAX_PIXELS`; `exact_recip` boundary tests up to
+`NaturalSize::MAX_PIXELS`; `proptest` differential equality against the
+textbook reference across all 8 layouts and both `Light` spaces; Kani symbolic
+proof `linear_ratio_to_srgb_hinted_unit_matches_exact` (plus the two existing
+`resample` Kani harnesses); full `decode`/`animation`/`apng` suites; locked
+`wasm32-unknown-unknown` build; Rust 1.88 MSRV `--locked` check.
+
+Review boundary:: `helen elenchus "perf(display): specialize box reduction and bucketed linear sRGB encoding"`.
+
+== 2026-12-19: Kani symbolic proofs for core Rust invariants
+
+Implemented:: Added 13 `#[cfg(kani)]` symbolic model-checking proofs directly on
+the compiled Rust implementation across `model.rs`, `medium.rs`, `timed.rs`,
+`animation.rs`, `resample.rs`, and `apng.rs`, and declared `cfg(kani)` in
+`[lints.rust] unexpected_cfgs.check-cfg` in `crates/kalos-display/Cargo.toml`.
+
+Invariant:: Symbolic CBMC verification proves, directly against the Rust code
+(zero panics, zero integer overflow) within each harness's stated symbolic
+domain:
+* `Extent::new` admission (`1..=2048`) and `byte_len` (`4..=16 MiB`) over full
+  `u32` axes; `Mode` exact 8-cycle adjacency/invertibility and pairwise
+  distinct shader ids in `0..8`; and `View::crop` exact admission plus nested
+  containment for root axes in `1..=8` with arbitrary `u32` offsets and
+  `Extent` arguments (`model.rs`).
+* `Pages`/`Page` total `u32` admission and `next`/`previous` invertibility; and
+  `Format::sniff` exact offset-zero signature matching and invariance past byte
+  8 over all byte slices of length `0..=10` (`medium.rs`).
+* `TimeBase::new` exact `1..=10^9` admission/refusal taxonomy over full `u32`,
+  and `Cue` `next`/`previous` invertibility up to `Timeline::MAX_FRAMES`
+  (`timed.rs`).
+* `Rect::clip` overflow-free containment and idempotence for screen axes in
+  `1..=4096` with arbitrary `u32` rectangle fields; `Dirty::mark` exact tight
+  per-row and vertical hulls across `H = 4` rows and arbitrary `u32`
+  coordinates (including ignored invalid marks and untouched rows); and
+  `Dirty::clear` exact cancellation boundary, partial-state hull soundness, and
+  resumable completion for a `1x3` canvas with two full-width row marks and an
+  arbitrary vertical clip (`animation.rs`).
+* `linear_ratio_to_srgb` exact nearest-sRGB rounding (ties up) over all 65,536
+  `u16` values (`coverage = 1`) and exact inverse on all 256 `SRGB_TO_LINEAR`
+  entries (`resample.rs`).
+* `apng::over` exact boundary identities (`sa == 0`, `sa == 255`, `da == 0`),
+  nearest-integer output alpha, and overflow-freedom over all 2^64 RGBA8 pixel
+  pairs (`apng.rs`).
+
+Verification:: `cargo kani -p kalos-display --lib --features gif,apng` (13/13
+verified, 0 failures) and `cargo kani -p kalos-display --lib
+--no-default-features` (7/7 verified, 0 failures) with Kani 0.62.0; formatting;
+warning-denied Clippy (stable across all 6 feature sets and nightly
+`--all-features`); full unit/integration tests; locked `wasm32-unknown-unknown`
+builds across 4 feature sets; Rust 1.88 MSRV `--locked` check.
+
+Residual:: Several harnesses verify bounded symbolic domains (`1..=8` root
+crops, `0..=10` sniff prefixes, `1..=4096` clip screens, `1x3` vertical-only
+resumable `Dirty::clear`) to keep CBMC runtime practical; partial horizontal
+`Dirty::clear` hull trims and nonlinear symbolic multiplication/division
+properties (`Extent::fit`, `TimeBase` Galois connection, arbitrary-coverage
+`linear_ratio_to_srgb`, and `apng::over` channel division) remain covered by
+exhaustive/property tests in-repo (plus local untracked Lean 4 notes).
+
+Review boundary:: `helen elenchus "test(display): add Kani symbolic proofs for core invariants"`.
+
+Next:: Migrate Marcellus (`almanaculum` repo) onto the new `decode`/`Animation`
+APIs, decide the uncommitted MP4 inspector direction, and evaluate Wasm
+sandboxing for GIF/APNG ahead of PDF (`PDF_DISPLAY_PLAN.adoc`).
+
+== 2026-12-19: Exact integer linear-light downscaling option
+
+Implemented:: Added `Light` (`Light::Encoded` default, `Light::Linear`),
+`decode_with_light`, and `Animation::render_with_light` backed by an exact,
+platform-independent 16-bit integer sRGB-to-linear table (`SRGB_TO_LINEAR`) and
+single-rounding rational binary-search inverse (`linear_ratio_to_srgb`) in
+`resample.rs`.
+
+Invariant:: `SRGB_TO_LINEAR` (`0 -> 0`, `255 -> 65535`) matches IEC 61966-2-1
+to within 0.9 LSB across `0..=255`, is strictly increasing, and is discretely
+convex everywhere (`2 * T[i + 1] <= T[i] + T[i + 2]`). `linear_ratio_to_srgb`
+selects the nearest sRGB level directly from the exact rational mean
+`color / coverage` by comparing `coverage * (T[k] + T[k + 1]) <= 2 * color`
+with no intermediate rounding and no division (ties rounded up), is monotone
+over all 65,536 `u16` values, and is an exact inverse on every table entry.
+Doubled premultiplied color accumulators and midpoint products stay below 2^49
+in `u64` up to `NaturalSize::MAX_PIXELS`, uniform colors with transparent
+neighbors round-trip without bleed across all 256 levels, and downscaling
+commutes with all 8 EXIF orientations. Sources within `bound` are never
+resampled; switching `Light` on `Animation` costs zero recomposition.
+
+API decisions:: Additive public types/methods: `Light` (`Encoded`, `Linear`),
+`decode_with_light` (under `decode`), and `Animation::render_with_light` (under
+`gif` or `apng`). Existing `decode`, `Animation::render`, and
+`Animation::render_into` default to `Light::Encoded` with no breaking changes
+and no new dependencies.
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+combinations and nightly `--all-features`); full test matrix across all 6
+feature sets; locked `wasm32-unknown-unknown` builds across 4 feature
+combinations; Rust 1.88 MSRV `--locked` check. Exhaustive tests check all 256
+table entries, all 65,536 `u16` linear inputs, and all 32,896 unordered opaque
+pairs (including the `(1, 92) -> 65` single-rounding boundary), weighted-alpha
+fractional cases and exact tie-upward cases, checkerboard darkening avoidance
+(`128` encoded vs `188` linear), constant-color/no-bleed across all 256 levels,
+discrete Jensen monotonicity (`proptest`), EXIF orientation commutativity
+across all 8 orientations, and zero-recomposition switching for GIF and APNG.
+
+Residual:: 16-bit source channels still narrow to 8-bit before table lookup to
+keep one uniform sRGB table and match `decode`'s 8-bit sample contract.
+
+Review boundary:: `helen elenchus "feat(display): add exact integer linear-light downscaling option"`.
+
+Next:: Formalize the concrete 256-entry sRGB table and APNG `over` arithmetic
+in Lean 4 (`docs/miscellany/lean/`).
+
+== 2026-12-19: Reusable frame and scratch buffers for Animation playback
+
+Implemented:: Added `Animation::render_into(cue, bound, &mut reuse, cancel)`
+alongside `resample::reduce_into`, retained downscaling row accumulators
+(`sums`, at most 64 KiB) on `Animation`, and bundled APNG's row buffer and
+64 KiB rolling `StreamingDecoder` verify window into reusable `apng::Scratch`.
+
+Invariant:: `render_into` produces byte-for-byte identical `Raster` output to
+`render` while taking ownership of `reuse`'s heap allocation on success. On any
+refusal (`Page`, `Cancelled`, `Exhausted`, `Invalid`), `reuse`'s capacity never
+shrinks (it may grow to `fit.byte_len()` if output writing started before
+cancellation), and `reuse` is cleared whenever an error occurs after output
+writing begins so partial pixels are never exposed. Steady-state playback with
+a recycled pixel buffer performs zero pixel-buffer, downscaling-sum, or APNG
+verify-window reallocations.
+
+API decisions:: Additive public method `Animation::render_into(&mut self, cue:
+Cue, bound: Extent, reuse: &mut Vec<u8>, cancel: Cancel<'_>) -> Result<Raster,
+Refusal>`; `Animation::render` delegates to `render_into`. No breaking changes
+and no new dependencies.
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+combinations and nightly `--all-features`); full test matrix across all 6
+feature sets; locked `wasm32-unknown-unknown` builds across 4 feature
+combinations; Rust 1.88 MSRV `--locked` check; runtime-killed mutation pass on
+buffer-reuse and error-clear guards. Pointer-identity tests verify zero
+reallocation for `reuse` and `sums` across exact-fit and downscaled GIF/APNG
+playback, `reuse` stability and undersized-buffer growth/reuse across
+cancellation polls in both output paths, every overlap poll in `reduce_into`,
+and `apng::Scratch` row/verify window reuse across repeated paints.
+
+Residual:: `png::Decoder` (configured with `PNG_LIMIT_BYTES`) and
+`png::StreamingDecoder` (whose 64 KiB rolling verify window is now reused via
+`apng::Scratch`) still allocate their per-frame inflate decompressor state
+inside `png 0.18.1`; steady-state GIF playback via `render_into` performs zero
+heap allocations per frame.
+
+Review boundary:: `helen elenchus "perf(display): reuse frame and scratch buffers in Animation"`.
+
+Next:: Marcellus migration onto `decode` and `Animation::render_into`, plus ISO
+BMFF sample timelines once the uncommitted MP4 draft is settled.
+
+== 2026-12-19: Bounded canvas checkpoints for Animation scrubbing
+
+Implemented:: Shared canvas checkpoints inside `Animation` (accelerating both
+GIF and APNG backward scrubbing) within the existing 64 MiB composite budget,
+plus locked `wasm32-unknown-unknown` build enforcement in CI and exact
+`Timeline` `u64::MAX` boundary tests (`99fa8da`).
+
+Invariant:: `4 * (canvas + largest_restore) + checkpoints.len() * 4 * canvas <=
+64 MiB`, capped at 16 exact-capacity (`Box<[u8]>`) snapshots. Each checkpoint
+stores `Held::Beneath(frame)` (canvas state after frame `frame - 1` is
+disposed, plus its `dirty_rows` range and anchor work), so no restore buffer is
+needed. Checkpoints are captured only after at least 8 non-restoring frames and
+4 canvas-copies of decoded replay work (actual GIF pixels emitted or APNG frame
+rows/pixels, excluding restoring frames) have built up, and only when remaining
+render fuel is at least twice a canvas copy so capture itself completes without
+exhausting (its row copies charge the render's 2^30 budget, and any subsequent
+exhaustion keeps progress and resumes). With no resumable held state, untested
+cover trials still run above the selected checkpoint before falling back to it,
+so an opaque frame beyond a corrupt frame remains reachable. When full,
+eviction reuses the buffer of the slot whose removal creates the smallest
+merged replay-work gap (and advances single-slot caches on a power-of-two
+schedule), removing the slot before mutating its buffer so cancellation never
+leaves a partial entry. Restoring a checkpoint tracks progress in
+`Held::Loading { frame, rows }` row by row under the 2^30 work budget and
+cancellation polling, maintaining `Dirty` hulls on every row so mid-load
+cancellation or scrubbing earlier stays exact.
+
+API decisions:: None; purely internal to `Animation` with no breaking changes
+and no new dependencies.
+
+Verification:: Formatting; warning-denied Clippy (stable across all 6 feature
+combinations and nightly `--all-features`); full test matrix across all 6
+feature sets; `wasm32-unknown-unknown` builds across 4 feature combinations;
+Rust 1.88 MSRV `--locked` check; runtime-killed mutation pass on checkpoint
+guards. Tests verify 200-frame GIF and 64-frame APNG backward scrubs, 64 MiB
+slot-count boundaries (0, 2, 3 slots), 4-slot and 1-slot thinning, cancel at
+every poll during capture, load, and mid-load scrub-back, budget exhaustion
+mid-load, and checkpoint survival after a corrupt later frame.
+
+Residual:: Single-frame 64 MiB canvases (4096x4096) have zero spare budget for
+checkpoints and still replay from the latest independent frame.
+
+Review boundary:: `helen elenchus "perf(display): add bounded canvas checkpoints for scrubbing"`.
+
+Next:: Marcellus migration onto `decode` and `Animation`, plus ISO BMFF sample
+timelines once the uncommitted MP4 draft is settled.
+
+== 2026-12-19: APNG animation backend
+
+Implemented:: New `apng` feature (pinning `png = 0.18.1`, already in the lock)
+adds animated PNG (`acTL`/`fcTL`/`fdAT`) as the second backend behind
+`Animation` via an internal `Backend` enum while keeping `gif` dependency-free.
+`Animation::open` accepts `Format::Png` with `acTL` before `IDAT` and refuses
+plain still PNGs as `Unsupported` without copying the input, leaving `decode`
+untouched for still PNGs and default `IDAT` images.
+
+Invariant:: `render(k)` equals playing frames `0..=k` in any order and after
+cancellation at any poll or work-budget exhaustion. `Held::Part` records
+completed rows and covered pixels so resuming `BlendOp::Over` or Adam7 never
+double-blends a row; permanent paint errors reset `Held::Nothing` so later
+seeks can skip a corrupt restoring overlay; fresh restoring frames before the
+target are skipped without decoding. Whole-canvas non-restoring frames using
+`BlendOp::Source` or opaque color types start as `Cover::Covers` from headers
+alone; translucent `BlendOp::Over` candidates start `Untested` and learn on
+first draw. Frame 0 `DISPOSE_OP_PREVIOUS` normalizes to clear per the APNG
+spec, and ancillary chunks are permitted between `fdAT` chunks of one frame.
+`BlendOp::Over` uses exact integer straight-alpha Porter-Duff arithmetic with
+unrounded weights `ws = 255 * sa`, `wd = da * (255 - sa)`, `w = ws + wd`, alpha
+`(w + 127) / 255`, and channel `(sc * ws + dc * wd + w / 2) / w` (nearest, half
+up). 16-bit samples narrow as `(sample + 128) / 257`, matching `decode`. Delays
+with `den == 0` use 100 and `<= 10 ms` clamp to 100 ms; `Timeline` uses the LCM
+of reduced denominators when it fits `10^9` ticks/s and `u32` ticks, otherwise
+the largest decimal base in `10^9..=10^4` fitting `u32` ticks, rounding
+cumulative Q64.64 boundaries so long timelines do not drift. Axes cap at 16384
+(`Dimensions`), canvas plus largest restore caps at 64 MiB (`Exhausted`), and
+`Index` stores only per-frame byte spans (no per-chunk vector). Frames decode
+row by row via a lazy zero-copy single-frame reader with a 512 KiB `png` limit,
+incremental 16 KiB `fdAT` CRC verification, rolling 64 KiB `StreamingDecoder`
+zlib end and Adler-32 verification across chunk boundaries bounded to the exact
+filtered scanline byte count of the frame (rejecting excess or short inflated
+streams permanently as `Invalid`), work-budget charging on every chunk, slice,
+row, pixel, and verified byte against the 2^30 render budget, cancellation
+polling, and `catch_unwind` containment as `Backend`.
+
+API decisions:: No breaking changes. `Animation` is now exported under
+`any(feature = "gif", feature = "apng")`; `Animation::open` accepts APNGs under
+`apng` and refuses still PNGs as `Unsupported`. Direct optional pin `png =
+0.18.1` (default-features off; adds only the direct dependency edge in
+`Cargo.lock`, no new crates).
+
+Verification:: Formatting; warning-denied Clippy on stable and nightly across
+`--no-default-features`, `gif`, `apng`, `decode`, `gif,apng`, and
+`--all-features`; `wasm32-unknown-unknown` builds for default, `gif`, `apng`,
+and `gif,apng,decode`; Rust 1.88 MSRV `--locked` check. `png` encoder oracle
+proptest checks random seek orders, bounds, separate default images, and
+cancellations; tests cover all color types, 1/2/4/8/16-bit depths, `tRNS`,
+Adam7 interlacing, multi-`fdAT` frames, rational timing and fallbacks,
+cancel-at-every-poll (`trip`) for sequential and Adam7 `Over`, budget
+exhaustion/resumption, and corrupt payloads/CRCs. 25 of 25 guard mutants killed.
+
+Residual:: Corrupt `fdAT` zlib or CRC errors are discovered on first render of
+that frame rather than in `open`; Wasm targets abort on codec panic because they
+do not unwind; seeking backwards without a sync frame still replays from the
+latest independent frame.
+
+Review boundary:: Three-commit stack on `dev`: `refactor(display): extract
+Animation backend seam`, `feat(display): add APNG animation`, and
+`test(display): add APNG oracle and format coverage suite`.
+
+Next:: Backward-scrub canvas checkpoints, Marcellus migration, and ISO BMFF
+sample timelines.
+
+== 2026-12-19: In-house GIF animation
+
+Implemented:: `Format::Gif` is `Medium::Animated`; the dependency-free `gif`
+feature adds `Animation`, an in-house codec (Chromium's choices where browsers
+differ) and a compositor rendering any `Timeline` frame within a bound.
+
+Invariant:: `render(k)` equals playing frames `0..=k`, in any order and after
+any cancellation. Seeks start at the latest frame needing no history and
+continue held composites, so playback draws each frame once; restoring frames
+before the target are skipped. `Held` names the canvas state; steps are
+idempotent over a prefix, so cancellation or exhaustion keeps completed ones.
+Saves, restores, clears, and searches spend 2^30 units per render, every row
+visited charged. `open` caps canvas plus largest restore at 64 MiB.
+
+API decisions:: Breaking: `Refusal::Page` also covers a foreign cue, with a new
+message, and `decode` refuses GIF as `Unsupported`. New: `Format::Gif`,
+`Medium::Animated`, `Animation` (`open`, `natural`, `timeline`, `render`), which
+owns its source and is `Send`. Test-only: `gif = 0.13.3` as `gif-oracle`, with
+`weezl 0.1.12`.
+
+Verification:: Formatting; Clippy on nightly, 1.92, 1.100; 1.88 check; 32, 69,
+and 81 tests with no features, `gif`, `decode`; wasm. A gif-crate oracle checks
+random seek orders against playing from the start; a test-only trip cancels at
+every poll; small budgets force exhaustion and resumption; counters pin draws,
+clears, saves, and polls. 31 of 33 mutants die; two are equivalent.
+
+Review:: Two adversarial rounds and four Helen blocks (seek and disposal
+amplification, an unbounded index, uncharged scans, cancellation progress, size
+1 widening, docs, tests); all fixed.
+
+Residual:: Decoding is bounded by codes read, as in browsers; seeks beyond one
+budget take several renders; a deadline shorter than one step never finishes.
+
+Review boundary:: `helen elenchus "feat(display): add GIF animation"`.
+
+Next:: Backward-scrub checkpoints, APNG, then ISO BMFF sample timelines.
+== 2026-12-19: Clockless timeline
+
+Implemented:: The default core gains `timed`: `TimeBase` (1 to 10^9 ticks per
+second), `Repeat` (`Forever` or total `Plays`), `Timeline` (1 to 65,536 frames
+of positive integer duration), and `Cue`, a frame position only a timeline
+mints. The host passes the `Duration` elapsed since playback began; `frame_at`
+answers the frame due and `wake` when that answer next changes. The rule is pure
+and builds for `wasm32-unknown-unknown`.
+
+Invariant:: The library reads no clock and schedules nothing. Frame times are
+exact ticks; the one rounding is per query, `ticks` down and `elapsed` up to the
+nanosecond, so `ticks(d) >= k` exactly when `d >= elapsed(k)`,
+`ticks(elapsed(k)) == k` because a tick is at least a nanosecond, and nothing
+accumulates. Following `wake` from any instant visits every frame in turn.
+`next_change` is the least tick at which `at` differs; within a play the answer
+is the frame whose span contains the position, and once every play has ended the
+last frame is held for good. `ticks` saturates at `u64::MAX`, 584 years at the
+fastest base, after which every answer stands still.
+
+API decisions:: New: `TimeBase` (`new` refuses 0 as `Invalid` and more than 10^9
+as `Unsupported`; `CENTISECONDS` for GIF), `Repeat`, `Timeline` (`new` refuses
+no frames as `Invalid` and more than 65,536 as `Exhausted`; `span` returns
+`None` for a cue of another length rather than panicking), and `Cue`, whose
+`next` and `previous` return `None` at either end, like `Page`. No existing API
+changes.
+
+Verification:: Formatting passes. Warning-denied
+workspace/all-target/all-feature Clippy passes on rustup nightly, 1.92.0, and
+Homebrew 1.100.0, and `cargo +1.88.0 check -p kalos-display --all-targets
+--all-features --locked` passes. The 11 timeline tests check the conversion's
+Galois connection both ways, including probes within two microseconds of every
+wake, that on-time wakes visit every frame in order, that `next_change` is the
+least change, that spans tile each play, that finite playback holds its last
+frame, the exact NTSC hour against 39.56 s of drift from summed 33 ms frames,
+and the refusals. The default library builds for `wasm32-unknown-unknown`.
+
+Review:: An adversarial review found that on-time wakes could skip frames above
+10^9 ticks a second (P2, so `TimeBase` is bounded there) and that the Galois
+test checked only one direction (P3, sharpened). Helen's review noted the
+saturation horizon, now documented.
+
+Proof models:: `Timed.lean` now names its Rust counterparts and adds
+`wake_galois` (the conversion's Galois connection) and `atLoop_periodic`; both
+build on Lean 4.31.0 with standard axioms. Definitions match the Rust by
+inspection; no refinement proof links them.
+
+Review boundary:: `helen elenchus "feat(display): add clockless timeline"`,
+split from the GIF animation slice to fit Helen's 3000-line budget.
+
+Next:: GIF animation on this timeline.
+== 2026-11-28: Medium contract and fit-on-decode
+
+Implemented:: The default core gains a dependency-free medium model: `Format`
+(JPEG, PNG, PDF by offset-zero signature), `Medium`, `Source` admission (8 MiB
+cap, then signature), `Pages` and `Page`, `NaturalSize` (at most 2^24 pixels),
+`Extent::fit`, `Cancel` over a host-owned `AtomicBool`, and the closed `Refusal`
+taxonomy. With `decode`, stills beyond the caller's bound are reduced by a
+private integer area-average filter instead of refused, `measure` returns a
+still's oriented natural size from headers alone, and `decode_exact` decodes a
+still within a bound without resampling. Every call into codec code runs under
+one panic guard, and a JPEG is first scanned by our own header walk. PDF sources
+refuse as `Unsupported` until the contained renderer exists.
+
+Invariant:: Zero pages and out-of-range pages are unrepresentable; navigation
+past either end returns `None` and must not restart rendering. A source within
+the bound decodes byte for byte as before. A reduction reads the decoder's
+buffer in place, narrows 16-bit samples to 8-bit as the image crate does, then
+averages premultiplied encoded sRGB with exact integer weights and one rounding
+per channel, and zeroes fully transparent RGB, so output is platform-independent
+and equals orient-then-fit. `measure`, `decode`, and `decode_exact` share one
+header step, parameterized by its axis limits. For a JPEG it starts with our
+walk, which mirrors zune's marker loop: no frame refuses as `Invalid`, and more
+than 1024 segments before the first scan or more than 100 scans as `Exhausted`,
+before the codec runs. Scans are counted by the walk before the first scan,
+which skips header payloads as the codec does, and from it on as every `FF DA`
+pair followed by bytes that could be a scan header zune accepts: a local
+superset of `parse_sos` (`headers.rs:302-433`), whose failure ends decoding at
+every caller. The count never falls below the scans the codec parses, so its own
+limit of 100 is unreachable, and random bytes match about once per 2^42. The
+walk reads the stored size from the frame header and refuses an axis beyond the
+caller's limit there, before a scan header is required. Zune re-sorts pending
+extended-XMP segments after every header marker, and restarts its MCU-row loop
+at every further scan of a sequential stream whose first scan omits components,
+with no scan cap. Then an axis beyond 16384, more than 2^24 pixels, or an
+overrun of the 64 MiB decode budget refuses before pixel decoding allocates; an
+empty axis in a header refuses as `Invalid`. The budget covers the decoded
+buffer and, for a progressive JPEG or one whose first scan omits components, an
+upper bound on zune-jpeg's whole-image coefficient planes. Other codec internals
+remain outside it. Library-owned memory peaks, on a reduction, at the decoded
+buffer, the 16 MiB fitted raster, and a 64 KiB row of sums; within the bound, at
+the typed decode (at most 32 MiB) plus its RGBA8 conversion. Conversion precedes
+orientation, so a quarter turn holds two RGBA8 rasters after the larger buffers
+are freed. A panic unwinding out of codec code refuses as `Backend`; under
+`panic = "abort"` it still aborts, and the panic hook still prints the codec's
+message. A reduction polls cancellation before each source row it reads, and
+`decode` checks it last immediately before the result is built; a flag set later
+still returns success, and the host drops late results by its own correlation.
+`Invalid` covers what a codec rejects: zune-jpeg runs non-strict, so a baseline
+stream cut short decodes with its missing rows filled gray. The library still
+accepts no paths, URLs, clocks, callbacks, or GPU handles; `Debug` discloses
+format, length, and dimensions only.
+
+API decisions:: Breaking: `decode(&[u8]) -> Result<Raster, DecodeError>` is now
+`decode(Source, Extent, Cancel) -> Result<Fitted, Refusal>`. `Fitted` owns the
+`Raster` and reports the oriented `NaturalSize` for captions. `DecodeError` is
+removed in favor of `Refusal`: `ResourceLimit` became `Exhausted`,
+`InvalidImage` became `Invalid`, and image-crate unsupported-feature errors now
+refuse as `Unsupported`. `MAX_ENCODED_BYTES` moved to the default core; its path
+is unchanged. New: `measure(Source) -> Result<NaturalSize, Refusal>` and
+`decode_exact(Source, Extent, Cancel) -> Result<Raster, Refusal>`. The latter
+holds the bound to the oriented size and applies it as the header axis limits
+before the pixel and memory budgets, so a larger source refuses as `Dimensions`
+and nothing is reduced; a source whose stored size fits but whose oriented size
+does not refuses, and the reverse decodes. A stored axis beyond the limit
+refuses as `Dimensions` from the JPEG frame header or PNG `IHDR` alone; where
+only orientation decides, a damaged stream refuses as `Invalid`. Decoder axis
+limits rose from 2048 to 16384, a private cap for stills: pinned zune-jpeg
+0.5.15 rounds subsampled grayscale MCU counts as `(width + 7) / 8` in `u16`
+(`src/mcu.rs:134`), which panicked under overflow checks at 65535 pixels wide.
+`NaturalSize` stays axis-free for paged media. A 16-bit PNG whose decoded buffer
+exceeds 64 MiB refuses as `Exhausted`, as does a progressive RGB JPEG beyond
+about 7.4 megapixels: the budget counts 3 output bytes per pixel and 6
+coefficient bytes per padded pixel. A sequential JPEG whose first scan carries
+every component decodes up to 2^24 pixels; one whose first scan omits components
+holds whole-image planes within the budget. The scan cap equals the codec's
+progressive limit, 100, so too many scans always refuses as `Exhausted`;
+`Invalid` stays for malformed scan data. `kalos-gallery` still refuses sources
+beyond 2048 per axis, because it renders the complete source; it now does so
+with one `decode_exact` call, so oversized input whose JPEG frame header or PNG
+`IHDR` is intact refuses for dimensions, before any later damage or the memory
+budget is seen. `RasterError` and `GpuError` are unchanged. Alma's call site
+migrates when it next selects a Kalos source object.
+
+Dependency:: `zune-jpeg = 0.5.15` (MIT OR Apache-2.0 OR Zlib) is now an exact,
+optional direct dependency under `decode`. It was already in the lock through
+`image`, whose own requirement (`0.5.5`) would let a consumer resolve a newer
+release. `src/jpeg.rs` mirrors this version's marker loop, so the pin makes
+every consumer, including Alma with its own lockfile, resolve the audited
+codec. It enables no features of its own; the resolved feature set (`default`,
+`std`, `x86`, `neon`, all from `image`) is unchanged, and the lockfile gains
+only the edge from `kalos-display`.
+
+Verification:: Formatting passes. Warning-denied
+workspace/all-target/all-feature Clippy passes on Homebrew stable 1.100.0,
+nightly 1.102 (2026-11-11), and 1.92.0; dependency-free all-target Clippy
+passes. Display tests pass with no default features (20) and with `decode` (69);
+the workspace all-feature suite passes. `cargo +1.88.0 check -p kalos-display
+--all-targets --all-features --locked` passes. The converter's Pandoc 3.14
+accent drift, which failed identically on an export of `711109d`, was fixed
+separately in `d86ab86`. A gallery rerun on `HNCH2NUXUAAeWBR.jpg` reproduces all
+32 renders and the contact sheet of `build/optical-study-01` byte for byte.
+Mutating 16-bit narrowing, LA alpha, premultiplication, or the quarter-turn
+transpose each fails the decode suite. Restoring the former axis limit
+reproduces zune-jpeg's `attempt to add with overflow` at `mcu.rs:134`; removing
+the final cancellation check or measuring after decode each fails its regression
+test. Removing the coefficient budget, its MCU padding, the decoded buffer term,
+the APP0 consumption quirk, or the first-scan check, or polling per output row,
+each fails its regression test. The APP0 quirk is also checked against the
+codec: it refuses the length-6 stream and accepts length 7. A differential
+property compares the scan with zune-jpeg's own header parse over encoder
+output, swapped SOF markers, rebuilt component counts and sampling, inserted
+APPn, fill, junk, and APP0 length edges: wherever the codec accepts, the scan
+finds the same component count and never calls a progressive frame sequential.
+The codec accepted 39% of 512 mutated streams, and 20,000 cases found no
+counterexample. Breaking SOF2 detection, fill-byte handling, or the component
+count fails it. The property also checks the walk's segment count against
+inserted segments. zune-jpeg panics (`mcu_prog.rs:102`, index out of bounds) on
+a progressive one-component frame with Adobe YCCK metadata, also at HEAD inside
+the former 2048 cap; that stream now refuses as `Backend` at 8 x 8 and 4096 x
+1024. 1024 header segments are admitted and 1025 refused; 100,000 extended-XMP
+segments refuse in under a millisecond, where the codec's header parse took 152
+ms for 8,000 and grows quadratically. Removing the guard, the segment cap, or
+the scan exemption from the count fails its regression test. A sequential 16384
+x 448 stream whose first scan omits components, followed by 698,998 scan headers
+of two entropy bytes each in 8 MiB, decoded in a release build after 1,110 s,
+262 s of it CPU (0.39 ms of CPU per scan, linear in the scan count); with the
+scan cap it refuses as `Exhausted` in 4.5 ms. 100 scans are admitted and 101
+refused as `Exhausted` from `measure` and `decode`, a valid all-zero progressive
+stream decodes at 100 scans and refuses at 101, and `FF DA` pairs in COM and
+APPn payloads before the first scan, as in a photo whose EXIF carries a
+thumbnail, are admitted and decode. `decode_exact` refuses a 4096 x 4096 RGBA16
+PNG header as `Dimensions`, which `decode` refuses as `Exhausted`, bounds the
+oriented size both ways, and matches `decode` byte for byte within the bound;
+the gallery reports its dimension message for that header and for damaged
+oversized input, creating no output. Counting payloads before the first scan,
+the former cap of 128, or ignoring the bound or the oriented check each fails
+its regression test. A 64 x 48 JPEG followed by a 6 MiB seeded noise trailer
+carrying over 300 bare `FF DA` pairs is admitted and decodes identically;
+acceptable scan headers after EOI still count to the cap. For all-zero
+progressive streams of 1 to 140 scans with random trailers, the codec never
+reports too many scans on a stream we admit, and we refuse only above 100; a
+proptest shows the count is at least the number of scan headers inserted among
+arbitrary filler. Oversized JPEG frames with a truncated scan header refuse as
+`Dimensions` from `decode_exact`, `measure`, `decode`, and the gallery, and the
+differential property checks the walk's stored size against zune's. Counting
+every pair, dropping the early frame check, a predicate narrower than the
+codec's, or swapped dimensions each fails its regression test. Timings come from
+a heavily loaded machine. Explicit GPU tests and windowed Alma were not run.
+
+Residual:: Deliberately outside any bound here: the image crate's transient
+copies of the input and of JPEG metadata, up to about 8 MiB each, across up to
+three decoders in turn; progressive CPU cost of up to 100 scans over the
+coefficient grid, bounded but not interruptible; and codec panics, contained
+only under unwinding. The YCCK panic and the extended-XMP quadratic parse both
+predate this slice: the panic reproduces at `d86ab86` inside the former 2048
+cap, and at `d86ab86` the extended-XMP header parse took 6 ms, 19 ms, 0.46 s,
+and 1.41 s for 1,000 to 8,000 segments.
+
+Proof models:: Core-Lean models of `fit`, pages, the reduction, sniffing, and
+the host work slot build on Lean 4.31.0 under the ignored
+`docs/miscellany/lean`. Their definitions match this code by inspection; no
+refinement proof links them yet, and they are not part of this commit.
+
+Review repair (2026-12-19):: A fresh gate review blocked the candidate on two
+findings, both valid. The walk refused an oversized axis before an empty one, so a
+16385 x 0 JPEG refused as `Dimensions` where PNG and the contract say
+`Invalid`; it now refuses an empty axis first, and the zero-axis test covers
+both orders for both codecs through `measure`, `decode`, and `decode_exact`.
+The header-payload exemption test planted bare `FF DA` pairs that the scan
+predicate rejects anyway, so it could not fail; each payload now holds 150
+complete scan headers, and counting from the start of the file fails it;
+dropping the walk's empty-axis check fails the zero-axis test. `measure` is documented as
+decoding no pixels rather than reading headers only, since a JPEG's preflight
+reads the whole input once.
+
+Review boundary:: `helen elenchus "feat(display): add medium contract and fitted decode"`.
+
+Next:: The contained decoder ABI codec, then the Hayro Wasm guest.
+
+== 2026-10-10: Gallery publication
+
+Implemented:: `kalos-gallery`, a `gpu`-feature binary, renders the complete
+source and up to three explicit crops in every mode: at most 32 GPU-rendered
+PNGs, a contact sheet, and an offline index with a keyboard-operable comparison
+slider. The browser selects renders; it never executes shaders. On Unix, input
+opens nonblocking through `libc` (already in wgpu's graph) and is accepted only
+as a regular-file descriptor, so a FIFO cannot stall the run.
+
+Invariant:: `index.html` is the completion marker. It is published last by an
+exclusive, atomic hard link from a fully written and fsynced pending file and
+never replaces an existing index. A pending file the run did not create is
+preserved. Every PNG is encoded in memory, so its trailer cannot fail silently,
+then written exclusively in a new directory and synced. Directory durability is
+not claimed.
+
+Evidence:: `build/optical-study-01` holds the browser-checked gallery of
+`../alma/assets/HNCH2NUXUAAeWBR.jpg`. The publication run
+`build/optical-study-02` and a rerun of this candidate reproduce its 32 renders
+and contact sheet byte for byte. Unit tests pin publication, CLI bounds,
+nonblocking FIFO rejection, aspect fitting, premultiplied contact tiles, and
+the index mode list. A loopback browser check confirmed complementary
+comparison clips.
+
+Review boundary:: `helen elenchus "feat(display): Add optical comparison gallery"`.
+It is split from library commit `9e135c0` to fit Helen's 3000-line budget.
+
+Lint fix:: Clippy's `future_not_send` proof for `Renderer::new` exceeded the
+default recursion limit inside wgpu-core's registries; nightly 1.101 denies
+that as `recursion_depth_exceeding_limit` (rust-lang/rust#159228).
+`Renderer::new` now holds no wgpu handle or options temporary across an await,
+so the proof ends at wgpu's `WasmNotSend` future bounds. wgpu documents that
+neither `Instance` nor `Adapter` has to be kept alive. API and output are
+unchanged.
+
+Next:: The PDF/document display boundary is the next slice.
+
+== 2026-09-08: PDF display boundary investigation
+
+Request:: Extend the existing Kalos image display in Alma to PDF display.
+`PDF_DISPLAY_PLAN.adoc` records the invariants, inspected renderer choices,
+source-intake constraints, and proposed implementation sequence.
+
+Finding:: The existing single image worker preserves ownership through
+cancellation but cannot preempt synchronous decoding. The current Hayro API
+does not supply caller execution or allocation budgets. PDF parsing/rendering
+therefore needs a separate containment boundary before production integration.
+
+Status:: The owner has been asked to choose the recommended host-owned Wasm
+renderer or a native helper with an OS sandbox and platform packaging policy.
+Implementation waits at this architecture decision. Source inspection confirms
+Alma already has Wasmtime fuel, epoch interruption, and store-limit machinery.
+No renderer dependency, public API, capability, or runtime behavior changed.
+The earlier library/intake pending-acceptance entries below are historical:
+Alma's current intake record confirms Kalos `9e135c079b8785838be3830cb003fd9b46ad1656`
+and Alma intake `fa010c04` were committed after their respective Helen gates.
+
+Next:: Resolve the renderer boundary, then implement and verify the complete
+isolated PDF byte-to-raster slice described in `PDF_DISPLAY_PLAN.adoc`.
+
+Verification:: Helen committed the documentation candidate as `ec67a3c` with
+subject `docs(display): Plan contained PDF finder rendering`. Formatting,
+strict workspace/all-target/all-feature Clippy, and workspace all-feature tests
+passed in the staged verification checkout. The complete independent review
+was read and passed without actionable findings. Its inability to inspect
+sibling Alma and downloaded Hayro source is a review-scope limitation; both
+were inspected directly in this investigation. No PDF execution or visual
+acceptance was performed. This receipt is a post-commit progress addendum.
+
+== DISPLAY-1 and KALOS-1: bounded image catalogue and Alma adapter
+
+Invariant:: The caller owns file authority and scheduling. Kalos owns bounded
+pixels, source-borrowing crops, a closed eight-mode shader catalogue, and shared
+uniform encoding. The default core has no runtime dependencies; optional decode
+accepts JPEG/PNG bytes and optional GPU owns an exclusive native readback device.
+See `crates/kalos-display/README.md` for bounds, color, lifecycle, and intake.
+The existing document converter retains its behavior and CLI.
+
+Alma integration:: The owner requested a real plugin in the file search pane.
+`kalos_display::alma` owns registration WAT, manifest, and a Bevy UI fragment;
+compute and UI adapters share one filter kernel. The guest registers the fixed
+host provider once through WIT 0.2.11 and default-deny `finder.preview_image`.
+It receives no selected path, bytes, input, shader, or GPU handles. Alma owns
+selection, read/decode, cancellation, lifecycle correlation, native mode input,
+and its existing render device. No Bevy dependency enters Kalos. The active
+integration source record is `../alma/docs/audit/2026-09-07-kalos-finder.adoc`.
+
+API decisions:: `View::shader_uniform` serializes only validated crops and
+extents; `Extent::shader_output` encodes the closed mode vocabulary.
+`Raster::into_rgba` transfers its allocation to the host; `Mode::next` and
+`previous` provide total catalogue navigation. No existing Kalos API is broken.
+
+Retired approach:: wgpu's `create_buffer_init` mapped internally and panicked
+in the destroyed-device test before error scopes could return the failure.
+Uniform upload uses an unmapped buffer and `queue.write_buffer`. The real GPU
+regression proves a typed failure followed by permanent renderer retirement.
+
+Verification:: Formatting and warning-denied workspace/all-target/all-feature
+Clippy pass. Workspace all-feature tests, the dependency-free core suite, and
+Rust 1.88 locked all-target/all-feature compilation pass. Explicit real-GPU
+tests pass for all modes, identity, crop isolation, alpha, odd extents,
+repeatability, and device-loss retirement. Alma separately validates the Bevy
+fragment's imported vertex layout, bindings, and host uniform size with Naga;
+its actual packaged-component finder tests cover default denial and lifecycle.
+Windowed Alma evidence remains pending in its own progress record.
+
+Review boundary:: `helen elenchus "feat(display): Add bounded raster shader catalogue"`.
+The first combined library/gallery candidate exceeded the normal 3000-line
+budget before review. This library candidate remains separate from gallery
+production and publication. The earlier library review passed without P1/P2
+findings; the shared shader and Alma module require renewed review. The native
+`pop_error_scope` implementation returns a ready future, resolving the earlier
+nested-executor observation. Human risk acceptance for dependency, lockfile,
+manifest, and new public API changes remains pending; it has not been inferred
+from the owner's request to continue integration.
+
+Next:: Complete the planned Alma windowed verification and publish the
+already-built optical comparison gallery as its separate review-sized slice.
+
+== 2026-09-07: Reviewed source intake for Alma
+
+Boundary:: The staged library contains the decoder, model, shared shader
+definitions, Alma fragment, component WAT, and manifest together. Its consumed
+source files match the active checkout. Gallery-only work remains unstaged.
+Alma's source selection must wait for the library commit, then use a clean
+detached sibling checkout at its full object ID. No Cargo path or worktree lock
+authenticates file contents; intake must verify both HEAD and cleanliness.
+
+Verification:: The 17:12 UTC Helen run with the existing library subject passed
+formatting, strict workspace/all-target/all-feature Clippy, the workspace
+all-feature suite, and read-only review with no P0/P1/P2 findings. On the exact
+staged verification checkout, locked tests passed with no default features
+(7 tests), decode only (11 tests), and explicit ignored GPU tests (2 tests).
+`cargo +1.88.0 check --workspace --all-targets --all-features --locked` passed.
+Staged and working-tree diff hygiene passed.
+
+Review assessment:: Uniform encoding already has a Naga size/offset assertion;
+the two-array byte flattening preserves that 32-byte layout. Alma owns the
+Bevy fragment binding/layout test because it owns the imported vertex contract.
+Error scopes drain in LIFO order with backend-failure precedence. These are
+non-blocking observations, not unresolved correctness findings.
+
+Status:: Helen paused before commit for human acceptance of lockfile,
+dependency, manifest metadata, and new public API changes. No source object has
+been selected for Alma yet, and no performance comparison uses this unfinished
+intake. After acceptance, finish the library commit, record its full object in
+Alma's supply-chain notes, disable Cargo defaults explicitly, and verify the
+complete selected source before frame-cost attribution.
