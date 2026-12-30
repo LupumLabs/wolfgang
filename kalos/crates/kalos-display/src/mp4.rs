@@ -603,7 +603,8 @@ fn parse_mdhd(payload: &[u8]) -> Result<Option<(u32, u64)>, Refusal> {
 }
 
 const fn parse_hdlr(payload: &[u8]) -> Result<Option<FourCc>, Refusal> {
-    if payload.len() < 12 {
+    // ISO/IEC 14496-12 HandlerBox: FullBox(4) + pre_defined(4) + handler_type(4) + reserved(12) = 24 bytes minimum.
+    if payload.len() < 24 || payload[0] != 0 {
         return Err(Refusal::Invalid);
     }
     Ok(Some(FourCc([
@@ -953,6 +954,29 @@ mod tests {
         assert_eq!(summary.major_brand, FourCc(*b"isom"));
         assert_eq!(summary.top_level_boxes.len(), 1);
         assert_eq!(summary.top_level_boxes[0].size, 24);
+    }
+
+    #[test]
+    fn parse_hdlr_enforces_version_zero_and_24_byte_minimum() {
+        // Truncated hdlr payloads below the 24-byte ISO/IEC 14496-12 minimum refuse.
+        let mut len12 = vec![0u8; 12];
+        len12[8..12].copy_from_slice(b"vide");
+        assert_eq!(parse_hdlr(&len12), Err(Refusal::Invalid));
+
+        let mut len23 = vec![0u8; 23];
+        len23[8..12].copy_from_slice(b"vide");
+        assert_eq!(parse_hdlr(&len23), Err(Refusal::Invalid));
+
+        // Nonzero FullBox version refuses even with >= 24 bytes.
+        let mut bad_version = vec![0u8; 24];
+        bad_version[0] = 1;
+        bad_version[8..12].copy_from_slice(b"vide");
+        assert_eq!(parse_hdlr(&bad_version), Err(Refusal::Invalid));
+
+        // Valid version 0 and >= 24 bytes parses the handler FourCC.
+        let mut ok = vec![0u8; 24];
+        ok[8..12].copy_from_slice(b"vide");
+        assert_eq!(parse_hdlr(&ok), Ok(Some(FourCc(*b"vide"))));
     }
 }
 

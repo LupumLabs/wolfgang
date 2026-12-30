@@ -15,7 +15,8 @@ pub fn replace(path: &Path, contents: &[u8]) -> io::Result<()> {
         .parent()
         .filter(|parent| !parent.as_os_str().is_empty())
         .unwrap_or_else(|| Path::new("."));
-    let permissions = match fs::metadata(path) {
+    let permissions = match fs::symlink_metadata(path) {
+        Ok(metadata) if metadata.file_type().is_symlink() => None,
         Ok(metadata) => Some(metadata.permissions()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => None,
         Err(error) => return Err(error),
@@ -95,6 +96,38 @@ mod tests {
         assert_eq!(mode, 0o200);
         fs::set_permissions(&path, fs::Permissions::from_mode(0o600)).expect("restore readable");
         assert_eq!(fs::read(&path).expect("read replacement"), b"new");
+        fs::remove_dir_all(directory).expect("remove test directory");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn replacement_over_symlink_does_not_copy_target_permissions() {
+        use std::os::unix::fs::{PermissionsExt as _, symlink};
+
+        let directory = test_directory();
+        let target = directory.join("target.adoc");
+        let link = directory.join("link.adoc");
+        fs::write(&target, "target-body").expect("write target");
+        fs::set_permissions(&target, fs::Permissions::from_mode(0o644)).expect("set target mode");
+        symlink(&target, &link).expect("create symlink");
+
+        replace(&link, b"replacement").expect("replace symlink");
+
+        let meta = fs::symlink_metadata(&link).expect("symlink_metadata");
+        assert!(meta.file_type().is_file());
+        assert_eq!(meta.permissions().mode() & 0o777, 0o600);
+        assert_eq!(fs::read(&link).expect("read replacement"), b"replacement");
+        assert_eq!(fs::read(&target).expect("target untouched"), b"target-body");
+
+        // Dangling symlinks also replace cleanly without failing or following.
+        let dangling = directory.join("dangling.adoc");
+        symlink(directory.join("missing.adoc"), &dangling).expect("create dangling symlink");
+        replace(&dangling, b"fresh").expect("replace dangling symlink");
+        let dangling_meta = fs::symlink_metadata(&dangling).expect("dangling metadata");
+        assert!(dangling_meta.file_type().is_file());
+        assert_eq!(dangling_meta.permissions().mode() & 0o777, 0o600);
+        assert_eq!(fs::read(&dangling).expect("read fresh"), b"fresh");
+
         fs::remove_dir_all(directory).expect("remove test directory");
     }
 }
