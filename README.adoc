@@ -305,9 +305,6 @@ see link:proofs/README.adoc[proofs/README.adoc].
   notes, treatise coverage summary, and verified CLI showcase.
 * link:proofs/README.adoc[proofs/README.adoc]: Lean 4 proof lanes, axiom
   guards, witness scope, and extraction reproduction.
-* link:owner-comments.adoc[owner-comments.adoc]: standing design rulings
-  (R-1..).
-* link:todos.adoc[todos.adoc]: slice-by-slice changelog and roadmap.
 
 == Companion Ecosystem
 

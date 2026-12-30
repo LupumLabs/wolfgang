@@ -44,15 +44,15 @@ cargo run -p ethos-cli -- friendship
 
 ## Documentation
 
-- [Repository overview](https://github.com/LupumLabs/wolfgang/blob/main/ethos/README.adoc)
-- [Architecture](https://github.com/LupumLabs/wolfgang/blob/main/ethos/docs/architecture.adoc)
-- [Aristotle fidelity & documented adaptations](https://github.com/LupumLabs/wolfgang/blob/main/ethos/docs/aristotle-fidelity.adoc)
-- [Lean 4 proof lanes](https://github.com/LupumLabs/wolfgang/blob/main/ethos/proofs/README.adoc)
-- [Crate AsciiDoc README](https://github.com/LupumLabs/wolfgang/blob/main/ethos/crates/ethos/README.adoc)
+- [Repository overview](https://github.com/LupumLabs/wolfgang/blob/main/README.adoc)
+- [Architecture](https://github.com/LupumLabs/wolfgang/blob/main/docs/architecture.adoc)
+- [Aristotle fidelity & documented adaptations](https://github.com/LupumLabs/wolfgang/blob/main/docs/aristotle-fidelity.adoc)
+- [Lean 4 proof lanes](https://github.com/LupumLabs/wolfgang/blob/main/proofs/README.adoc)
+- [Crate AsciiDoc README](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethos/README.adoc)
 
 ## Licence & Commercial Licensing
 
 Licensed under the **GNU Affero General Public License v3.0 only (`AGPL-3.0-only`)**.
-See [LICENSE](https://github.com/LupumLabs/wolfgang/blob/main/ethos/crates/ethos/LICENSE).
+See [LICENSE](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethos/LICENSE).
 
 Commercial dual-licensing is available; contact `licensing@lupum.io`.

@@ -130,7 +130,7 @@ remains closed and exhaustive.
   property qualifications), kept as lists with no invented differentiae.
 
 For the complete division-by-division reference across all 26 modules, see
-[`README.adoc`](https://github.com/LupumLabs/wolfgang/blob/main/ethos/crates/ethica/README.adoc)
+[`README.adoc`](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/README.adoc)
 or the generated `docs.rs` documentation (try searching `constitution`,
 `predicable`, `friendship`, `justice`, `akrasia`, `phronesis`, `eudaimonia`,
 `genus`, `property`, `DIVISIONS`, or `TABLE_OF_VIRTUES`).
