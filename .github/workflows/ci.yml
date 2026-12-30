@@ -29,8 +29,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ruby-asciidoctor
-          curl -fsSL https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz \
-            | sudo tar -xz --strip-components=1 -C /usr/local
+          PANDOC_TGZ="$RUNNER_TEMP/pandoc-3.15-linux-amd64.tar.gz"
+          curl -fsSL -o "$PANDOC_TGZ" \
+            https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-linux-amd64.tar.gz
+          printf '%s  %s\n' \
+            "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac" \
+            "$PANDOC_TGZ" | sha256sum -c -
+          sudo tar -xz --strip-components=1 -C /usr/local -f "$PANDOC_TGZ"
+          rm -f "$PANDOC_TGZ"
           pandoc --version | head -n 1
           ruby -rasciidoctor -e 'puts Asciidoctor::VERSION'
 
