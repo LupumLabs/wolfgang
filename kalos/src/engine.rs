@@ -30,23 +30,34 @@ pub fn out_dir_for(tex: &Path) -> PathBuf {
     }
 }
 
+/// Normalize relative leading-`-` paths so TeX engines never parse them as flags.
+fn safe_tex_input(tex: &Path) -> OsString {
+    let raw = tex.as_os_str();
+    if tex.is_relative() && raw.as_encoded_bytes().starts_with(b"-") {
+        let mut prefixed = OsString::from("./");
+        prefixed.push(raw);
+        prefixed
+    } else {
+        raw.to_owned()
+    }
+}
+
 /// The engine invocation for stage 3.
 #[must_use]
 pub fn engine_args(engine: &str, tex: &Path, out_dir: &Path) -> Vec<OsString> {
     if engine == "tectonic" {
-        return vec![
-            "--outdir".into(),
-            out_dir.as_os_str().to_owned(),
-            tex.as_os_str().to_owned(),
-        ];
+        let mut output_directory = OsString::from("--outdir=");
+        output_directory.push(out_dir.as_os_str());
+        return vec![output_directory, "--".into(), tex.as_os_str().to_owned()];
     }
     let mut output_directory = OsString::from("-output-directory=");
     output_directory.push(out_dir.as_os_str());
     vec![
+        "-no-shell-escape".into(),
         "-interaction=nonstopmode".into(),
         "-halt-on-error".into(),
         output_directory,
-        tex.as_os_str().to_owned(),
+        safe_tex_input(tex),
     ]
 }
 
@@ -83,12 +94,43 @@ mod tests {
     fn tectonic_and_latex_engines_take_different_flags() {
         let tex = Path::new("/tmp/a.tex");
         let dir = Path::new("/tmp");
-        assert!(engine_args("tectonic", tex, dir).contains(&OsString::from("--outdir")));
+        assert!(
+            engine_args("tectonic", tex, dir)
+                .iter()
+                .any(|arg| arg.to_string_lossy().starts_with("--outdir="))
+        );
         assert!(
             engine_args("xelatex", tex, dir)
                 .iter()
                 .any(|arg| arg.to_string_lossy().starts_with("-output-directory="))
         );
+    }
+
+    #[test]
+    fn engines_guard_leading_dash_inputs_and_disable_shell_escape() {
+        let tex = Path::new("-shell-escape.tex");
+        let dir = Path::new("-out");
+
+        let tectonic = engine_args("tectonic", tex, dir);
+        let sep = tectonic
+            .iter()
+            .position(|arg| arg == "--")
+            .expect("tectonic args must include -- before positional input");
+        assert_eq!(&tectonic[sep + 1..], &[OsString::from("-shell-escape.tex")]);
+        assert!(tectonic[..sep].contains(&OsString::from("--outdir=-out")));
+
+        for engine in ["xelatex", "lualatex"] {
+            let args = engine_args(engine, tex, dir);
+            assert!(
+                args.contains(&OsString::from("-no-shell-escape")),
+                "{engine} must pass -no-shell-escape: {args:?}"
+            );
+            assert_eq!(
+                args.last(),
+                Some(&OsString::from("./-shell-escape.tex")),
+                "{engine} must prefix relative leading-dash tex path: {args:?}"
+            );
+        }
     }
 
     #[test]

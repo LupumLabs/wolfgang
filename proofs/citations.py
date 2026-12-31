@@ -761,6 +761,13 @@ def parse_locators(text: str, style: Style) -> list[Parsed]:
 
 QUOTE = re.compile(r"«([^«»]*)»")
 GREEK_LETTER = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]")
+
+
+def _is_greek_quote(text: str) -> bool:
+    """True when `text` contains a Greek-block code point that survives normalization."""
+    return bool(GREEK_LETTER.search(text) and fragments(text))
+
+
 KIND_PAREN = re.compile(r"\(\s*([^()]*);\s*(" + "|".join(KINDS) + r")\s*\)")
 OPENING = re.compile(r"\s*\(")
 GROUP = re.compile(r"\(([^()]*)\)")
@@ -1001,7 +1008,7 @@ def parse(paragraph: Paragraph) -> tuple[list[Citation], list[Failure]]:
         return any(low <= offset < high for low, high in code)
 
     after_quote = {quote.end() + len(spacing.group(0)) for quote in QUOTE.finditer(text)
-                   if GREEK_LETTER.search(quote.group(1)) and (spacing := re.match(r"\s*(?=\()", text[quote.end():]))}
+                   if _is_greek_quote(quote.group(1)) and (spacing := re.match(r"\s*(?=\()", text[quote.end():]))}
     groups = {}
     for opening, closing, nested in top_groups(text):
         content = text[opening + 1:closing]
@@ -1019,7 +1026,7 @@ def parse(paragraph: Paragraph) -> tuple[list[Citation], list[Failure]]:
     quoted: dict[int, re.Match] = {}  # group opening or loose locator start -> quote
     detached: list[tuple[re.Match, str]] = []  # quotes whose locator group is not where a claim needs it
     for quote in QUOTE.finditer(text):
-        if not GREEK_LETTER.search(quote.group(1)) or in_code(quote.start()):
+        if not _is_greek_quote(quote.group(1)) or in_code(quote.start()):
             continue
         rest = text[quote.end():]
         adjacent = re.match(r" ?\(", rest)
@@ -1046,7 +1053,7 @@ def parse(paragraph: Paragraph) -> tuple[list[Citation], list[Failure]]:
     citations: list[Citation] = []
     failures: list[Failure] = []
     greek = [quote for quote in QUOTE.finditer(text)
-             if GREEK_LETTER.search(quote.group(1)) and not in_code(quote.start())]
+             if _is_greek_quote(quote.group(1)) and not in_code(quote.start())]
     unshared = set(quoted.values()) | {quote for quote, _ in detached}
 
     def sharers(quote: re.Match | None) -> list[re.Match]:
@@ -1353,7 +1360,20 @@ def extract_rows(work: Work, book: str, html_text: str, state: dict) -> dict[str
                 flush()
                 key = re.sub(r"\d+$", "", key or "") + value if key else None
             continue
+        if html_text.startswith("<!--", position):
+            comment_end = html_text.find("-->", position + 4)
+            position = len(html_text) if comment_end < 0 else comment_end + 3
+            continue
+        if html_text.startswith("<!", position) or html_text.startswith("<?", position):
+            decl_end = html_text.find(">", position + 2)
+            position = len(html_text) if decl_end < 0 else decl_end + 1
+            continue
         token = TOKEN.match(html_text, position)
+        if token is None:
+            if not any(stack):
+                text.append(html_text[position])
+            position += 1
+            continue
         position = token.end()
         if token.group(4) is not None:
             if not any(stack):

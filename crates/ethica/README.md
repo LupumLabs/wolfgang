@@ -15,6 +15,10 @@ duplicate-free bijection. Alongside the divisions, `ethica` provides
 - **Three-layer verified**: primary-text quotes checked against public-domain editions (Bywater 1894 EN, Bekker 1837 Topics) by `proofs/citations.py` (normalized quotation matching and separate locator checks, permitting explicitly tracked unchecked entries), exhaustive Rust bijection and per-type completeness tests, and witness blocks derived from the public API matched byte-for-byte against `proofs/Ethos/Verification/Divisions.lean` via `crates/ethos-cli/tests/ethica_lean.rs` (checked in Lean 4).
 - **Searchable in English and Greek**: flagship types, traits, catalogue entry points, and all 26 module variants carry English and transliterated `#[doc(alias = "...")]` annotations for `docs.rs` search.
 
+> **Standalone Use & Dependencies (`#![no_std]`, no `alloc`, `#![forbid(unsafe_code)]`, `MIT OR Apache-2.0`):**
+> Use `ethica` standalone via `cargo add ethica@0.1.0` for machine-checked Aristotelian division bijections and `const`-parsed Greek/Latin Bekker citation locators.
+> Zero runtime dependencies (`wasm32-unknown-unknown` clean); permissive `MIT OR Apache-2.0` foundation usable independently of `AGPL-3.0-only` crates.
+
 ---
 
 ## Quick Start (`#![no_std]`, no `alloc`)
@@ -130,7 +134,7 @@ remains closed and exhaustive.
   property qualifications), kept as lists with no invented differentiae.
 
 For the complete division-by-division reference across all 26 modules, see
-[`README.adoc`](https://github.com/LupumLabs/wolfgang/blob/main/ethos/crates/ethica/README.adoc)
+[`README.adoc`](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/README.adoc)
 or the generated `docs.rs` documentation (try searching `constitution`,
 `predicable`, `friendship`, `justice`, `akrasia`, `phronesis`, `eudaimonia`,
 `genus`, `property`, `DIVISIONS`, or `TABLE_OF_VIRTUES`).
@@ -149,7 +153,7 @@ edition text is embedded in the crate.
 
 Dual-licensed under either:
 
-- [Apache License, Version 2.0](LICENSE-APACHE)
-- [MIT License](LICENSE-MIT)
+- [Apache License, Version 2.0](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/LICENSE-APACHE)
+- [MIT License](https://github.com/LupumLabs/wolfgang/blob/main/crates/ethica/LICENSE-MIT)
 
 at your option (`MIT OR Apache-2.0`).

@@ -2,8 +2,7 @@
 :toc: macro
 
 The map of where knowledge lives in this repository, in reading order for a
-newcomer and lookup order for a working session. Conventions for *writing*
-these documents are in link:AGENTS.md[] (the session working instructions).
+newcomer and lookup order for a working session.
 
 toc::[]
 
@@ -23,7 +22,7 @@ toc::[]
 * link:docs/releases/v0.1.0.adoc[docs/releases/v0.1.0.adoc]: v0.1.0 release
   notes, treatise coverage summary, and verified CLI showcase.
 
-== The four standing documents
+== Standing documents
 
 [cols="1,3",options="header"]
 |===
@@ -38,28 +37,16 @@ toc::[]
 
 | link:docs/aristotle-fidelity.adoc[aristotle-fidelity.adoc]
 | *Is it true to the text?* The term-by-term glossary with Bekker loci, the
-  doctrine-of-the-mean encoding, and — most importantly — the *documented
+  doctrine-of-the-mean encoding, and (most importantly) the *documented
   adaptations*: every place the code deliberately diverges from or
   discretises Aristotle, with the honest limits stated. If a design choice
   feels philosophically load-bearing, its justification either is here or
   is missing (which is a bug in this file).
-
-| link:todos.adoc[todos.adoc]
-| *What has been done, and what is next?* The Completed table is the
-  project's detailed memory (every slice with its reasoning and
-  verification); then the ordered next slices, the upstream-integration
-  queue, and the backlog.
-
-| link:owner-comments.adoc[owner-comments.adoc]
-| *What has been decided?* Standing rulings (R-1..) on owner-gated and
-  model-shaping questions, each with grounds, honest limits, and an unwind
-  clause. Check here before treating an item as blocked; supersede in
-  place, never delete.
 |===
 
 == Direction and decision support
 
-* link:docs/avenues.adoc[avenues.adoc] — the strategic charter beyond the
+* link:docs/avenues.adoc[avenues.adoc]: the strategic charter beyond the
   queue: future directions with their grounding, readiness, and known traps;
   plus the *anti-avenues* (named dead ends). A session choosing ambitious
   work starts here.
@@ -68,28 +55,26 @@ toc::[]
   from MacIntyre's public and relational structures behind a Thomist
   firewall, and proposed rulings P-1..P-8 awaiting the owner, with the
   queued slices S-3..S-9 (S-2 landed).
-* link:docs/epistolae.adoc[epistolae.adoc] — a finding-and-decision record
+* link:docs/epistolae.adoc[epistolae.adoc]: a finding-and-decision record
   (the withdrawn letter layer; the surviving `Πρότασις` kernel; D-1..D-3).
   Kept as the worked example of checking the substrate before specifying a
   carrier.
-* link:AGENTS.md[] — session working instructions: the six invariants, slice
-  discipline, the verification battery, upstream-relay norms, style notes.
 
 == The upstream seams
 
-* link:docs/minerva-feedback.adoc[minerva-feedback.adoc] — the standing
+* link:docs/minerva-feedback.adoc[minerva-feedback.adoc]: the standing
   bidirectional thread with `minerva` (the kairos/metis substrate): requests,
   dispositions, incoming relays and their answers. Every section ends with
   explicit *Asks*.
-* link:docs/plethos-feedback.adoc[plethos-feedback.adoc] — the same channel
+* link:docs/plethos-feedback.adoc[plethos-feedback.adoc]: the same channel
   with `plethos` (the pinax ledger): the ADR-0012 identity thread, seam
   health, replies to relays.
 
 == Ephemera
 
-* `docs/miscellany/` (gitignored) — dated session notes: scratch reasoning,
-  roads not taken, calibration details. Not part of the record; kept because
-  the *why-nots* are expensive to rediscover.
-* Rustdoc — the in-code documentation is Ancient Greek prose and is the
+* `docs/miscellany/` (gitignored): dated session notes, scratch reasoning,
+  roads not taken, and calibration details. Not part of the record; kept
+  because the *why-nots* are expensive to rediscover.
+* Rustdoc: the in-code documentation is Ancient Greek prose and is the
   primary reference for each type's contract; build with `cargo doc -p
   ethos`.

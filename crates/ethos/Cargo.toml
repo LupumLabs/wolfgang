@@ -3,8 +3,10 @@ name = "ethos"
 description = "« τοῦ γὰρ ἤθους αἱ τοιαῦται δοκοῦσι κινήσεις εἶναι… » (NE 1128a.10)"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.98"
 authors = ["Will <will@lupum.io>"]
 license = "AGPL-3.0-only"
+homepage = "https://lupum.io"
 repository = "https://github.com/LupumLabs/wolfgang"
 readme = "README.md"
 keywords = ["distributed", "ethics", "event-sourcing", "microservices", "protocol"]
@@ -23,7 +25,7 @@ minerva = { workspace = true }
 # Workspace-pinned beside minerva (the analogous path-dep over the shared substrate).
 plethos = { workspace = true }
 # Ed25519 seal (σφραγίς): the provider signs the committed πρᾶξις; verifiers check
-# it with the public key. default-features = false keeps it no_std/wasm-clean — we
+# it with the public key. default-features = false keeps it no_std/wasm-clean: we
 # only sign/verify from supplied key bytes, never generate, so no getrandom is
 # pulled. `zeroize` wipes the secret signing key on drop.
 ed25519-dalek = { version = "2.2.0", default-features = false, features = [

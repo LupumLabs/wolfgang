@@ -58,8 +58,6 @@ Apache-2.0`, `#![no_std]`, no `alloc`, zero dependencies):
   ports and adapters, carriers, and judgement folds.
 * link:../../docs/aristotle-fidelity.adoc[docs/aristotle-fidelity.adoc]:
   term-by-term mapping to the text, with documented adaptations.
-* link:../../owner-comments.adoc[owner-comments.adoc]: standing design rulings.
-* link:../../todos.adoc[todos.adoc]: slice-by-slice changelog and roadmap.
 
 == Building & Exploring
 

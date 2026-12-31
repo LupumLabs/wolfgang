@@ -56,20 +56,22 @@ metadata.
 ```rust
 use kalos_display::{Extent, Format, Medium, Mode, NaturalSize, Pages, Raster, Source};
 
-let extent = Extent::new(32, 32)?;
-let source = Raster::new(extent, vec![255; extent.byte_len()])?;
-let detail = source.view().crop(8, 8, Extent::new(16, 16)?)?;
-assert_eq!(detail.extent().width(), 16);
-assert_eq!(Mode::Glass.name(), "glass");
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let extent = Extent::new(32, 32)?;
+    let source = Raster::new(extent, vec![255; extent.byte_len()])?;
+    let detail = source.view().crop(8, 8, Extent::new(16, 16)?)?;
+    assert_eq!(detail.extent().width(), 16);
+    assert_eq!(Mode::Glass.name(), "glass");
 
-let admitted = Source::admit(b"%PDF-1.7")?;
-assert_eq!(admitted.format(), Format::Pdf);
-assert_eq!(admitted.format().medium(), Medium::Paged);
-let page = Pages::new(3)?.first();
-assert_eq!((page.number(), page.previous()), (1, None));
-let photo = NaturalSize::new(4032, 3024)?;
-assert_eq!(Extent::new(2048, 2048)?.fit(photo), Extent::new(2048, 1536)?);
-# Ok::<(), Box<dyn std::error::Error>>(())
+    let admitted = Source::admit(b"%PDF-1.7")?;
+    assert_eq!(admitted.format(), Format::Pdf);
+    assert_eq!(admitted.format().medium(), Medium::Paged);
+    let page = Pages::new(3)?.first();
+    assert_eq!((page.number(), page.previous()), (1, None));
+    let photo = NaturalSize::new(4032, 3024)?;
+    assert_eq!(Extent::new(2048, 2048)?.fit(photo), Extent::new(2048, 1536)?);
+    Ok(())
+}
 ```
 
 `Extent` admits only 1..=2048 pixels per axis. `Raster` owns exactly four bytes

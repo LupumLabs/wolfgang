@@ -612,10 +612,18 @@ class Scanning(unittest.TestCase):
         files = set(c.source_files())
         for path in ("crates/ethos/tests/argument.rs", "crates/ethos-cli/tests/citations.rs",
                      "crates/ethos/src/lib.rs", "crates/ethos/src/ἦθος/βούλευσις/αἰτία.rs",
-                     "docs/aristotle-fidelity.adoc", "docs/citations/README.adoc", "owner-comments.adoc",
-                     "todos.adoc", "proofs/README.adoc", "crates/ethos/README.adoc", "DOCS.adoc"):
+                     "docs/aristotle-fidelity.adoc", "docs/citations/README.adoc", "README.adoc",
+                     "proofs/README.adoc", "crates/ethos/README.adoc", "crates/ethica/README.adoc", "DOCS.adoc"):
             self.assertIn(path, files)
         self.assertFalse(any(path.endswith(".tsv") or path == "AGENTS.md" for path in files))
+
+    def test_greek_punctuation_only_guillemets_do_not_crash(self):
+        for ch in ("\u0387", "\u1fbd", "\u0375"):
+            para = c.Paragraph("test.rs", c.Style.GREEK, f"«{ch}» (Α.1 1094a1)", ((0, 1),))
+            citations, failures = c.parse(para)
+            self.assertEqual(failures, [])
+            self.assertEqual(len(citations), 1)
+            self.assertEqual(citations[0].kind, c.Kind.REFERENCE)
 
     def test_every_split_locator_in_the_tree_parses_whole(self):
         split = re.compile(r"(?<![\w.])(?:[ΑΒΓΔΕΖΗΘΙΚ]\.\d{1,2}|(?:Πολ|Τοπ|Ῥητ|Ποιητ)\.)\s*,?\s*$")
@@ -634,6 +642,19 @@ class Scanning(unittest.TestCase):
 
 
 class Cache(unittest.TestCase):
+    def test_extract_rows_skips_html_comments_and_bare_lt(self):
+        html = (
+            '<!-- Scaife comment --><!DOCTYPE html>'
+            '<text-part class="section leaf o" reference="1.1">'
+            '<div class="milestone">1094a</div><t t="w">πᾶσα</t> < <t t="w">τέχνη</t>'
+            '</text-part>'
+        )
+        rows = c.extract_rows(c.EN, "1", html, {})
+        self.assertIn("1.1", rows)
+        self.assertEqual(rows["1.1"][0].key, "1094a1")
+        self.assertIn("πᾶσα", rows["1.1"][0].text)
+        self.assertIn("τέχνη", rows["1.1"][0].text)
+
     def test_extract_lines_chapters_and_dropped_markup(self):
         html = ('<text-part class="section leaf o" reference="1.1"><p><div class="milestone">1094a</div>'
                 '<div class="milestone">1</div><t t="w">πᾶσα</t> <t t="w">τέχνη</t><t t="p">,</t> '

@@ -1,31 +1,66 @@
+use std::collections::{HashMap, HashSet};
+
 /// Minimum recurrence for a bracketed bold span to form document vocabulary.
 pub const GRADE_THRESHOLD: usize = 3;
 
 /// Promote recurring bracketed bold spans to `\claim` markers.
 #[must_use]
 pub fn promote_claims(tex: &str) -> String {
-    let grades = infer_grades(tex);
+    let grades: HashSet<String> = infer_grades(tex).into_iter().collect();
     rewrite_markers(tex, |marker| grades.contains(&marker.to_lowercase()))
 }
 
 /// The lower-cased claim vocabulary inferred from one document.
 #[must_use]
 pub fn infer_grades(tex: &str) -> Vec<String> {
-    let mut counts: Vec<(String, usize)> = Vec::new();
+    let mut counts: HashMap<String, usize> = HashMap::new();
+    let mut order: Vec<String> = Vec::new();
     let _counted = rewrite_markers(tex, |marker| {
         let key = marker.to_lowercase();
-        if let Some((_, count)) = counts.iter_mut().find(|(candidate, _)| *candidate == key) {
+        if let Some(count) = counts.get_mut(&key) {
             *count += 1;
         } else {
-            counts.push((key, 1));
+            let _ = counts.insert(key.clone(), 1);
+            order.push(key);
         }
         false
     });
-    counts
+    order
         .into_iter()
-        .filter(|(_, count)| *count >= GRADE_THRESHOLD)
-        .map(|(marker, _)| marker)
+        .filter(|marker| counts.get(marker).copied().unwrap_or(0) >= GRADE_THRESHOLD)
         .collect()
+}
+
+/// Uppercase plain text inside a LaTeX marker without corrupting control sequences
+/// (for example `\emph{local}` becomes `\emph{LOCAL}`, never `\EMPH{LOCAL}`).
+fn uppercase_latex_text(marker: &str) -> String {
+    let mut out = String::with_capacity(marker.len());
+    let mut chars = marker.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\\' {
+            out.push('\\');
+            if let Some(&next) = chars.peek() {
+                if next.is_ascii_alphabetic() {
+                    while let Some(&letter) = chars.peek() {
+                        if letter.is_ascii_alphabetic() {
+                            out.push(letter);
+                            let _ = chars.next();
+                        } else {
+                            break;
+                        }
+                    }
+                } else {
+                    out.push(next);
+                    let _ = chars.next();
+                }
+            }
+        } else {
+            for upper in ch.to_uppercase() {
+                out.push(upper);
+            }
+        }
+    }
+    out
 }
 
 /// Keep marker recognition identical between inference and rewriting.
@@ -44,7 +79,7 @@ fn rewrite_markers(tex: &str, mut keep: impl FnMut(&str) -> bool) -> String {
         out.push_str(&rest[..at]);
         if keep(marker) {
             out.push_str(r"\claim{");
-            out.push_str(&marker.to_uppercase());
+            out.push_str(&uppercase_latex_text(marker));
             out.push('}');
         } else {
             out.push_str(&rest[at..at + OPEN.len() + end + CLOSE.len()]);
@@ -88,5 +123,31 @@ mod tests {
                 .contains(r"\claim{WILDLY NOVEL GRADE}")
         );
         assert!(promote_claims(&marked("Local deduction", 5)).contains(r"\claim{LOCAL DEDUCTION}"));
+    }
+
+    #[test]
+    fn promote_claims_preserves_embedded_latex_control_sequences() {
+        let source = marked(r"\emph{local} \& \textsc{deduction}", GRADE_THRESHOLD);
+        let got = promote_claims(&source);
+        assert_eq!(
+            got.matches(r"\claim{\emph{LOCAL} \& \textsc{DEDUCTION}}")
+                .count(),
+            GRADE_THRESHOLD
+        );
+        assert!(!got.contains(r"\EMPH"));
+        assert!(!got.contains(r"\TEXTSC"));
+    }
+
+    #[test]
+    fn infer_grades_preserves_first_seen_order_across_many_markers() {
+        let mut source = String::new();
+        for i in (0..200).rev() {
+            let count = if i % 50 == 0 { GRADE_THRESHOLD } else { 1 };
+            source.push_str(&marked(&format!("grade-{i:03}"), count));
+        }
+        assert_eq!(
+            infer_grades(&source),
+            vec!["grade-150", "grade-100", "grade-050", "grade-000"]
+        );
     }
 }

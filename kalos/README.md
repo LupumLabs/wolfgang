@@ -4,7 +4,7 @@
 [![docs.rs](https://docs.rs/kalos/badge.svg)](https://docs.rs/kalos)
 
 Kalos is a document conversion, file-display, media-analysis, and shader toolkit
-used across the **Marcellus** editor (`almanaculum`) and the **Lupum** platform
+used across the **Marcellus** editor and the **Lupum** platform
 ([lupum.io](https://lupum.io/)).
 [`kalos-display`](https://github.com/LupumLabs/wolfgang/blob/main/kalos/crates/kalos-display/README.md)
 ([crates.io](https://crates.io/crates/kalos-display)) provides bounded rasters,
@@ -19,6 +19,10 @@ harnesses over the core invariants. Its default build is dependency-free;
 animation, image decoding, and GPU execution are opt-in features. Alma/Marcellus
 finder plugin integration is recorded in
 [DISPLAY_PROGRESS.adoc](https://github.com/LupumLabs/wolfgang/blob/main/kalos/DISPLAY_PROGRESS.adoc).
+
+> **Standalone Use & Dependencies (`std`, `#![forbid(unsafe_code)]`, `AGPL-3.0-only`):**
+> Use `kalos` standalone via `cargo add kalos@0.1.2` (or `cargo install kalos`) to render research briefs into AsciiDoc, HTML, LaTeX, and PDF.
+> Zero sibling crate dependencies (uses only `asciidoc-html5` and `typst-syntax`; optional external `pandoc`/`pdflatex` tools are invoked only when rendering PDF or DOCX outputs).
 
 ## Platform Integration (Marcellus and Lupum)
 

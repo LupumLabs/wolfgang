@@ -56,10 +56,20 @@ toc::[]
 
 == Reproduce
 
+*Standalone offline citation verification (fresh clone, zero sibling checkouts):*
+`python3 -I -B proofs/citations.py --report` and
+`python3 -I -B proofs/test_citations.py` run standalone with no
+network access and no sibling repositories.
+
+*Full Lake replay and Charon/Aeneas extraction:*
 Prerequisites: Python 3.11+, Git, Rustup/Cargo, Elan with
-`leanprover/lean4:v4.31.0`, and the pinned translators below. The workspace
-still requires the live `../minerva` and `../plethos` siblings. From the
-Ethos root, using an existing pinned translator checkout:
+`leanprover/lean4:v4.31.0`, and the pinned translators below. Both
+`proofs/lakefile.toml` and `proofs/verify.py` require a sibling `../minerva`
+checkout pinned to the historical `9881bc65c131f544c9de7b9ef3e317b091b1e2db`
+snapshot (whose shell extraction scripts were later retired in
+`LupumLabs/lupum` under `forbid_scripts = true`) plus `../plethos`. From the
+Ethos root, using an existing pinned translator checkout and that pinned
+historical sibling snapshot:
 
 [source,sh]
 ----
@@ -113,12 +123,12 @@ After an intentional source or pin change, `python3 proofs/extract.py
 boundary before rerunning verification. Never hand-edit generated bodies.
 
 For independently built translators, reuse Minerva's audited
-link:../../minerva/proofs/MinervaExtract/build-tools.sh[build-tools.sh] and
-link:../../minerva/proofs/MinervaExtract/toolchain.opam.export[OCaml package export]
-(as read at Minerva `9881bc65`): create a private empty opam switch, import
-the export, and run the builder with `OPAMSWITCH` set and a new tool-directory
-argument. It builds both pinned sources and records build provenance. Then
-set `AENEAS_ROOT` to its `aeneas` directory and run:
+`proofs/MinervaExtract/build-tools.sh` and
+`proofs/MinervaExtract/toolchain.opam.export` (OCaml package export) from the
+pinned historical Minerva `9881bc65` sibling snapshot: create a private empty
+opam switch, import the export, and run the builder with `OPAMSWITCH` set and
+a new tool-directory argument. It builds both pinned sources and records build
+provenance. Then set `AENEAS_ROOT` to its `aeneas` directory and run:
 
 [source,sh]
 ----
@@ -2999,8 +3009,8 @@ passes (1799 jobs); no sorry, no native_decide.
 == Private attribution experiment
 
 link:../crates/ethos/tests/attribution.rs[`attribution.rs`] is a
-private integration-test target, lane `Attribution`, selected by the RQ17
-intake (link:../docs/lit-review/2026-11-06-rq17-testimony-provenance-and-defeasible-attribution-intake.typ[])
+private integration-test target, lane `Attribution`, selected by the internal
+RQ17 intake note (`2026-11-06-rq17-testimony-provenance-and-defeasible-attribution-intake`)
 and governed for any later public form by P-13, which is proposed and not
 ruled. It adds no public type and no production body; no production
 declaration is reached from its roots, so the lane shares nothing and keeps
@@ -3354,8 +3364,8 @@ none, `array_ext` on `propext` and `Quot.sound`). No sorry.
 
 link:../crates/ethos/tests/channel.rs[`channel.rs`] is the third private
 integration-test target, lane `Channel` (the sixth extraction lane), selected
-by the RQ19 intake
-(link:../docs/lit-review/2026-11-06-rq19-correction-over-delayed-and-queued-channels/[]).
+by the internal RQ19 intake note
+(`2026-11-06-rq19-correction-over-delayed-and-queued-channels`).
 It models SW(1, 1) of RQ19 §3.9: one outstanding command, at most one silent
 wait while the command is in transport and one while the report is, public
 application output, no plant update during transport, no loss. It adds no
